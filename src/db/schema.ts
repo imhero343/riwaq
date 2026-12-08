@@ -1,0 +1,345 @@
+import {
+  pgTable,
+  serial,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  bigint,
+  jsonb,
+  index,
+  uniqueIndex,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role").notNull().default("admin"), // 'admin' | 'editor' | 'student'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Unlimited-depth self-referencing Hawza hierarchy tree:
+ * e.g. Hawza / Track -> Level (المقدمات) -> Stage (المرحلة الأولى..الخامسة) -> Term (الفصل الأول) -> ...
+ * Admin has full control over depth, naming, nodeType labels, order, and parent changes.
+ */
+export const curriculumNodes = pgTable(
+  "curriculum_nodes",
+  {
+    id: serial("id").primaryKey(),
+    parentId: integer("parent_id").references(
+      (): AnyPgColumn => curriculumNodes.id,
+      { onDelete: "cascade" }
+    ),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    nodeType: text("node_type").notNull().default("مرحلة"), // حوزة | منهج | مستوى | مرحلة | سنة | فصل | أي تسمية حرة
+    description: text("description"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("curriculum_nodes_parent_idx").on(table.parentId)]
+);
+
+export const sciences = pgTable("sciences", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const books = pgTable(
+  "books",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    subtitle: text("subtitle"),
+    author: text("author").notNull(),
+    investigator: text("investigator"),
+    description: text("description"),
+    coverPath: text("cover_path"),
+    scienceId: integer("science_id").references(() => sciences.id, {
+      onDelete: "set null",
+    }),
+    telegramUrl: text("telegram_url"),
+    studyOverview: text("study_overview"),
+    normalizedTitle: text("normalized_title").notNull(),
+    normalizedAuthor: text("normalized_author").notNull(),
+    isPublished: boolean("is_published").notNull().default(true),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("books_science_idx").on(table.scienceId),
+    index("books_norm_title_idx").on(table.normalizedTitle),
+  ]
+);
+
+/**
+ * Links books to any node in the curriculum tree (many-to-many without duplicating books).
+ */
+export const nodeBooks = pgTable(
+  "node_books",
+  {
+    id: serial("id").primaryKey(),
+    nodeId: integer("node_id")
+      .notNull()
+      .references(() => curriculumNodes.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    term: text("term"),
+    notes: text("notes"),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("node_books_node_book_uidx").on(table.nodeId, table.bookId),
+    index("node_books_node_idx").on(table.nodeId),
+    index("node_books_book_idx").on(table.bookId),
+  ]
+);
+
+export const bookVolumes = pgTable(
+  "book_volumes",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    volumeNumber: integer("volume_number").notNull().default(1),
+    title: text("title").notNull(),
+    pdfPath: text("pdf_path"),
+    pdfSizeBytes: bigint("pdf_size_bytes", { mode: "number" }),
+    pageCount: integer("page_count"),
+    telegramUrl: text("telegram_url"),
+    storageProvider: text("storage_provider").notNull().default("local"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("book_volumes_book_idx").on(table.bookId)]
+);
+
+export const supplements = pgTable(
+  "supplements",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    type: text("type").notNull().default("tree"), // 'tree' | 'summary' | 'footnote' | 'exam' | 'other'
+    description: text("description"),
+    filePath: text("file_path"),
+    fileSizeBytes: bigint("file_size_bytes", { mode: "number" }),
+    mimeType: text("mime_type"),
+    telegramUrl: text("telegram_url"),
+    storageProvider: text("storage_provider").notNull().default("local"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("supplements_book_idx").on(table.bookId)]
+);
+
+/* Interactive Study Mode Tables (Imported from AI-generated riwaq-study-v1 JSON or edited manually) */
+export const studyChapters = pgTable(
+  "study_chapters",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    volumeNumber: integer("volume_number"),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    pageStart: integer("page_start"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("study_chapters_book_idx").on(table.bookId)]
+);
+
+export const studyTopics = pgTable(
+  "study_topics",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    chapterId: integer("chapter_id")
+      .notNull()
+      .references(() => studyChapters.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    pageStart: integer("page_start"),
+    pageEnd: integer("page_end"),
+    originalText: text("original_text"),
+    summary: text("summary"),
+    explanation: text("explanation").notNull(),
+    keyPoints: jsonb("key_points").$type<string[]>().notNull().default([]),
+    terms: jsonb("terms")
+      .$type<Array<{ term: string; definition: string }>>()
+      .notNull()
+      .default([]),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("study_topics_book_idx").on(table.bookId),
+    index("study_topics_chapter_idx").on(table.chapterId),
+  ]
+);
+
+export type QuizQuestionPayload =
+  | { options: string[]; correctIndex: number }
+  | { correctAnswer: boolean }
+  | { blanks: string[][] }
+  | { acceptedAnswers: string[] };
+
+export const quizQuestions = pgTable(
+  "quiz_questions",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    chapterId: integer("chapter_id").references(() => studyChapters.id, {
+      onDelete: "cascade",
+    }),
+    topicId: integer("topic_id").references(() => studyTopics.id, {
+      onDelete: "cascade",
+    }),
+    scope: text("scope").notNull().default("topic"), // 'topic' | 'chapter' | 'book'
+    type: text("type").notNull(), // 'mcq' | 'true_false' | 'fill_blank' | 'short_answer'
+    difficulty: text("difficulty").notNull().default("medium"), // 'easy' | 'medium' | 'hard'
+    question: text("question").notNull(),
+    payload: jsonb("payload").$type<QuizQuestionPayload>().notNull(),
+    explanation: text("explanation"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("quiz_questions_book_idx").on(table.bookId),
+    index("quiz_questions_chapter_idx").on(table.chapterId),
+    index("quiz_questions_topic_idx").on(table.topicId),
+  ]
+);
+
+/* Relations */
+export const curriculumNodesRelations = relations(
+  curriculumNodes,
+  ({ one, many }) => ({
+    parent: one(curriculumNodes, {
+      fields: [curriculumNodes.parentId],
+      references: [curriculumNodes.id],
+      relationName: "node_hierarchy",
+    }),
+    children: many(curriculumNodes, { relationName: "node_hierarchy" }),
+    nodeBooks: many(nodeBooks),
+  })
+);
+
+export const sciencesRelations = relations(sciences, ({ many }) => ({
+  books: many(books),
+}));
+
+export const booksRelations = relations(books, ({ one, many }) => ({
+  science: one(sciences, {
+    fields: [books.scienceId],
+    references: [sciences.id],
+  }),
+  volumes: many(bookVolumes),
+  supplements: many(supplements),
+  nodeBooks: many(nodeBooks),
+  studyChapters: many(studyChapters),
+  studyTopics: many(studyTopics),
+  quizQuestions: many(quizQuestions),
+}));
+
+export const nodeBooksRelations = relations(nodeBooks, ({ one }) => ({
+  node: one(curriculumNodes, {
+    fields: [nodeBooks.nodeId],
+    references: [curriculumNodes.id],
+  }),
+  book: one(books, {
+    fields: [nodeBooks.bookId],
+    references: [books.id],
+  }),
+}));
+
+export const bookVolumesRelations = relations(bookVolumes, ({ one }) => ({
+  book: one(books, {
+    fields: [bookVolumes.bookId],
+    references: [books.id],
+  }),
+}));
+
+export const supplementsRelations = relations(supplements, ({ one }) => ({
+  book: one(books, {
+    fields: [supplements.bookId],
+    references: [books.id],
+  }),
+}));
+
+export const studyChaptersRelations = relations(
+  studyChapters,
+  ({ one, many }) => ({
+    book: one(books, {
+      fields: [studyChapters.bookId],
+      references: [books.id],
+    }),
+    topics: many(studyTopics),
+    questions: many(quizQuestions),
+  })
+);
+
+export const studyTopicsRelations = relations(studyTopics, ({ one, many }) => ({
+  book: one(books, {
+    fields: [studyTopics.bookId],
+    references: [books.id],
+  }),
+  chapter: one(studyChapters, {
+    fields: [studyTopics.chapterId],
+    references: [studyChapters.id],
+  }),
+  questions: many(quizQuestions),
+}));
+
+export const quizQuestionsRelations = relations(quizQuestions, ({ one }) => ({
+  book: one(books, {
+    fields: [quizQuestions.bookId],
+    references: [books.id],
+  }),
+  chapter: one(studyChapters, {
+    fields: [quizQuestions.chapterId],
+    references: [studyChapters.id],
+  }),
+  topic: one(studyTopics, {
+    fields: [quizQuestions.topicId],
+    references: [studyTopics.id],
+  }),
+}));
+
+export type CurriculumNode = typeof curriculumNodes.$inferSelect;
+export type Science = typeof sciences.$inferSelect;
+export type Book = typeof books.$inferSelect;
+export type NodeBook = typeof nodeBooks.$inferSelect;
+export type BookVolume = typeof bookVolumes.$inferSelect;
+export type Supplement = typeof supplements.$inferSelect;
+export type StudyChapter = typeof studyChapters.$inferSelect;
+export type StudyTopic = typeof studyTopics.$inferSelect;
+export type QuizQuestion = typeof quizQuestions.$inferSelect;

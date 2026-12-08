@@ -1,0 +1,122 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Lock, Mail } from "lucide-react";
+import { RiwaqLogo } from "@/components/riwaq-logo";
+
+export default function AdminLoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("admin@riwaq.local");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "تعذر تسجيل الدخول");
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setError("تعذر الاتصال بالسيرفر");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-[var(--canvas)]">
+      <div className="w-full max-w-md space-y-5">
+        <div className="riwaq-card p-7 sm:p-8 space-y-6">
+          <div className="flex flex-col items-center text-center gap-3">
+            <RiwaqLogo size="lg" showText={false} />
+            <div>
+              <h1 className="text-2xl font-bold text-[var(--text-main)]">
+                لوحة تحكم رِواق
+              </h1>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
+                سجّل الدخول لإدارة المناهج والكتب ورفع الملفات
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--text-main)] block">
+                البريد الإلكتروني
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[var(--gold)] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full riwaq-pill rounded-2xl pr-10 pl-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[var(--text-main)] block">
+                كلمة المرور
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[var(--gold)] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full riwaq-pill rounded-2xl pr-10 pl-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="rounded-2xl px-4 py-3 text-xs font-medium bg-red-500/10 text-red-600 border border-red-500/20">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-2xl text-sm font-semibold text-white transition cursor-pointer disabled:opacity-60 hover:opacity-95"
+              style={{ backgroundColor: "var(--gold)" }}
+            >
+              {loading ? "جاري التحقق..." : "تسجيل الدخول"}
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-[var(--border-soft)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-[var(--gold-dark)] hover:underline"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              <span>العودة إلى الموقع</span>
+            </Link>
+            <span>وضع التشغيل المحلي</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

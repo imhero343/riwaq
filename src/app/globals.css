@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #eeeeee;
+  --surface: #f9f9f9;
+  --pill: #ffffff;
+  --pill-soft: #efefef;
+  --border-soft: #e5e5e5;
+  --text-main: #1f1f22;
+  --text-muted: #686870;
+  --gold: #b5a073;
+  --gold-bar: #b9a87a;
+  --gold-dark: #9b8659;
+  --gold-dot: #b09f71;
+  --gold-soft: rgba(181, 160, 115, 0.15);
+  --navy: #0a1f3e;
+  --navy-deep: #07162d;
+  --nav-charcoal: #2e2e30;
+  --nav-active-bg: #4d473b;
+  --nav-active-fg: #d2be8f;
+}
+
+html.dark {
+  --canvas: #000000;
+  --surface: #141416;
+  --pill: #1d1d21;
+  --pill-soft: #1b1b1f;
+  --border-soft: #26262b;
+  --text-main: #f0f0f0;
+  --text-muted: #9a9aa3;
+  --gold: #b5a478;
+  --gold-bar: #a49266;
+  --gold-dark: #c9b78a;
+  --gold-dot: #b5a478;
+  --gold-soft: rgba(181, 164, 120, 0.18);
+  --navy: #0a1f3e;
+  --navy-deep: #051124;
+  --nav-charcoal: #242426;
+  --nav-active-bg: #4d473b;
+  --nav-active-fg: #d2be8f;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--text-main);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-plex-arabic), "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+    background-color: var(--canvas);
+    color: var(--text-main);
+    min-height: 100dvh;
+  }
+}
+
+.font-classical {
+  font-family: var(--font-amiri), "Traditional Arabic", "Geeza Pro", serif;
+}
+
+/* Signature Riwaq card & pill tokens */
+.riwaq-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.5rem;
+}
+
+.riwaq-pill {
+  background-color: var(--pill);
+  border: 1px solid var(--border-soft);
+}
+
+.riwaq-pill-soft {
+  background-color: var(--pill-soft);
+  border: 1px solid var(--border-soft);
+}

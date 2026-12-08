@@ -1,0 +1,11 @@
+{$DOMAIN:localhost} {
+    encode zstd gzip
+
+    # Reverse proxy all requests to Next.js app (supports HTTP Range streaming for PDFs/MP3s)
+    reverse_proxy app:3000
+
+    # Allow large PDF & MP3 uploads from the Admin Dashboard (up to 500MB)
+    request_body {
+        max_size 512MB
+    }
+}
