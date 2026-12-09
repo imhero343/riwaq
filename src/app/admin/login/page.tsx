@@ -8,7 +8,7 @@ import { RiwaqLogo } from "@/components/riwaq-logo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@riwaq.local");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -65,6 +65,7 @@ export default function AdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
                   className="w-full riwaq-pill rounded-2xl pr-10 pl-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
                   dir="ltr"
                 />
@@ -113,7 +114,7 @@ export default function AdminLoginPage() {
               <ArrowRight className="w-3.5 h-3.5" />
               <span>العودة إلى الموقع</span>
             </Link>
-            <span>وضع التشغيل المحلي</span>
+            <span>إدارة منصة رِواق</span>
           </div>
         </div>
       </div>

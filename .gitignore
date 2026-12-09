@@ -3,8 +3,12 @@ node_modules/
 out/
 .env
 .env.local
+.env.vercel
+.vercel/
 data/uploads/*
 !data/uploads/.gitkeep
 *.log
 *.tsbuildinfo
 .DS_Store
+.vercel
+.env*
