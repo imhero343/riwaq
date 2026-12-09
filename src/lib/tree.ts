@@ -1,3 +1,5 @@
+import type { NodeTranslationMap } from "@/db/schema";
+
 export interface FlatTreeNode {
   id: number;
   parentId: number | null;
@@ -5,6 +7,7 @@ export interface FlatTreeNode {
   name: string;
   nodeType: string;
   description: string | null;
+  translations?: NodeTranslationMap | null;
   sortOrder: number;
 }
 

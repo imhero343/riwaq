@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
   books,
@@ -9,6 +9,7 @@ import {
   type QuizQuestion,
 } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
+import { isLocale } from "@/lib/i18n";
 
 function serializeQuestion(q: QuizQuestion) {
   if (q.type === "mcq" && "options" in q.payload) {
@@ -52,7 +53,7 @@ function serializeQuestion(q: QuizQuestion) {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const admin = await getCurrentAdmin();
@@ -60,6 +61,9 @@ export async function GET(
 
   const { id } = await context.params;
   const bookId = Number(id);
+  const langParam = request.nextUrl.searchParams.get("language");
+  const lang = isLocale(langParam) ? langParam : "ar";
+
   const [book] = await db
     .select()
     .from(books)
@@ -73,24 +77,36 @@ export async function GET(
     db
       .select()
       .from(studyChapters)
-      .where(eq(studyChapters.bookId, bookId))
+      .where(
+        and(eq(studyChapters.bookId, bookId), eq(studyChapters.language, lang))
+      )
       .orderBy(asc(studyChapters.sortOrder), asc(studyChapters.id)),
     db
       .select()
       .from(studyTopics)
-      .where(eq(studyTopics.bookId, bookId))
+      .where(
+        and(eq(studyTopics.bookId, bookId), eq(studyTopics.language, lang))
+      )
       .orderBy(asc(studyTopics.sortOrder), asc(studyTopics.id)),
     db
       .select()
       .from(quizQuestions)
-      .where(eq(quizQuestions.bookId, bookId))
+      .where(
+        and(eq(quizQuestions.bookId, bookId), eq(quizQuestions.language, lang))
+      )
       .orderBy(asc(quizQuestions.sortOrder), asc(quizQuestions.id)),
   ]);
 
+  const overview =
+    lang === "ar"
+      ? book.studyOverview ?? ""
+      : book.translations?.[lang]?.studyOverview ?? book.studyOverview ?? "";
+
   const exportObj = {
     schema_version: "riwaq-study-v1",
+    language: lang,
     volume_number: chapters[0]?.volumeNumber ?? 1,
-    overview: book.studyOverview ?? "",
+    overview,
     chapters: chapters.map((ch, ci) => ({
       order: ci + 1,
       title: ch.title,
@@ -129,7 +145,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(
-        `${book.slug}-study.json`
+        `${book.slug}-study-${lang}.json`
       )}`,
     },
   });

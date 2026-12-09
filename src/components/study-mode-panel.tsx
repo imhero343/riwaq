@@ -7,14 +7,18 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
   FileText,
+  Globe,
   GraduationCap,
   ListChecks,
   Sparkles,
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
+import { useI18n } from "./i18n-provider";
+import { getLocaleDir, LOCALE_META, type Locale } from "@/lib/i18n";
 
 export interface StudyTopicView {
   id: number;
@@ -69,6 +73,7 @@ export function StudyModePanel({
   studyOverview,
   chapters,
   bookExamQuestions,
+  studyLanguage = "ar",
   onJumpToPdfPage,
 }: {
   bookId: number;
@@ -76,8 +81,14 @@ export function StudyModePanel({
   studyOverview: string | null;
   chapters: StudyChapterView[];
   bookExamQuestions: StudyQuizQuestion[];
+  studyLanguage?: Locale;
   onJumpToPdfPage: (page: number, volumeNumber?: number | null) => void;
 }) {
+  const { locale, isRtl, t } = useI18n();
+  const contentDir = getLocaleDir(studyLanguage);
+  const showFallbackNotice =
+    chapters.length > 0 && studyLanguage !== locale;
+
   const allTopics = useMemo(
     () => chapters.flatMap((c) => c.topics),
     [chapters]
@@ -146,10 +157,12 @@ export function StudyModePanel({
     ? allTopics.findIndex((t) => t.id === selectedTopic.id)
     : -1;
 
-  // Pool of ALL questions across the entire book for Full Book Exam
   const fullBookQuestionsPool = useMemo(() => {
     const list: StudyQuizQuestion[] = [
-      ...bookExamQuestions.map((q) => ({ ...q, sourceLabel: "سؤال شامل للكتاب" })),
+      ...bookExamQuestions.map((q) => ({
+        ...q,
+        sourceLabel: t.study.sourceBookQuestion,
+      })),
     ];
     for (const ch of chapters) {
       for (const q of ch.examQuestions) {
@@ -162,30 +175,33 @@ export function StudyModePanel({
       }
     }
     return list;
-  }, [chapters, bookExamQuestions]);
+  }, [chapters, bookExamQuestions, t.study.sourceBookQuestion]);
 
   function openTopicExam(tp: StudyTopicView) {
     setActiveExam({
       mode: "topic",
       topicId: tp.id,
-      title: `امتحان موضوع: ${tp.title}`,
-      subtitle: `${tp.questions.length} أسئلة تفاعلية مع التصحيح الفوري والتعليل`,
+      title: `${t.study.topicExamTitlePrefix} ${tp.title}`,
+      subtitle: `${tp.questions.length} ${t.study.topicExamSubtitleSuffix}`,
       questions: tp.questions,
     });
   }
 
   function openChapterExam(ch: StudyChapterView) {
     const pool: StudyQuizQuestion[] = [
-      ...ch.examQuestions.map((q) => ({ ...q, sourceLabel: "سؤال شامل للفصل" })),
-      ...ch.topics.flatMap((t) =>
-        t.questions.map((q) => ({ ...q, sourceLabel: t.title }))
+      ...ch.examQuestions.map((q) => ({
+        ...q,
+        sourceLabel: t.study.sourceChapterQuestion,
+      })),
+      ...ch.topics.flatMap((tp) =>
+        tp.questions.map((q) => ({ ...q, sourceLabel: tp.title }))
       ),
     ];
     setActiveExam({
       mode: "chapter",
       chapterId: ch.id,
-      title: `امتحان شامل للفصل: ${ch.title}`,
-      subtitle: `يغطي جميع مواضيع الفصل (${pool.length} سؤالاً متوفراً)`,
+      title: `${t.study.chapterExamTitlePrefix} ${ch.title}`,
+      subtitle: `${t.study.chapterExamSubtitlePrefix} (${pool.length} ${t.study.availableSuffix})`,
       questions: pool,
     });
   }
@@ -193,8 +209,8 @@ export function StudyModePanel({
   function openFullBookExam() {
     setActiveExam({
       mode: "book",
-      title: `الامتحان الشامل لكتاب: ${bookTitle}`,
-      subtitle: `امتحان متكامل يجمع أسئلة جميع الفصول والمواضيع (${fullBookQuestionsPool.length} سؤالاً متوفراً)`,
+      title: `${t.study.bookExamTitlePrefix} ${bookTitle}`,
+      subtitle: `${t.study.bookExamSubtitlePrefix} (${fullBookQuestionsPool.length} ${t.study.availableSuffix})`,
       questions: fullBookQuestionsPool,
     });
   }
@@ -204,11 +220,10 @@ export function StudyModePanel({
       <div className="riwaq-card p-10 text-center space-y-3">
         <GraduationCap className="w-11 h-11 mx-auto text-[var(--gold)] opacity-70" />
         <div className="font-bold text-base text-[var(--text-main)]">
-          لم يُضف محتوى «وضع الدراسة» لهذا الكتاب بعد
+          {t.study.emptyTitle}
         </div>
         <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
-          يمكن للمشرف استيراد الفهرست والشروحات والأسئلة بضغطة زر عبر ملف JSON من صفحة
-          تعديل الكتاب في لوحة التحكم.
+          {t.study.emptyDesc}
         </p>
       </div>
     );
@@ -223,17 +238,29 @@ export function StudyModePanel({
     <div className="space-y-5">
       {/* Study Mode Top Progress & Comprehensive Book Exam Banner */}
       <div className="riwaq-card p-5 space-y-4">
+        {showFallbackNotice && (
+          <div className="rounded-2xl px-3.5 py-2 text-xs font-medium bg-[var(--gold-soft)] text-[var(--gold-dark)] flex items-center gap-2">
+            <Globe className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {t.study.fallbackNoticePrefix}{" "}
+              <strong>{LOCALE_META[studyLanguage].nativeName}</strong>.
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className="px-3 py-1 rounded-full text-xs font-semibold text-white"
                 style={{ backgroundColor: "var(--navy)" }}
               >
-                {chapters.length} فصول • {allTopics.length} موضوعاً
+                {chapters.length} {t.study.chaptersWord} • {allTopics.length}{" "}
+                {t.study.topicsWord}
               </span>
               <span className="text-xs text-[var(--text-muted)]">
-                بنك الأسئلة: {fullBookQuestionsPool.length} سؤالاً
+                {t.study.questionBankLabel} {fullBookQuestionsPool.length}{" "}
+                {t.study.questionsAccusative}
               </span>
             </div>
             {studyOverview && (
@@ -251,7 +278,7 @@ export function StudyModePanel({
               style={{ backgroundColor: "var(--navy)" }}
             >
               <Award className="w-4 h-4 text-[#DFD0A8]" />
-              <span>امتحان شامل للكتاب كله</span>
+              <span>{t.study.fullBookExamBtn}</span>
             </button>
           )}
         </div>
@@ -260,7 +287,8 @@ export function StudyModePanel({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--text-muted)]">
-              تقدمك في الدراسة ({completedTopicIds.length} من {allTopics.length} موضوعاً)
+              {t.study.progressLabel} ({completedTopicIds.length} {t.study.ofWord}{" "}
+              {allTopics.length} {t.study.topicsWord})
             </span>
             <span className="font-bold text-[var(--gold-dark)]">{progressPct}%</span>
           </div>
@@ -273,28 +301,28 @@ export function StudyModePanel({
         </div>
       </div>
 
-      {/* Main 2-Column Study Layout: TOC on Right + Reader / Exam on Left */}
+      {/* Main 2-Column Study Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Right Column: Interactive Index (الفهرست) */}
+        {/* Interactive Index (TOC) */}
         <aside className="lg:col-span-4 riwaq-card p-4 space-y-3 lg:sticky lg:top-22">
-          <div className="flex items-center justify-between px-1">
+          <div className="flex items-center justify-between gap-2 px-1">
             <span
-              className="riwaq-pill px-4 py-1.5 rounded-2xl text-xs font-bold"
+              className="riwaq-pill px-4 py-1.5 rounded-2xl text-xs font-bold shrink-0"
               style={{ color: "var(--gold-dark)" }}
             >
-              فهرست الكتاب
+              {t.study.tocTitle}
             </span>
-            <span className="text-xs text-[var(--text-muted)]">
-              اختر موضوعاً للقراءة أو الامتحان
+            <span className="text-xs text-[var(--text-muted)] truncate">
+              {t.study.tocHint}
             </span>
           </div>
 
-          <div className="space-y-2.5 max-h-[70vh] overflow-y-auto pl-1">
+          <div className="space-y-2.5 max-h-[70vh] overflow-y-auto pe-1">
             {chapters.map((ch, chIdx) => {
               const isCollapsed = collapsedChapters.has(ch.id);
               const chQuestionCount =
                 ch.examQuestions.length +
-                ch.topics.reduce((acc, t) => acc + t.questions.length, 0);
+                ch.topics.reduce((acc, tp) => acc + tp.questions.length, 0);
 
               return (
                 <div key={ch.id} className="riwaq-pill rounded-2xl p-3 space-y-2">
@@ -309,22 +337,28 @@ export function StudyModePanel({
                           return next;
                         })
                       }
-                      className="flex items-start gap-2 text-right flex-1 cursor-pointer"
+                      className="flex items-start gap-2 text-start flex-1 cursor-pointer"
                     >
                       <span className="mt-0.5 text-[var(--gold-dark)] shrink-0">
                         {isCollapsed ? (
-                          <ChevronLeft className="w-4 h-4" />
+                          isRtl ? (
+                            <ChevronLeft className="w-4 h-4" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )
                         ) : (
                           <ChevronDown className="w-4 h-4" />
                         )}
                       </span>
-                      <div>
+                      <div dir={contentDir} className="text-start flex-1">
                         <div className="text-xs font-bold text-[var(--text-main)] leading-snug">
                           {chIdx + 1}. {ch.title}
                         </div>
                         <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                          {ch.topics.length} مواضيع
-                          {ch.pageStart ? ` • ص ${ch.pageStart}` : ""}
+                          {ch.topics.length} {t.study.topicsShort}
+                          {ch.pageStart
+                            ? ` • ${t.common.pageAbbr} ${ch.pageStart}`
+                            : ""}
                         </div>
                       </div>
                     </button>
@@ -344,7 +378,7 @@ export function StudyModePanel({
                               setSelectedTopicId(tp.id);
                               setActiveExam(null);
                             }}
-                            className={`w-full text-right rounded-xl px-3 py-2.5 text-xs transition cursor-pointer flex items-center justify-between gap-2 border ${
+                            className={`w-full text-start rounded-xl px-3 py-2.5 text-xs transition cursor-pointer flex items-center justify-between gap-2 border ${
                               isSelected
                                 ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold"
                                 : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"
@@ -367,20 +401,23 @@ export function StudyModePanel({
                                   }}
                                 />
                               )}
-                              <span className="truncate">{tp.title}</span>
+                              <span dir={contentDir} className="truncate">
+                                {tp.title}
+                              </span>
                             </div>
                             <span
                               className={`shrink-0 text-xs ${
                                 isSelected ? "text-white/85" : "text-[var(--text-muted)]"
                               }`}
                             >
-                              {tp.pageStart ? `ص ${tp.pageStart}` : ""}
+                              {tp.pageStart
+                                ? `${t.common.pageAbbr} ${tp.pageStart}`
+                                : ""}
                             </span>
                           </button>
                         );
                       })}
 
-                      {/* Chapter Comprehensive Exam Trigger */}
                       {chQuestionCount > 0 && (
                         <button
                           type="button"
@@ -388,7 +425,10 @@ export function StudyModePanel({
                           className="w-full mt-1 rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition border border-dashed border-[var(--gold)] text-[var(--gold-dark)] hover:bg-[var(--gold)] hover:text-white"
                         >
                           <ClipboardCheck className="w-3.5 h-3.5" />
-                          <span>امتحان شامل للفصل ({chQuestionCount} أسئلة)</span>
+                          <span>
+                            {t.study.chapterExamBtn} ({chQuestionCount}{" "}
+                            {t.study.questionsPlural})
+                          </span>
                         </button>
                       )}
                     </div>
@@ -399,7 +439,7 @@ export function StudyModePanel({
           </div>
         </aside>
 
-        {/* Left Column: Active Topic Explanation OR Interactive Exam */}
+        {/* Active Topic Explanation OR Interactive Exam */}
         <section className="lg:col-span-8">
           {activeExam ? (
             <QuizRunner
@@ -407,6 +447,7 @@ export function StudyModePanel({
               subtitle={activeExam.subtitle}
               questionsPool={activeExam.questions}
               allowLimitPicker={activeExam.mode !== "topic"}
+              contentLocale={studyLanguage}
               onBack={() => setActiveExam(null)}
               onFinished={(pct) => {
                 if (activeExam.mode === "topic" && pct >= 60) {
@@ -441,7 +482,8 @@ export function StudyModePanel({
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>
-                          افتح في PDF (ص {selectedTopic.pageStart}
+                          {t.study.openInPdf} ({t.common.pageAbbr}{" "}
+                          {selectedTopic.pageStart}
                           {selectedTopic.pageEnd &&
                           selectedTopic.pageEnd !== selectedTopic.pageStart
                             ? `–${selectedTopic.pageEnd}`
@@ -464,18 +506,24 @@ export function StudyModePanel({
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>
                       {completedTopicIds.includes(selectedTopic.id)
-                        ? "تمت الدراسة"
-                        : "تحديد كمقروء"}
+                        ? t.study.completed
+                        : t.study.markAsRead}
                     </span>
                   </button>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">
+                <h2
+                  dir={contentDir}
+                  className="text-xl sm:text-2xl font-bold text-[var(--text-main)] text-start"
+                >
                   {selectedTopic.title}
                 </h2>
 
                 {selectedTopic.summary && (
-                  <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                  <p
+                    dir={contentDir}
+                    className="text-sm text-[var(--text-muted)] leading-relaxed text-start"
+                  >
                     {selectedTopic.summary}
                   </p>
                 )}
@@ -484,14 +532,15 @@ export function StudyModePanel({
               {/* Classical Original Text Excerpt */}
               {selectedTopic.originalText && (
                 <div
-                  className="rounded-2xl p-4 sm:p-5 border-r-4 space-y-1.5"
+                  dir={contentDir}
+                  className="rounded-2xl p-4 sm:p-5 border-s-4 space-y-1.5 text-start"
                   style={{
                     backgroundColor: "var(--gold-soft)",
                     borderColor: "var(--gold)",
                   }}
                 >
                   <div className="text-xs font-bold text-[var(--gold-dark)]">
-                    من عبارة المتن:
+                    {t.study.originalTextLabel}
                   </div>
                   <p className="font-classical text-lg sm:text-xl leading-loose text-[var(--text-main)]">
                     «{selectedTopic.originalText}»
@@ -503,10 +552,13 @@ export function StudyModePanel({
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-[var(--gold-dark)]">
                   <BookOpen className="w-4 h-4" />
-                  <span>الشرح التفصيلي للموضوع</span>
+                  <span>{t.study.explanationTitle}</span>
                 </div>
                 <div className="riwaq-pill rounded-3xl p-5 sm:p-6">
-                  <MarkdownContent content={selectedTopic.explanation} />
+                  <MarkdownContent
+                    content={selectedTopic.explanation}
+                    dir={contentDir}
+                  />
                 </div>
               </div>
 
@@ -515,9 +567,9 @@ export function StudyModePanel({
                 <div className="riwaq-pill rounded-3xl p-5 space-y-3">
                   <div className="flex items-center gap-2 text-sm font-bold text-[var(--gold-dark)]">
                     <ListChecks className="w-4 h-4" />
-                    <span>خلاصة ونقاط رئيسية للحفظ</span>
+                    <span>{t.study.keyPointsTitle}</span>
                   </div>
-                  <ul className="space-y-2">
+                  <ul dir={contentDir} className="space-y-2 text-start">
                     {selectedTopic.keyPoints.map((kp, i) => (
                       <li
                         key={i}
@@ -539,16 +591,19 @@ export function StudyModePanel({
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2 text-sm font-bold text-[var(--gold-dark)]">
                     <Sparkles className="w-4 h-4" />
-                    <span>المصطلحات والتعاريف</span>
+                    <span>{t.study.termsTitle}</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {selectedTopic.terms.map((t, i) => (
+                  <div
+                    dir={contentDir}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start"
+                  >
+                    {selectedTopic.terms.map((termObj, i) => (
                       <div key={i} className="riwaq-pill rounded-2xl p-4 space-y-1">
                         <div className="font-bold text-sm text-[var(--gold-dark)]">
-                          {t.term}
+                          {termObj.term}
                         </div>
                         <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                          {t.definition}
+                          {termObj.definition}
                         </p>
                       </div>
                     ))}
@@ -567,7 +622,7 @@ export function StudyModePanel({
                     }
                     className="px-4 py-2.5 rounded-2xl text-xs font-semibold riwaq-pill disabled:opacity-40 cursor-pointer"
                   >
-                    → الموضوع السابق
+                    {isRtl ? `→ ${t.study.prevTopic}` : `← ${t.study.prevTopic}`}
                   </button>
                   <button
                     type="button"
@@ -581,7 +636,7 @@ export function StudyModePanel({
                     }}
                     className="px-4 py-2.5 rounded-2xl text-xs font-semibold riwaq-pill disabled:opacity-40 cursor-pointer"
                   >
-                    الموضوع التالي ←
+                    {isRtl ? `${t.study.nextTopic} ←` : `${t.study.nextTopic} →`}
                   </button>
                 </div>
 
@@ -594,7 +649,8 @@ export function StudyModePanel({
                   >
                     <ClipboardCheck className="w-4 h-4" />
                     <span>
-                      اختبر فهمك في هذا الموضوع ({selectedTopic.questions.length} أسئلة)
+                      {t.study.topicExamBtn} ({selectedTopic.questions.length}{" "}
+                      {t.study.questionsPlural})
                     </span>
                   </button>
                 )}

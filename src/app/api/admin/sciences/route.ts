@@ -6,9 +6,22 @@ import { sciences } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { slugifyArabic } from "@/lib/arabic";
 
+const scienceTranslationLocaleSchema = z
+  .object({
+    name: z.string().optional(),
+    description: z.string().optional(),
+  })
+  .optional();
+
 const scienceSchema = z.object({
   name: z.string().min(2, "اسم العلم مطلوب"),
   description: z.string().optional().nullable(),
+  translations: z
+    .object({
+      fa: scienceTranslationLocaleSchema,
+      en: scienceTranslationLocaleSchema,
+    })
+    .optional(),
   sortOrder: z.number().int().optional(),
 });
 
@@ -37,6 +50,7 @@ export async function POST(request: NextRequest) {
       slug,
       name: parsed.data.name.trim(),
       description: parsed.data.description?.trim() || null,
+      translations: parsed.data.translations ?? {},
       sortOrder: parsed.data.sortOrder ?? 0,
     })
     .returning();

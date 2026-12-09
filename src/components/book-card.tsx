@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { BookOpen, FileText, Layers, Sparkles } from "lucide-react";
 import { getFileUrl } from "@/lib/files";
+import { useI18n } from "./i18n-provider";
 
 export interface BookCardData {
   id: number;
@@ -16,6 +19,7 @@ export interface BookCardData {
 }
 
 export function BookCard({ book }: { book: BookCardData }) {
+  const { isRtl, t } = useI18n();
   const volumeCount = book.volumes?.length ?? 0;
   const pdfCount = book.volumes?.filter((v) => Boolean(v.pdfPath)).length ?? 0;
   const supplementCount = book.supplements?.length ?? 0;
@@ -87,18 +91,28 @@ export function BookCard({ book }: { book: BookCardData }) {
           {volumeCount > 0 && (
             <span className="inline-flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-[var(--gold)]" />
-              <span>{volumeCount === 1 ? "جزء واحد" : `${volumeCount} أجزاء`}</span>
+              <span>
+                {volumeCount === 1
+                  ? t.common.oneVolume
+                  : `${volumeCount} ${t.common.volumesSuffix}`}
+              </span>
             </span>
           )}
           {supplementCount > 0 && (
             <span className="inline-flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-              <span>{supplementCount} ملحق</span>
+              <span>
+                {supplementCount} {t.common.supplementSuffix}
+              </span>
             </span>
           )}
         </div>
-        <span className="font-medium text-[var(--gold-dark)] group-hover:-translate-x-0.5 transition-transform">
-          تصفح ←
+        <span
+          className={`font-medium text-[var(--gold-dark)] transition-transform ${
+            isRtl ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"
+          }`}
+        >
+          {t.common.browse} {isRtl ? "←" : "→"}
         </span>
       </div>
     </Link>

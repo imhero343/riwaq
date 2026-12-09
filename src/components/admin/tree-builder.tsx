@@ -12,12 +12,15 @@ import {
   ExternalLink,
   FolderPlus,
   GitBranch,
+  Globe,
   Link2,
   Plus,
   RotateCcw,
   Save,
   Trash2,
 } from "lucide-react";
+import type { NodeTranslationMap } from "@/db/schema";
+import { useI18n } from "@/components/i18n-provider";
 import {
   buildHierarchyTree,
   flattenTreeForSelect,
@@ -52,6 +55,7 @@ export function TreeBuilder({
   allBooks: SimpleBook[];
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [nodes, setNodes] = useState<FlatTreeNode[]>(initialNodes);
   const [links, setLinks] = useState<NodeBookLinkRow[]>(initialLinks);
   const [selectedId, setSelectedId] = useState<number | null>(
@@ -84,6 +88,13 @@ export function TreeBuilder({
   const [editParentId, setEditParentId] = useState<string>(
     selectedNode?.parentId ? String(selectedNode.parentId) : ""
   );
+  const [showNodeTranslations, setShowNodeTranslations] = useState(false);
+  const [editFaName, setEditFaName] = useState(selectedNode?.translations?.fa?.name ?? "");
+  const [editFaType, setEditFaType] = useState(selectedNode?.translations?.fa?.nodeType ?? "");
+  const [editFaDesc, setEditFaDesc] = useState(selectedNode?.translations?.fa?.description ?? "");
+  const [editEnName, setEditEnName] = useState(selectedNode?.translations?.en?.name ?? "");
+  const [editEnType, setEditEnType] = useState(selectedNode?.translations?.en?.nodeType ?? "");
+  const [editEnDesc, setEditEnDesc] = useState(selectedNode?.translations?.en?.description ?? "");
 
   // Attach book state
   const [bookSearch, setBookSearch] = useState("");
@@ -126,6 +137,12 @@ export function TreeBuilder({
     setEditType(node.nodeType);
     setEditDesc(node.description ?? "");
     setEditParentId(node.parentId ? String(node.parentId) : "");
+    setEditFaName(node.translations?.fa?.name ?? "");
+    setEditFaType(node.translations?.fa?.nodeType ?? "");
+    setEditFaDesc(node.translations?.fa?.description ?? "");
+    setEditEnName(node.translations?.en?.name ?? "");
+    setEditEnType(node.translations?.en?.nodeType ?? "");
+    setEditEnDesc(node.translations?.en?.description ?? "");
     // Smart default child type based on parent
     if (node.nodeType.includes("حوزة") || node.nodeType.includes("منهج")) {
       setNewChildType("مستوى");
@@ -248,6 +265,18 @@ export function TreeBuilder({
     setBusy(true);
     setFeedback(null);
     try {
+      const translations: NodeTranslationMap = {
+        fa: {
+          name: editFaName.trim() || undefined,
+          nodeType: editFaType.trim() || undefined,
+          description: editFaDesc.trim() || undefined,
+        },
+        en: {
+          name: editEnName.trim() || undefined,
+          nodeType: editEnType.trim() || undefined,
+          description: editEnDesc.trim() || undefined,
+        },
+      };
       const res = await fetch(`/api/admin/tree/${selectedNode.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -255,6 +284,7 @@ export function TreeBuilder({
           name: editName,
           nodeType: editType,
           description: editDesc || null,
+          translations,
           parentId: editParentId ? Number(editParentId) : null,
         }),
       });
@@ -866,6 +896,81 @@ export function TreeBuilder({
                     onChange={(e) => setEditDesc(e.target.value)}
                     className="w-full riwaq-pill rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-[var(--gold)]"
                   />
+                </div>
+
+                {/* Collapsible Translations for Selected Node */}
+                <div className="riwaq-pill rounded-2xl p-3.5 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowNodeTranslations((v) => !v)}
+                    className="w-full flex items-center justify-between gap-2 text-xs font-bold cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-[var(--gold-dark)]">
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>{t.admin.translationsTitle}</span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${
+                        showNodeTranslations ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {showNodeTranslations && (
+                    <div className="space-y-3 pt-2 border-t border-[var(--border-soft)]">
+                      <div className="space-y-2" dir="rtl">
+                        <div className="text-xs font-bold text-[var(--gold-dark)]">
+                          {t.admin.persianSection}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            value={editFaName}
+                            onChange={(e) => setEditFaName(e.target.value)}
+                            placeholder="نام به فارسی"
+                            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                          />
+                          <input
+                            value={editFaType}
+                            onChange={(e) => setEditFaType(e.target.value)}
+                            placeholder="نوع (حوزه / سطح / پایه)"
+                            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                          />
+                        </div>
+                        <input
+                          value={editFaDesc}
+                          onChange={(e) => setEditFaDesc(e.target.value)}
+                          placeholder="توضیح کوتاه به فارسی"
+                          className="w-full riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-2" dir="ltr">
+                        <div className="text-xs font-bold text-[var(--gold-dark)]">
+                          {t.admin.englishSection}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            value={editEnName}
+                            onChange={(e) => setEditEnName(e.target.value)}
+                            placeholder="Node name in English"
+                            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                          />
+                          <input
+                            value={editEnType}
+                            onChange={(e) => setEditEnType(e.target.value)}
+                            placeholder="Type (Seminary / Level / Stage)"
+                            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                          />
+                        </div>
+                        <input
+                          value={editEnDesc}
+                          onChange={(e) => setEditEnDesc(e.target.value)}
+                          placeholder="Short description in English"
+                          className="w-full riwaq-pill-soft rounded-xl px-3 py-2 text-xs focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex justify-end">

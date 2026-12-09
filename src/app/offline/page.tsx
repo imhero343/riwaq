@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { RiwaqLogo } from "@/components/riwaq-logo";
+import { useI18n } from "@/components/i18n-provider";
 
 export default function OfflinePage() {
+  const { t } = useI18n();
+
   return (
     <div className="max-w-lg mx-auto px-4 py-16 text-center">
       <div className="riwaq-card p-8 space-y-6 flex flex-col items-center">
@@ -19,11 +22,10 @@ export default function OfflinePage() {
 
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-[var(--text-main)]">
-            لا يوجد اتصال بالإنترنت
+            {t.pwa.offlinePageTitle}
           </h1>
           <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-            هذه الصفحة غير محفوظة محلياً بعد. يمكنك تصفح الكتب التي فتحتها سابقاً أو
-            حفظتها للدراسة بدون إنترنت، أو إعادة المحاولة عند عودة الاتصال.
+            {t.pwa.offlinePageDesc}
           </p>
         </div>
 
@@ -35,14 +37,14 @@ export default function OfflinePage() {
             style={{ backgroundColor: "var(--gold)" }}
           >
             <RefreshCw className="w-4 h-4" />
-            <span>إعادة المحاولة</span>
+            <span>{t.pwa.retry}</span>
           </button>
 
           <Link
             href="/"
             className="px-5 py-2.5 rounded-2xl text-sm font-semibold riwaq-pill text-[var(--text-main)]"
           >
-            العودة للرئيسية
+            {t.common.backHome}
           </Link>
         </div>
       </div>

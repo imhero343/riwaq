@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   CheckCircle2,
@@ -9,7 +10,15 @@ import {
   XCircle,
 } from "lucide-react";
 import type { QuizQuestionPayload } from "@/db/schema";
-import { isArabicAnswerMatch, QUESTION_TYPE_LABELS } from "@/lib/study-schema";
+import { isArabicAnswerMatch } from "@/lib/study-schema";
+import {
+  getDifficultyLabelLocalized,
+  getLocaleDir,
+  getOptionLetters,
+  getQuestionTypeLabelLocalized,
+  type Locale,
+} from "@/lib/i18n";
+import { useI18n } from "./i18n-provider";
 
 export interface StudyQuizQuestion {
   id: number;
@@ -30,7 +39,9 @@ type AnswerValue =
 
 function gradeQuestion(
   q: StudyQuizQuestion,
-  ans: AnswerValue | undefined
+  ans: AnswerValue | undefined,
+  trueLabel: string,
+  falseLabel: string
 ): { isCorrect: boolean; blankResults?: boolean[]; modelAnswerText: string } {
   if (q.type === "mcq" && "options" in q.payload) {
     const selected = ans?.kind === "mcq" ? ans.selectedIndex : null;
@@ -43,7 +54,7 @@ function gradeQuestion(
     const selected = ans?.kind === "true_false" ? ans.selectedBool : null;
     return {
       isCorrect: selected === q.payload.correctAnswer,
-      modelAnswerText: q.payload.correctAnswer ? "صحيح" : "خطأ",
+      modelAnswerText: q.payload.correctAnswer ? trueLabel : falseLabel,
     };
   }
   if (q.type === "fill_blank" && "blanks" in q.payload) {
@@ -78,17 +89,12 @@ function shuffleList<T>(arr: T[]): T[] {
   return copy;
 }
 
-const DIFFICULTY_LABEL: Record<string, string> = {
-  easy: "سهل",
-  medium: "متوسط",
-  hard: "دقيق",
-};
-
 export function QuizRunner({
   title,
   subtitle,
   questionsPool,
   allowLimitPicker = false,
+  contentLocale = "ar",
   onBack,
   onFinished,
 }: {
@@ -96,9 +102,14 @@ export function QuizRunner({
   subtitle?: string;
   questionsPool: StudyQuizQuestion[];
   allowLimitPicker?: boolean;
+  contentLocale?: Locale;
   onBack: () => void;
   onFinished?: (scorePct: number) => void;
 }) {
+  const { locale, isRtl, t } = useI18n();
+  const contentDir = getLocaleDir(contentLocale);
+  const optionLetters = getOptionLetters(locale);
+
   const [limit, setLimit] = useState<number>(
     allowLimitPicker && questionsPool.length > 15 ? 15 : questionsPool.length
   );
@@ -120,7 +131,12 @@ export function QuizRunner({
     >();
     let correctCount = 0;
     for (const q of activeQuestions) {
-      const r = gradeQuestion(q, answers[q.id]);
+      const r = gradeQuestion(
+        q,
+        answers[q.id],
+        t.quiz.trueLabel,
+        t.quiz.falseLabel
+      );
       if (r.isCorrect) correctCount++;
       map.set(q.id, r);
     }
@@ -129,14 +145,19 @@ export function QuizRunner({
         ? Math.round((correctCount / activeQuestions.length) * 100)
         : 0;
     return { map, correctCount, total: activeQuestions.length, pct };
-  }, [submitted, activeQuestions, answers]);
+  }, [submitted, activeQuestions, answers, t.quiz.trueLabel, t.quiz.falseLabel]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted(true);
     let correctCount = 0;
     for (const q of activeQuestions) {
-      if (gradeQuestion(q, answers[q.id]).isCorrect) correctCount++;
+      if (
+        gradeQuestion(q, answers[q.id], t.quiz.trueLabel, t.quiz.falseLabel)
+          .isCorrect
+      ) {
+        correctCount++;
+      }
     }
     const pct =
       activeQuestions.length > 0
@@ -198,13 +219,17 @@ export function QuizRunner({
             onClick={onBack}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gold-dark)] hover:underline cursor-pointer"
           >
-            <ArrowRight className="w-4 h-4" />
-            <span>العودة إلى قراءة الشرح</span>
+            {isRtl ? (
+              <ArrowRight className="w-4 h-4" />
+            ) : (
+              <ArrowLeft className="w-4 h-4" />
+            )}
+            <span>{t.quiz.backToStudy}</span>
           </button>
 
           {allowLimitPicker && questionsPool.length > 5 && !submitted && (
             <div className="flex items-center gap-1.5 text-xs">
-              <span className="text-[var(--text-muted)]">عدد الأسئلة:</span>
+              <span className="text-[var(--text-muted)]">{t.quiz.questionCount}</span>
               {[5, 10, 20, questionsPool.length]
                 .filter((n, i, arr) => n <= questionsPool.length && arr.indexOf(n) === i)
                 .map((n) => (
@@ -221,7 +246,7 @@ export function QuizRunner({
                         : "riwaq-pill-soft text-[var(--text-muted)]"
                     }`}
                   >
-                    {n === questionsPool.length ? `الكل (${n})` : n}
+                    {n === questionsPool.length ? `${t.common.all} (${n})` : n}
                   </button>
                 ))}
             </div>
@@ -258,14 +283,15 @@ export function QuizRunner({
             </div>
             <div>
               <div className="text-xl font-bold">
-                نتيجتك: {gradedResults.correctCount} من {gradedResults.total} ({gradedResults.pct}%)
+                {t.quiz.yourScore} {gradedResults.correctCount} {t.quiz.of}{" "}
+                {gradedResults.total} ({gradedResults.pct}%)
               </div>
               <p className="text-xs text-white/80 mt-1">
                 {gradedResults.pct >= 85
-                  ? "ممتاز جداً! استيعابك للمادة متقن ودقيق."
+                  ? t.quiz.msgExcellent
                   : gradedResults.pct >= 60
-                  ? "أحسنت! راجع التعليلات أدناه لتثبيت النقاط الدقيقة."
-                  : "تحتاج مراجعة سريعة للشرح ثم إعادة الاختبار."}
+                  ? t.quiz.msgGood
+                  : t.quiz.msgReview}
               </p>
             </div>
           </div>
@@ -277,7 +303,7 @@ export function QuizRunner({
             style={{ backgroundColor: "var(--gold)" }}
           >
             <RotateCcw className="w-4 h-4" />
-            <span>إعادة الاختبار</span>
+            <span>{t.quiz.retryExam}</span>
           </button>
         </div>
       )}
@@ -285,7 +311,7 @@ export function QuizRunner({
       {/* Questions List */}
       {activeQuestions.length === 0 ? (
         <div className="riwaq-pill rounded-3xl p-8 text-center text-sm text-[var(--text-muted)]">
-          لا توجد أسئلة مضافة لهذا القسم بعد.
+          {t.quiz.noQuestions}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -314,10 +340,10 @@ export function QuizRunner({
                       {idx + 1}
                     </span>
                     <span className="px-2.5 py-1 rounded-full riwaq-pill-soft text-[var(--gold-dark)] font-medium">
-                      {QUESTION_TYPE_LABELS[q.type]}
+                      {getQuestionTypeLabelLocalized(q.type, locale)}
                     </span>
                     <span className="px-2.5 py-1 rounded-full riwaq-pill-soft text-[var(--text-muted)]">
-                      {DIFFICULTY_LABEL[q.difficulty] ?? q.difficulty}
+                      {getDifficultyLabelLocalized(q.difficulty, locale)}
                     </span>
                     {q.sourceLabel && (
                       <span className="text-[var(--text-muted)]">
@@ -334,11 +360,11 @@ export function QuizRunner({
                     >
                       {res.isCorrect ? (
                         <>
-                          <CheckCircle2 className="w-4 h-4" /> إجابة صحيحة
+                          <CheckCircle2 className="w-4 h-4" /> {t.quiz.correctBadge}
                         </>
                       ) : (
                         <>
-                          <XCircle className="w-4 h-4" /> إجابة غير مطابقة
+                          <XCircle className="w-4 h-4" /> {t.quiz.wrongBadge}
                         </>
                       )}
                     </span>
@@ -347,14 +373,23 @@ export function QuizRunner({
 
                 {/* Question Body by Type */}
                 {q.type === "fill_blank" && "blanks" in q.payload ? (
-                  <div className="text-sm sm:text-base font-semibold leading-10 text-[var(--text-main)] flex flex-wrap items-center gap-1.5">
+                  <div
+                    dir={contentDir}
+                    className="text-sm sm:text-base font-semibold leading-10 text-[var(--text-main)] flex flex-wrap items-center gap-1.5 text-start"
+                  >
                     {q.question.split(/_{3,}/).map((segment, segIdx, arr) => {
-                      const blanksCount = q.payload && "blanks" in q.payload ? q.payload.blanks.length : 0;
+                      const blanksCount =
+                        q.payload && "blanks" in q.payload
+                          ? q.payload.blanks.length
+                          : 0;
                       const currentVal =
                         ans?.kind === "fill_blank" ? ans.values[segIdx] ?? "" : "";
                       const slotCorrect = res?.blankResults?.[segIdx];
                       return (
-                        <span key={segIdx} className="inline-flex flex-wrap items-center gap-1.5">
+                        <span
+                          key={segIdx}
+                          className="inline-flex flex-wrap items-center gap-1.5"
+                        >
                           <span>{segment}</span>
                           {segIdx < arr.length - 1 && (
                             <input
@@ -364,7 +399,7 @@ export function QuizRunner({
                               onChange={(e) =>
                                 setBlank(q.id, blanksCount, segIdx, e.target.value)
                               }
-                              placeholder={`فراغ ${segIdx + 1}`}
+                              placeholder={`${t.quiz.blankPlaceholder} ${segIdx + 1}`}
                               className={`inline-block w-36 sm:w-44 rounded-xl px-3 py-1 text-sm font-medium border focus:outline-none transition ${
                                 submitted
                                   ? slotCorrect
@@ -379,14 +414,17 @@ export function QuizRunner({
                     })}
                   </div>
                 ) : (
-                  <p className="text-sm sm:text-base font-bold leading-relaxed text-[var(--text-main)]">
+                  <p
+                    dir={contentDir}
+                    className="text-sm sm:text-base font-bold leading-relaxed text-[var(--text-main)] text-start"
+                  >
                     {q.question}
                   </p>
                 )}
 
                 {/* 1. MCQ Options */}
                 {q.type === "mcq" && "options" in q.payload && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div dir={contentDir} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {q.payload.options.map((opt, optIdx) => {
                       const isPicked =
                         ans?.kind === "mcq" && ans.selectedIndex === optIdx;
@@ -412,10 +450,10 @@ export function QuizRunner({
                           type="button"
                           disabled={submitted}
                           onClick={() => setMcq(q.id, optIdx)}
-                          className={`text-right rounded-2xl px-4 py-3 text-sm border transition cursor-pointer disabled:cursor-default flex items-center gap-2.5 ${stateStyle}`}
+                          className={`text-start rounded-2xl px-4 py-3 text-sm border transition cursor-pointer disabled:cursor-default flex items-center gap-2.5 ${stateStyle}`}
                         >
                           <span className="w-6 h-6 rounded-full riwaq-pill flex items-center justify-center text-xs font-bold shrink-0">
-                            {["أ", "ب", "ج", "د", "هـ", "و"][optIdx] ?? optIdx + 1}
+                            {optionLetters[optIdx] ?? optIdx + 1}
                           </span>
                           <span>{opt}</span>
                         </button>
@@ -428,8 +466,8 @@ export function QuizRunner({
                 {q.type === "true_false" && "correctAnswer" in q.payload && (
                   <div className="grid grid-cols-2 gap-3 max-w-md">
                     {[
-                      { label: "صحيح", value: true },
-                      { label: "خطأ", value: false },
+                      { label: t.quiz.trueLabel, value: true },
+                      { label: t.quiz.falseLabel, value: false },
                     ].map((choice) => {
                       const isPicked =
                         ans?.kind === "true_false" &&
@@ -468,10 +506,11 @@ export function QuizRunner({
                   <div className="space-y-1.5">
                     <input
                       type="text"
+                      dir={contentDir}
                       disabled={submitted}
                       value={ans?.kind === "short_answer" ? ans.value : ""}
                       onChange={(e) => setShortAnswer(q.id, e.target.value)}
-                      placeholder="اكتب الإجابة النموذجية بدقة (كلمة أو عبارة)..."
+                      placeholder={t.quiz.shortAnswerPlaceholder}
                       className={`w-full rounded-2xl px-4 py-3 text-sm border focus:outline-none transition ${
                         submitted
                           ? res?.isCorrect
@@ -482,7 +521,7 @@ export function QuizRunner({
                     />
                     {!submitted && (
                       <div className="text-xs text-[var(--text-muted)]">
-                        ملاحظة: يتم التصحيح بمطابقة الكلمات مع الجواب النموذجي (مع تجاهل التشكيل والهمزات).
+                        {t.quiz.shortAnswerHint}
                       </div>
                     )}
                   </div>
@@ -497,16 +536,24 @@ export function QuizRunner({
                     {!res.isCorrect && (
                       <div>
                         <strong className="text-[var(--gold-dark)]">
-                          الجواب النموذجي:{" "}
+                          {t.quiz.modelAnswerLabel}{" "}
                         </strong>
-                        <span className="font-semibold text-[var(--text-main)]">
+                        <span
+                          dir={contentDir}
+                          className="font-semibold text-[var(--text-main)]"
+                        >
                           {res.modelAnswerText}
                         </span>
                       </div>
                     )}
                     {q.explanation && (
-                      <div className="leading-relaxed text-[var(--text-main)]">
-                        <strong className="text-[var(--gold-dark)]">التعليل: </strong>
+                      <div
+                        dir={contentDir}
+                        className="leading-relaxed text-[var(--text-main)] text-start"
+                      >
+                        <strong className="text-[var(--gold-dark)]">
+                          {t.quiz.explanationLabel}{" "}
+                        </strong>
                         {q.explanation}
                       </div>
                     )}
@@ -523,7 +570,7 @@ export function QuizRunner({
                 className="px-7 py-3 rounded-2xl text-sm font-bold text-white cursor-pointer hover:opacity-95 shadow-sm"
                 style={{ backgroundColor: "var(--gold)" }}
               >
-                تصحيح الإجابات وعرض النتيجة
+                {t.quiz.submitAnswers}
               </button>
             </div>
           )}

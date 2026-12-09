@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { books, quizQuestions, studyChapters } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { parseRiwaqStudyJson } from "@/lib/study-schema";
 import { importStudyPackageToBook } from "@/lib/study-import";
+import { isLocale } from "@/lib/i18n";
 
 export async function POST(
   request: NextRequest,
@@ -32,6 +33,7 @@ export async function POST(
     const body = await request.json();
     const jsonText = typeof body.jsonText === "string" ? body.jsonText : "";
     const mode = body.mode === "replace" ? "replace" : "append";
+    const language = isLocale(body.language) ? body.language : undefined;
 
     if (!jsonText.trim()) {
       return NextResponse.json({ error: "ملف JSON فارغ" }, { status: 400 });
@@ -42,7 +44,12 @@ export async function POST(
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const stats = await importStudyPackageToBook(bookId, parsed.data, mode);
+    const stats = await importStudyPackageToBook(
+      bookId,
+      parsed.data,
+      mode,
+      language
+    );
     return NextResponse.json({
       ok: true,
       mode,
@@ -59,7 +66,7 @@ export async function POST(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const admin = await getCurrentAdmin();
@@ -71,12 +78,40 @@ export async function DELETE(
     return NextResponse.json({ error: "معرف الكتاب غير صالح" }, { status: 400 });
   }
 
-  await db.delete(quizQuestions).where(eq(quizQuestions.bookId, bookId));
-  await db.delete(studyChapters).where(eq(studyChapters.bookId, bookId));
-  await db
-    .update(books)
-    .set({ studyOverview: null, updatedAt: new Date() })
-    .where(eq(books.id, bookId));
+  const langParam = request.nextUrl.searchParams.get("language");
+  const targetLang = isLocale(langParam) ? langParam : null;
+
+  if (targetLang) {
+    await db
+      .delete(quizQuestions)
+      .where(
+        and(
+          eq(quizQuestions.bookId, bookId),
+          eq(quizQuestions.language, targetLang)
+        )
+      );
+    await db
+      .delete(studyChapters)
+      .where(
+        and(
+          eq(studyChapters.bookId, bookId),
+          eq(studyChapters.language, targetLang)
+        )
+      );
+    if (targetLang === "ar") {
+      await db
+        .update(books)
+        .set({ studyOverview: null, updatedAt: new Date() })
+        .where(eq(books.id, bookId));
+    }
+  } else {
+    await db.delete(quizQuestions).where(eq(quizQuestions.bookId, bookId));
+    await db.delete(studyChapters).where(eq(studyChapters.bookId, bookId));
+    await db
+      .update(books)
+      .set({ studyOverview: null, updatedAt: new Date() })
+      .where(eq(books.id, bookId));
+  }
 
   return NextResponse.json({ ok: true });
 }

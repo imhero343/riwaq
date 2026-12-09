@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Filter, Search as SearchIcon, X } from "lucide-react";
 import { db } from "@/db";
 import { books, curriculumNodes, nodeBooks, sciences } from "@/db/schema";
@@ -10,10 +11,21 @@ import {
   getDescendantNodeIds,
   getNodeAncestors,
 } from "@/lib/tree";
+import { getServerLocale } from "@/lib/i18n-server";
+import {
+  localizeBook,
+  localizeNode,
+  localizeScience,
+  MESSAGES,
+} from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "البحث والتصفية" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  return { title: MESSAGES[locale].search.pageTitle };
+}
 
 export default async function SearchPage({
   searchParams,
@@ -31,7 +43,8 @@ export default async function SearchPage({
   const scienceSlug = (sp.science ?? "").trim();
   const onlyPdf = sp.pdf === "1";
 
-  const [allNodes, allLinks, allSciences] = await Promise.all([
+  const [locale, rawNodes, allLinks, rawSciences] = await Promise.all([
+    getServerLocale(),
     db
       .select()
       .from(curriculumNodes)
@@ -39,6 +52,10 @@ export default async function SearchPage({
     db.select({ nodeId: nodeBooks.nodeId, bookId: nodeBooks.bookId }).from(nodeBooks),
     db.select().from(sciences).orderBy(asc(sciences.sortOrder)),
   ]);
+
+  const t = MESSAGES[locale];
+  const allNodes = rawNodes.map((n) => localizeNode(n, locale));
+  const allSciences = rawSciences.map((s) => localizeScience(s, locale));
 
   const treeOptions = flattenTreeForSelect(buildHierarchyTree(allNodes, allLinks));
   const selectedNode = allNodes.find((n) => n.slug === nodeSlug);
@@ -58,7 +75,7 @@ export default async function SearchPage({
       )
     );
     if (nodeBookIdFilter.length === 0) {
-      nodeBookIdFilter = [-1]; // guarantees empty result cleanly
+      nodeBookIdFilter = [-1];
     }
     conditions.push(inArray(books.id, nodeBookIdFilter));
   }
@@ -73,12 +90,13 @@ export default async function SearchPage({
         ilike(books.normalizedAuthor, pattern),
         ilike(books.title, rawPattern),
         ilike(books.author, rawPattern),
-        ilike(books.description, rawPattern)
+        ilike(books.description, rawPattern),
+        sql`${books.translations}::text ILIKE ${rawPattern}`
       )!
     );
   }
 
-  let results = await db.query.books.findMany({
+  const rawResults = await db.query.books.findMany({
     where: and(...conditions),
     orderBy: [desc(books.isFeatured), desc(books.createdAt)],
     with: {
@@ -88,6 +106,11 @@ export default async function SearchPage({
       nodeBooks: true,
     },
   });
+
+  let results = rawResults.map((b) => ({
+    ...localizeBook(b, locale),
+    science: b.science ? localizeScience(b.science, locale) : null,
+  }));
 
   if (onlyPdf) {
     results = results.filter((b) => b.volumes.some((v) => Boolean(v.pdfPath)));
@@ -106,12 +129,12 @@ export default async function SearchPage({
             type="search"
             name="q"
             defaultValue={queryText}
-            placeholder="بحث في الكتب والمؤلفين (متجاهل للتشكيل والهمزات)..."
+            placeholder={t.search.placeholder}
             className="flex-1 bg-transparent px-4 py-3 text-base text-white placeholder:text-white/85 focus:outline-none"
           />
           <button
             type="submit"
-            aria-label="تنفيذ البحث"
+            aria-label={t.search.executeSearch}
             className="w-12 h-12 rounded-2xl flex items-center justify-center text-white cursor-pointer hover:bg-black/15 transition shrink-0"
           >
             <SearchIcon className="w-6 h-6" />
@@ -124,7 +147,7 @@ export default async function SearchPage({
               className="riwaq-pill px-5 py-1.5 rounded-2xl text-sm font-bold"
               style={{ color: "var(--gold-dark)" }}
             >
-              تصفية
+              {t.search.filterBadge}
             </span>
             <div className="flex items-center gap-2">
               {hasFilters && (
@@ -133,7 +156,7 @@ export default async function SearchPage({
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs riwaq-pill text-[var(--text-muted)] hover:text-[var(--text-main)]"
                 >
                   <X className="w-3.5 h-3.5" />
-                  <span>مسح الفلاتر</span>
+                  <span>{t.search.clearFilters}</span>
                 </Link>
               )}
               <div className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center text-[var(--gold)]">
@@ -148,7 +171,7 @@ export default async function SearchPage({
               defaultValue={nodeSlug}
               className="riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
             >
-              <option value="">جميع الحوزات والمراحل</option>
+              <option value="">{t.search.allNodesOption}</option>
               {treeOptions.map((opt) => (
                 <option key={opt.id} value={opt.slug}>
                   {opt.indentedLabel}
@@ -161,7 +184,7 @@ export default async function SearchPage({
               defaultValue={scienceSlug}
               className="riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
             >
-              <option value="">جميع العلوم والتخصصات</option>
+              <option value="">{t.search.allSciencesOption}</option>
               {allSciences.map((sc) => (
                 <option key={sc.id} value={sc.slug}>
                   {sc.name}
@@ -178,14 +201,14 @@ export default async function SearchPage({
                   defaultChecked={onlyPdf}
                   className="accent-[#B5A073] w-4 h-4"
                 />
-                <span>يتوفر PDF فقط</span>
+                <span>{t.search.onlyPdf}</span>
               </label>
               <button
                 type="submit"
                 className="px-5 py-3 rounded-2xl text-sm font-semibold text-white cursor-pointer hover:opacity-95 transition shrink-0"
                 style={{ backgroundColor: "var(--navy)" }}
               >
-                تطبيق
+                {t.search.apply}
               </button>
             </div>
           </div>
@@ -201,7 +224,7 @@ export default async function SearchPage({
               : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
           }`}
         >
-          الكل ({results.length})
+          {t.common.all} ({results.length})
         </Link>
         {allSciences.map((sc) => {
           const active = sc.slug === scienceSlug;
@@ -229,18 +252,24 @@ export default async function SearchPage({
       <div className="space-y-4">
         <div className="flex items-center justify-between text-xs text-[var(--text-muted)] px-1">
           <span>
-            عدد النتائج: <strong className="text-[var(--text-main)]">{results.length}</strong> كتاب
+            {t.search.resultsCountLabel}{" "}
+            <strong className="text-[var(--text-main)]">{results.length}</strong>{" "}
+            {t.common.bookSingular}
           </span>
-          {queryText && <span>نتائج البحث عن: «{queryText}»</span>}
+          {queryText && (
+            <span>
+              {t.search.searchForLabel} «{queryText}»
+            </span>
+          )}
         </div>
 
         {results.length === 0 ? (
           <div className="riwaq-card p-10 text-center space-y-2">
             <div className="text-base font-bold text-[var(--text-main)]">
-              لم نعثر على نتائج مطابقة
+              {t.search.noResultsTitle}
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              جرّب البحث بكلمة أقصر أو إزالة بعض الفلاتر.
+              {t.search.noResultsDesc}
             </p>
           </div>
         ) : (

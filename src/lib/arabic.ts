@@ -9,8 +9,9 @@ export function normalizeArabic(input: string): string {
     .trim()
     .replace(TASHKEEL_REGEX, "")
     .replace(/[أإآٱ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
+    .replace(/[ةۀ]/g, "ه")
+    .replace(/[ىی]/g, "ي")
+    .replace(/ک/g, "ك")
     .replace(/\s+/g, " ")
     .toLowerCase();
 }

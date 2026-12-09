@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useI18n } from "./i18n-provider";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const { t } = useI18n();
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -25,11 +27,15 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={isDark ? "التبديل إلى الوضع النهاري" : "التبديل إلى الوضع الليلي"}
-      title={isDark ? "الوضع النهاري" : "الوضع الليلي"}
+      aria-label={isDark ? t.nav.switchToLight : t.nav.switchToDark}
+      title={isDark ? t.nav.lightMode : t.nav.darkMode}
       className={`w-10 h-10 rounded-2xl flex items-center justify-center transition cursor-pointer riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)] ${className}`}
     >
-      {isDark ? <Sun className="w-4 h-4 text-[var(--gold)]" /> : <Moon className="w-4 h-4 text-[var(--gold-dark)]" />}
+      {isDark ? (
+        <Sun className="w-4 h-4 text-[var(--gold)]" />
+      ) : (
+        <Moon className="w-4 h-4 text-[var(--gold-dark)]" />
+      )}
     </button>
   );
 }

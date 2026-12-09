@@ -14,22 +14,25 @@ import {
 } from "lucide-react";
 import { RiwaqLogo } from "./riwaq-logo";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageSwitcher } from "./language-switcher";
+import { useI18n } from "./i18n-provider";
 import { cn } from "@/lib/utils";
-
-const NAV_ITEMS = [
-  { href: "/", label: "الرئيسية", icon: Home },
-  { href: "/tree", label: "المناهج والمراحل", icon: GitBranch },
-  { href: "/sciences", label: "العلوم والتخصصات", icon: BookOpen },
-  { href: "/search", label: "البحث والتصفية", icon: Search },
-];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   if (pathname.startsWith("/admin")) {
     return <>{children}</>;
   }
+
+  const navItems = [
+    { href: "/", label: t.nav.home, icon: Home },
+    { href: "/tree", label: t.nav.tree, icon: GitBranch },
+    { href: "/sciences", label: t.nav.sciences, icon: BookOpen },
+    { href: "/search", label: t.nav.search, icon: Search },
+  ];
 
   const isActive = (href: string) =>
     href === "/"
@@ -40,13 +43,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh flex flex-col bg-[var(--canvas)] text-[var(--text-main)]">
       {/* Desktop & Tablet Top Navigation */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--surface)]/92 border-b border-[var(--border-soft)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
-          <Link href="/" className="hover:opacity-90 transition">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-3">
+          <Link href="/" className="hover:opacity-90 transition shrink-0">
             <RiwaqLogo size="sm" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="التنقل الرئيسي">
-            {NAV_ITEMS.map((item) => {
+          <nav
+            className="hidden md:flex items-center gap-1.5"
+            aria-label={t.nav.mainNavLabel}
+          >
+            {navItems.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
@@ -66,27 +72,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/search"
-              className="hidden sm:inline-flex md:hidden items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium text-white"
-              style={{ backgroundColor: "var(--gold-bar)" }}
-            >
-              <Search className="w-4 h-4" />
-              <span>بحث</span>
-            </Link>
+            <LanguageSwitcher compact />
             <ThemeToggle />
             <Link
               href="/admin"
-              title="لوحة التحكم"
+              title={t.nav.adminPanel}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium riwaq-pill hover:border-[var(--gold)] transition"
             >
               <Settings className="w-4 h-4 text-[var(--gold)]" />
-              <span>الإدارة</span>
+              <span>{t.nav.admin}</span>
             </Link>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label="فتح القائمة"
+              aria-label={t.nav.openMenu}
               className="w-10 h-10 rounded-2xl flex items-center justify-center riwaq-pill hover:border-[var(--gold)] transition cursor-pointer"
             >
               <Menu className="w-5 h-5 text-[var(--text-main)]" />
@@ -107,48 +106,47 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="md:col-span-6 space-y-4">
               <RiwaqLogo size="md" lightText />
               <p className="text-sm text-[#B8C7DC] leading-relaxed max-w-md">
-                منصة «رواق» العلمية لجمع وتنظيم المناهج الحوزوية ضمن شجرة هرمية مرنة
-                تستوعب خصوصية كل حوزة ومستوياتها ومراحلها، مع القراءة المباشرة والتشجيرات.
+                {t.footer.about}
               </p>
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h3 className="font-bold text-white text-sm">التصفح</h3>
+              <h3 className="font-bold text-white text-sm">{t.footer.browse}</h3>
               <ul className="space-y-2 text-sm text-[#B8C7DC]">
                 <li>
                   <Link href="/tree" className="hover:text-white transition">
-                    شجرة المناهج والمراحل
+                    {t.footer.treeLink}
                   </Link>
                 </li>
                 <li>
                   <Link href="/sciences" className="hover:text-white transition">
-                    العلوم والتخصصات
+                    {t.footer.sciencesLink}
                   </Link>
                 </li>
                 <li>
                   <Link href="/search" className="hover:text-white transition">
-                    البحث المتقدم
+                    {t.footer.searchLink}
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h3 className="font-bold text-white text-sm">الإدارة</h3>
+              <h3 className="font-bold text-white text-sm">{t.footer.adminTitle}</h3>
               <ul className="space-y-2 text-sm text-[#B8C7DC]">
                 <li>
                   <Link href="/admin/tree" className="hover:text-white transition">
-                    باني الشجرة الحوزوية
+                    {t.footer.treeBuilderLink}
                   </Link>
                 </li>
                 <li>
                   <Link href="/admin/books" className="hover:text-white transition">
-                    إدارة الكتب والملفات
+                    {t.footer.booksAdminLink}
                   </Link>
                 </li>
                 <li>
                   <Link href="/admin" className="hover:text-white transition">
-                    لوحة التحكم
+                    {t.footer.dashboardLink}
                   </Link>
                 </li>
               </ul>
@@ -156,8 +154,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#94A8C4]">
-            <span>© {new Date().getFullYear()} منصة رِواق للمناهج الحوزوية</span>
-            <span>نظام شجري مرن للمستويات والمراحل الحوزوية</span>
+            <span>
+              © {new Date().getFullYear()} {t.footer.copyright}
+            </span>
+            <span>{t.footer.motto}</span>
           </div>
         </div>
       </footer>
@@ -169,14 +169,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-[86%] max-w-sm h-full bg-[var(--surface)] border-l border-[var(--border-soft)] p-6 flex flex-col justify-between overflow-y-auto shadow-2xl">
+          <aside className="relative z-10 w-[86%] max-w-sm h-full bg-[var(--surface)] border-e border-[var(--border-soft)] p-6 flex flex-col justify-between overflow-y-auto shadow-2xl">
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <RiwaqLogo size="sm" />
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  aria-label="إغلاق القائمة"
+                  aria-label={t.nav.closeMenu}
                   className="w-9 h-9 rounded-xl flex items-center justify-center riwaq-pill cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -185,9 +185,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
               <div className="space-y-2.5">
                 {[
-                  ...NAV_ITEMS,
-                  { href: "/admin/tree", label: "باني الشجرة الحوزوية", icon: GitBranch },
-                  { href: "/admin", label: "لوحة التحكم والإدارة", icon: Settings },
+                  ...navItems,
+                  { href: "/admin/tree", label: t.nav.treeBuilder, icon: GitBranch },
+                  { href: "/admin", label: t.nav.adminFull, icon: Settings },
                 ].map((item) => {
                   const active = isActive(item.href);
                   return (
@@ -218,9 +218,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[var(--border-soft)] flex items-center justify-between">
-              <span className="text-xs text-[var(--text-muted)]">مظهر القراءة</span>
-              <ThemeToggle />
+            <div className="pt-6 border-t border-[var(--border-soft)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--text-muted)]">{t.nav.language}</span>
+                <LanguageSwitcher />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--text-muted)]">
+                  {t.nav.readingTheme}
+                </span>
+                <ThemeToggle />
+              </div>
             </div>
           </aside>
         </div>
@@ -228,16 +236,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
       {/* Signature Dark Charcoal Mobile Bottom Dock */}
       <nav
-        aria-label="التنقل السريع للموبايل"
+        aria-label={t.nav.mobileNavLabel}
         className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 py-2.5 border-t border-white/10"
         style={{ backgroundColor: "var(--nav-charcoal)" }}
       >
         <div className="max-w-md mx-auto flex items-center justify-around">
           {[
-            { href: "/", label: "الرئيسية", icon: Home },
-            { href: "/search", label: "البحث", icon: Search },
-            { href: "/tree", label: "المناهج", icon: GitBranch },
-            { href: "/sciences", label: "العلوم", icon: BookOpen },
+            { href: "/", label: t.nav.home, icon: Home },
+            { href: "/search", label: t.nav.searchShort, icon: Search },
+            { href: "/tree", label: t.nav.treeShort, icon: GitBranch },
+            { href: "/sciences", label: t.nav.sciencesShort, icon: BookOpen },
           ].map((item) => {
             const active = isActive(item.href);
             return (
@@ -258,7 +266,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label="القائمة"
+            aria-label={t.nav.menu}
             className="w-12 h-11 rounded-2xl flex items-center justify-center text-[#9A9AA2] cursor-pointer"
           >
             <Menu className="w-5 h-5" />

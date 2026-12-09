@@ -6,11 +6,25 @@ import { curriculumNodes, nodeBooks } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { slugifyArabic } from "@/lib/arabic";
 
+const nodeTranslationLocaleSchema = z
+  .object({
+    name: z.string().optional(),
+    nodeType: z.string().optional(),
+    description: z.string().optional(),
+  })
+  .optional();
+
 const createNodeSchema = z.object({
   parentId: z.number().int().positive().nullable().optional(),
   name: z.string().min(1, "اسم العقدة مطلوب"),
   nodeType: z.string().min(1).default("مرحلة"),
   description: z.string().optional().nullable(),
+  translations: z
+    .object({
+      fa: nodeTranslationLocaleSchema,
+      en: nodeTranslationLocaleSchema,
+    })
+    .optional(),
 });
 
 export async function GET() {
@@ -77,6 +91,7 @@ export async function POST(request: NextRequest) {
         name: d.name.trim(),
         nodeType: d.nodeType.trim() || "مرحلة",
         description: d.description?.trim() || null,
+        translations: d.translations ?? {},
         sortOrder: siblings.length + 1,
       })
       .returning();

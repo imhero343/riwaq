@@ -6,10 +6,24 @@ import { curriculumNodes } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { getDescendantNodeIds } from "@/lib/tree";
 
+const nodeTranslationLocaleSchema = z
+  .object({
+    name: z.string().optional(),
+    nodeType: z.string().optional(),
+    description: z.string().optional(),
+  })
+  .optional();
+
 const updateNodeSchema = z.object({
   name: z.string().min(1).optional(),
   nodeType: z.string().min(1).optional(),
   description: z.string().optional().nullable(),
+  translations: z
+    .object({
+      fa: nodeTranslationLocaleSchema,
+      en: nodeTranslationLocaleSchema,
+    })
+    .optional(),
   parentId: z.number().int().positive().nullable().optional(),
   sortOrder: z.number().int().optional(),
 });
@@ -63,6 +77,7 @@ export async function PATCH(
     if (d.name !== undefined) updates.name = d.name.trim();
     if (d.nodeType !== undefined) updates.nodeType = d.nodeType.trim();
     if (d.description !== undefined) updates.description = d.description?.trim() || null;
+    if (d.translations !== undefined) updates.translations = d.translations;
     if (d.sortOrder !== undefined) updates.sortOrder = d.sortOrder;
 
     const [updated] = await db

@@ -6,6 +6,17 @@ import { books, nodeBooks } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { normalizeArabic, slugifyArabic } from "@/lib/arabic";
 
+const bookTranslationLocaleSchema = z
+  .object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    author: z.string().optional(),
+    investigator: z.string().optional(),
+    description: z.string().optional(),
+    studyOverview: z.string().optional(),
+  })
+  .optional();
+
 const createBookSchema = z.object({
   title: z.string().min(2, "عنوان الكتاب مطلوب"),
   subtitle: z.string().optional().nullable(),
@@ -17,6 +28,12 @@ const createBookSchema = z.object({
   scienceId: z.number().int().positive().optional().nullable(),
   nodeIds: z.array(z.number().int().positive()).optional(),
   telegramUrl: z.string().optional().nullable(),
+  translations: z
+    .object({
+      fa: bookTranslationLocaleSchema,
+      en: bookTranslationLocaleSchema,
+    })
+    .optional(),
   isPublished: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
 });
@@ -74,6 +91,7 @@ export async function POST(request: NextRequest) {
         coverPath: d.coverPath || null,
         scienceId: d.scienceId ?? null,
         telegramUrl: d.telegramUrl?.trim() || null,
+        translations: d.translations ?? {},
         normalizedTitle: normalizeArabic(d.title),
         normalizedAuthor: normalizeArabic(d.author),
         isPublished: d.isPublished ?? true,

@@ -15,10 +15,16 @@ function renderInlineBold(text: string): React.ReactNode[] {
 }
 
 /**
- * Lightweight, zero-dependency RTL Arabic Markdown renderer
+ * Lightweight, zero-dependency RTL/LTR Markdown renderer
  * tailored for scholarly explanations (headings, bullet/numbered lists, bold, quotes, paragraphs).
  */
-export function MarkdownContent({ content }: { content: string }) {
+export function MarkdownContent({
+  content,
+  dir,
+}: {
+  content: string;
+  dir?: "rtl" | "ltr";
+}) {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   const blocks: React.ReactNode[] = [];
   let i = 0;
@@ -62,7 +68,7 @@ export function MarkdownContent({ content }: { content: string }) {
       blocks.push(
         <blockquote
           key={i}
-          className="rounded-2xl px-4 py-3 border-r-4 text-sm font-classical leading-loose"
+          className="rounded-2xl px-4 py-3 border-s-4 text-sm font-classical leading-loose"
           style={{
             backgroundColor: "var(--gold-soft)",
             borderColor: "var(--gold)",
@@ -83,7 +89,7 @@ export function MarkdownContent({ content }: { content: string }) {
         i++;
       }
       blocks.push(
-        <ul key={`ul-${i}`} className="space-y-2 pr-1">
+        <ul key={`ul-${i}`} className="space-y-2 ps-1">
           {items.map((item, idx) => (
             <li
               key={idx}
@@ -109,7 +115,7 @@ export function MarkdownContent({ content }: { content: string }) {
         i++;
       }
       blocks.push(
-        <ol key={`ol-${i}`} className="space-y-2.5 pr-1">
+        <ol key={`ol-${i}`} className="space-y-2.5 ps-1">
           {items.map((item, idx) => (
             <li
               key={idx}
@@ -152,5 +158,9 @@ export function MarkdownContent({ content }: { content: string }) {
     );
   }
 
-  return <div className="space-y-3.5">{blocks}</div>;
+  return (
+    <div dir={dir} className="space-y-3.5 text-start">
+      {blocks}
+    </div>
+  );
 }

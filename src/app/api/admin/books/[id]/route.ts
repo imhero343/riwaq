@@ -7,6 +7,17 @@ import { getCurrentAdmin } from "@/lib/auth";
 import { normalizeArabic } from "@/lib/arabic";
 import { storage } from "@/lib/storage";
 
+const bookTranslationLocaleSchema = z
+  .object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    author: z.string().optional(),
+    investigator: z.string().optional(),
+    description: z.string().optional(),
+    studyOverview: z.string().optional(),
+  })
+  .optional();
+
 const updateBookSchema = z.object({
   title: z.string().min(2).optional(),
   subtitle: z.string().optional().nullable(),
@@ -17,6 +28,12 @@ const updateBookSchema = z.object({
   scienceId: z.number().int().positive().optional().nullable(),
   nodeIds: z.array(z.number().int().positive()).optional(),
   telegramUrl: z.string().optional().nullable(),
+  translations: z
+    .object({
+      fa: bookTranslationLocaleSchema,
+      en: bookTranslationLocaleSchema,
+    })
+    .optional(),
   isPublished: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
 });
@@ -60,6 +77,7 @@ export async function PATCH(
     if (d.coverPath !== undefined) updates.coverPath = d.coverPath || null;
     if (d.scienceId !== undefined) updates.scienceId = d.scienceId ?? null;
     if (d.telegramUrl !== undefined) updates.telegramUrl = d.telegramUrl?.trim() || null;
+    if (d.translations !== undefined) updates.translations = d.translations;
     if (d.isPublished !== undefined) updates.isPublished = d.isPublished;
     if (d.isFeatured !== undefined) updates.isFeatured = d.isFeatured;
 

@@ -7,19 +7,27 @@ import {
   Copy,
   Download,
   FileJson,
+  Globe,
   GraduationCap,
   Trash2,
   Upload,
 } from "lucide-react";
 import {
+  getRiwaqAiStudyPrompt,
   parseRiwaqStudyJson,
-  QUESTION_TYPE_LABELS,
-  RIWAQ_AI_STUDY_PROMPT,
   SAMPLE_MANTIQ_STUDY_PACKAGE,
 } from "@/lib/study-schema";
+import {
+  getQuestionTypeLabelLocalized,
+  LOCALE_META,
+  LOCALES,
+  type Locale,
+} from "@/lib/i18n";
+import { useI18n } from "@/components/i18n-provider";
 
 export interface AdminStudyChapterRow {
   id: number;
+  language: Locale;
   title: string;
   pageStart: number | null;
   topicsCount: number;
@@ -30,18 +38,20 @@ export function StudyImportPanel({
   bookId,
   bookSlug,
   initialChapters,
-  bookLevelQuestionsCount,
+  bookLevelQuestionsByLang,
 }: {
   bookId: number;
   bookSlug: string;
   initialChapters: AdminStudyChapterRow[];
-  bookLevelQuestionsCount: number;
+  bookLevelQuestionsByLang: Record<Locale, number>;
 }) {
   const router = useRouter();
+  const { locale, t } = useI18n();
   const [chapters, setChapters] = useState(initialChapters);
+  const [targetLang, setTargetLang] = useState<Locale>("ar");
   const [jsonText, setJsonText] = useState("");
   const [mode, setMode] = useState<"append" | "replace">(
-    initialChapters.length > 0 ? "append" : "replace"
+    initialChapters.some((c) => c.language === "ar") ? "append" : "replace"
   );
   const [busy, setBusy] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
@@ -50,6 +60,11 @@ export function StudyImportPanel({
     text: string;
   } | null>(null);
 
+  const langChapters = useMemo(
+    () => chapters.filter((c) => c.language === targetLang),
+    [chapters, targetLang]
+  );
+
   const liveValidation = useMemo(() => {
     if (!jsonText.trim()) return null;
     return parseRiwaqStudyJson(jsonText);
@@ -57,7 +72,7 @@ export function StudyImportPanel({
 
   async function copyAiPrompt() {
     try {
-      await navigator.clipboard.writeText(RIWAQ_AI_STUDY_PROMPT);
+      await navigator.clipboard.writeText(getRiwaqAiStudyPrompt(targetLang));
       setCopiedPrompt(true);
       setTimeout(() => setCopiedPrompt(false), 2000);
     } catch {
@@ -100,7 +115,7 @@ export function StudyImportPanel({
       const res = await fetch(`/api/admin/books/${bookId}/study-import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonText, mode }),
+        body: JSON.stringify({ jsonText, mode, language: targetLang }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -109,24 +124,26 @@ export function StudyImportPanel({
       }
       setFeedback({
         type: "ok",
-        text: `تم استيراد ${data.stats.chaptersAdded} فصول، ${data.stats.topicsAdded} موضوعاً، و${data.stats.questionsAdded} سؤالاً بنجاح!`,
+        text: `[${LOCALE_META[targetLang].nativeName}] ${data.stats.chaptersAdded} ${t.study.chaptersWord} • ${data.stats.topicsAdded} ${t.study.topicsWord} • ${data.stats.questionsAdded} ${t.study.questionsAccusative}`,
       });
       setJsonText("");
       router.refresh();
-      // Optimistically show imported chapters in list
       const addedPreview: AdminStudyChapterRow[] = liveValidation.data.chapters.map(
         (ch, idx) => ({
           id: Date.now() + idx,
+          language: targetLang,
           title: ch.title,
           pageStart: ch.page_start ?? null,
           topicsCount: ch.topics.length,
           questionsCount:
             ch.exam_questions.length +
-            ch.topics.reduce((acc, t) => acc + t.questions.length, 0),
+            ch.topics.reduce((acc, tp) => acc + tp.questions.length, 0),
         })
       );
       setChapters((prev) =>
-        mode === "replace" ? addedPreview : [...prev, ...addedPreview]
+        mode === "replace"
+          ? [...prev.filter((c) => c.language !== targetLang), ...addedPreview]
+          : [...prev, ...addedPreview]
       );
     } finally {
       setBusy(false);
@@ -144,22 +161,28 @@ export function StudyImportPanel({
     }
   }
 
-  async function handleClearAll() {
+  async function handleClearLanguage() {
     if (
       !confirm(
-        "حذف جميع فصول ومواضيع وأسئلة «وضع الدراسة» لهذا الكتاب بالكامل؟"
+        `حذف جميع فصول ومواضيع وأسئلة «وضع الدراسة» للغة (${LOCALE_META[targetLang].nativeName}) فقط؟`
       )
     )
       return;
-    const res = await fetch(`/api/admin/books/${bookId}/study-import`, {
-      method: "DELETE",
-    });
+    const res = await fetch(
+      `/api/admin/books/${bookId}/study-import?language=${targetLang}`,
+      { method: "DELETE" }
+    );
     if (res.ok) {
-      setChapters([]);
-      setFeedback({ type: "ok", text: "تم مسح محتوى وضع الدراسة للكتاب" });
+      setChapters((prev) => prev.filter((c) => c.language !== targetLang));
+      setFeedback({
+        type: "ok",
+        text: `تم مسح محتوى وضع الدراسة للغة ${LOCALE_META[targetLang].nativeName}`,
+      });
       router.refresh();
     }
   }
+
+  const bookQuestionsForLang = bookLevelQuestionsByLang[targetLang] ?? 0;
 
   return (
     <section className="riwaq-card p-6 space-y-5">
@@ -168,13 +191,44 @@ export function StudyImportPanel({
           <GraduationCap className="w-5 h-5 text-[var(--gold)]" />
           <div>
             <h2 className="text-lg font-bold">
-              وضع الدراسة: الفهرست والشروحات والأسئلة (استيراد JSON من الذكاء الاصطناعي)
+              {t.book.tabStudy} (JSON — AI)
             </h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              انسخ البرومبت الجاهز، أرسله مع الـ PDF للذكاء الاصطناعي، ثم ارفع ملف JSON الناتج هنا (كاملاً أو فصلاً بفصل).
+              {t.admin.studyLanguageHint}
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Study Language Selector Tabs */}
+      <div className="riwaq-pill rounded-2xl p-2 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold text-[var(--text-muted)]">
+          <Globe className="w-3.5 h-3.5 text-[var(--gold)]" />
+          <span>{t.admin.studyLanguageLabel}</span>
+        </span>
+        {LOCALES.map((langCode) => {
+          const count = chapters.filter((c) => c.language === langCode).length;
+          const active = targetLang === langCode;
+          return (
+            <button
+              key={langCode}
+              type="button"
+              onClick={() => {
+                setTargetLang(langCode);
+                setMode(count > 0 ? "append" : "replace");
+                setFeedback(null);
+              }}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                active
+                  ? "bg-[var(--gold)] text-white"
+                  : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"
+              }`}
+            >
+              <span>{LOCALE_META[langCode].nativeName}</span>
+              <span className="opacity-80">({count})</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Quick Utility Buttons */}
@@ -192,8 +246,8 @@ export function StudyImportPanel({
           )}
           <span>
             {copiedPrompt
-              ? "تم نسخ برومبت الذكاء الاصطناعي!"
-              : "نسخ برومبت الذكاء الاصطناعي الجاهز"}
+              ? t.admin.copiedPrompt
+              : `${t.admin.copyPromptForLang} (${LOCALE_META[targetLang].nativeName})`}
           </span>
         </button>
 
@@ -203,24 +257,24 @@ export function StudyImportPanel({
           className="px-4 py-2 rounded-2xl text-xs font-semibold riwaq-pill hover:border-[var(--gold)] inline-flex items-center gap-1.5 cursor-pointer"
         >
           <FileJson className="w-4 h-4 text-[var(--gold)]" />
-          <span>تحميل ملف JSON نموذجي</span>
+          <span>{t.admin.downloadSampleJson}</span>
         </button>
 
-        {chapters.length > 0 && (
+        {langChapters.length > 0 && (
           <>
             <a
-              href={`/api/admin/books/${bookId}/study-export`}
+              href={`/api/admin/books/${bookId}/study-export?language=${targetLang}`}
               className="px-4 py-2 rounded-2xl text-xs font-semibold riwaq-pill hover:border-[var(--gold)] inline-flex items-center gap-1.5"
             >
               <Download className="w-4 h-4 text-[var(--gold)]" />
-              <span>تصدير المحتوى الحالي (.json)</span>
+              <span>{t.admin.exportCurrentJson}</span>
             </a>
             <button
               type="button"
-              onClick={handleClearAll}
+              onClick={handleClearLanguage}
               className="px-3.5 py-2 rounded-2xl text-xs font-semibold bg-red-500/10 text-red-600 hover:bg-red-500/20 cursor-pointer"
             >
-              مسح كل الفصول
+              {t.admin.clearLanguageChapters}
             </button>
           </>
         )}
@@ -238,15 +292,16 @@ export function StudyImportPanel({
         </div>
       )}
 
-      {/* Existing Imported Chapters */}
-      {chapters.length > 0 && (
+      {/* Existing Imported Chapters for Selected Language */}
+      {langChapters.length > 0 && (
         <div className="space-y-2">
           <div className="text-xs font-bold text-[var(--gold-dark)]">
-            الفصول المستوردة حالياً ({chapters.length})
-            {bookLevelQuestionsCount > 0 &&
-              ` • + ${bookLevelQuestionsCount} أسئلة خاصة بالامتحان الشامل للكتاب`}
+            {LOCALE_META[targetLang].nativeName}: {langChapters.length}{" "}
+            {t.study.chaptersWord}
+            {bookQuestionsForLang > 0 &&
+              ` • +${bookQuestionsForLang} ${t.study.questionsPlural}`}
           </div>
-          {chapters.map((ch, idx) => (
+          {langChapters.map((ch, idx) => (
             <div
               key={ch.id}
               className="riwaq-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
@@ -256,15 +311,18 @@ export function StudyImportPanel({
                   {idx + 1}. {ch.title}
                 </div>
                 <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                  {ch.topicsCount} مواضيع • {ch.questionsCount} أسئلة
-                  {ch.pageStart ? ` • يبدأ ص ${ch.pageStart}` : ""}
+                  {ch.topicsCount} {t.study.topicsShort} • {ch.questionsCount}{" "}
+                  {t.study.questionsPlural}
+                  {ch.pageStart
+                    ? ` • ${t.common.pageAbbr} ${ch.pageStart}`
+                    : ""}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleDeleteChapter(ch.id, ch.title)}
                 className="w-8 h-8 rounded-xl bg-red-500/10 text-red-600 flex items-center justify-center cursor-pointer shrink-0"
-                title="حذف الفصل"
+                title={t.common.delete}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -281,7 +339,7 @@ export function StudyImportPanel({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="px-4 py-2 rounded-xl text-xs font-semibold riwaq-pill-soft hover:border-[var(--gold)] cursor-pointer inline-flex items-center gap-2">
             <Upload className="w-4 h-4 text-[var(--gold)]" />
-            <span>اختيار ملف .json من جهازك</span>
+            <span>.json</span>
             <input
               type="file"
               accept=".json,application/json"
@@ -291,7 +349,6 @@ export function StudyImportPanel({
           </label>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-[var(--text-muted)]">وضع الاستيراد:</span>
             <button
               type="button"
               onClick={() => setMode("append")}
@@ -301,7 +358,7 @@ export function StudyImportPanel({
                   : "riwaq-pill-soft text-[var(--text-muted)]"
               }`}
             >
-              إضافة / دمج فصول جديدة
+              {locale === "en" ? "Append chapters" : locale === "fa" ? "افزودن فصل‌های جدید" : "إضافة / دمج فصول جديدة"}
             </button>
             <button
               type="button"
@@ -312,7 +369,7 @@ export function StudyImportPanel({
                   : "riwaq-pill-soft text-[var(--text-muted)]"
               }`}
             >
-              استبدال كامل
+              {locale === "en" ? "Replace this language" : locale === "fa" ? "جایگزینی کامل این زبان" : "استبدال هذه اللغة"}
             </button>
           </div>
         </div>
@@ -325,11 +382,10 @@ export function StudyImportPanel({
             setJsonText(e.target.value);
             setFeedback(null);
           }}
-          placeholder='الصق كود JSON من الذكاء الاصطناعي هنا مباشرة (أو اختر ملف .json أعلاه)...'
+          placeholder='Paste AI-generated riwaq-study-v1 JSON here (or pick a .json file above)...'
           className="w-full riwaq-pill-soft rounded-2xl p-3.5 text-xs font-mono focus:outline-none focus:border-[var(--gold)]"
         />
 
-        {/* Real-time Validation Preview */}
         {liveValidation && (
           <div
             className={`rounded-2xl p-3.5 text-xs border ${
@@ -343,22 +399,22 @@ export function StudyImportPanel({
                 <div className="font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
-                    الملف صالح وجاهز للاستيراد: {liveValidation.summary.chaptersCount} فصول •{" "}
-                    {liveValidation.summary.topicsCount} موضوعاً •{" "}
-                    {liveValidation.summary.questionsCount} سؤالاً
+                    {liveValidation.summary.chaptersCount} {t.study.chaptersWord} •{" "}
+                    {liveValidation.summary.topicsCount} {t.study.topicsWord} •{" "}
+                    {liveValidation.summary.questionsCount} {t.study.questionsAccusative}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 opacity-90">
                   {(
                     Object.entries(liveValidation.summary.byType) as Array<
-                      [keyof typeof QUESTION_TYPE_LABELS, number]
+                      ["mcq" | "true_false" | "fill_blank" | "short_answer", number]
                     >
-                  ).map(([t, count]) => (
+                  ).map(([qType, count]) => (
                     <span
-                      key={t}
+                      key={qType}
                       className="px-2.5 py-0.5 rounded-full bg-white/60 dark:bg-black/25"
                     >
-                      {QUESTION_TYPE_LABELS[t]}: {count}
+                      {getQuestionTypeLabelLocalized(qType, locale)}: {count}
                     </span>
                   ))}
                 </div>
@@ -376,7 +432,7 @@ export function StudyImportPanel({
             rel="noopener noreferrer"
             className="text-xs font-semibold text-[var(--gold-dark)] hover:underline"
           >
-            معاينة وضع الدراسة في صفحة الكتاب ↗
+            {t.common.preview} ↗
           </a>
           <button
             type="submit"
@@ -385,10 +441,20 @@ export function StudyImportPanel({
             style={{ backgroundColor: "var(--gold)" }}
           >
             {busy
-              ? "جاري الاستيراد..."
-              : mode === "append"
-              ? "استيراد وإضافة الفصول"
-              : "استيراد واستبدال المحتوى"}
+              ? t.common.saving
+              : `${LOCALE_META[targetLang].nativeName} — ${
+                  mode === "append"
+                    ? locale === "en"
+                      ? "Import & Append"
+                      : locale === "fa"
+                      ? "وارد کردن و افزودن"
+                      : "استيراد وإضافة"
+                    : locale === "en"
+                    ? "Import & Replace"
+                    : locale === "fa"
+                    ? "وارد کردن و جایگزینی"
+                    : "استيراد واستبدال"
+                }`}
           </button>
         </div>
       </form>

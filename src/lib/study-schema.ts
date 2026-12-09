@@ -83,6 +83,7 @@ const chapterInputSchema = z.object({
 
 export const riwaqStudyPackageSchema = z.object({
   schema_version: z.string().optional().default("riwaq-study-v1"),
+  language: z.enum(["ar", "fa", "en"]).optional(),
   volume_number: z.number().int().positive().optional().nullable(),
   overview: z.string().optional().nullable(),
   chapters: z.array(chapterInputSchema).min(1, "يجب أن يحتوي الملف على فصل واحد على الأقل"),
@@ -377,6 +378,152 @@ export const RIWAQ_AI_STUDY_PROMPT = `اقرأ ملف الـ PDF الحوزوي 
 4. في short_answer أضف الإجابة النموذجية الدقيقة في accepted_answers مع الصيغ الشائعة المطابقة كوجود «ال» أو عدمها.
 5. في mcq اجعل options أربعة خيارات دائماً وcorrect_index من 0 إلى 3.
 6. أخرج كود JSON صالح فقط جاهزاً للحفظ كملف .json.`;
+
+export function getRiwaqAiStudyPrompt(lang: "ar" | "fa" | "en"): string {
+  if (lang === "ar") return RIWAQ_AI_STUDY_PROMPT;
+
+  if (lang === "fa") {
+    return `فایل PDF کتاب حوزوی پیوست‌شده (یا فصل مشخص‌شده از آن) را مطالعه کن و یک فایل JSON کاملاً معتبر و ۱۰۰٪ منطبق با ساختار زیر به زبان فارسی روان و علمی حوزوی تولید کن (بدون هیچ متن اضافه‌ای خارج از JSON):
+
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "fa",
+  "volume_number": 1,
+  "overview": "معرفی کوتاه و روشمند درباره این کتاب یا جلد به فارسی",
+  "chapters": [
+    {
+      "order": 1,
+      "title": "عنوان فصل به فارسی",
+      "summary": "خلاصه کوتاه فصل",
+      "page_start": 1,
+      "topics": [
+        {
+          "order": 1,
+          "title": "عنوان مبحث مطابق فهرست کتاب",
+          "page_start": 1,
+          "page_end": 5,
+          "original_text": "عبارت کوتاه و مهم از متن اصلی عربی کتاب (در صورت وجود)",
+          "summary": "چکیده دوخطی مبحث به فارسی",
+          "explanation": "شرح آموزشی کامل و دقیق به فارسی با تیترهای فرعی (###) و مثال‌ها در قالب Markdown",
+          "key_points": ["نکته کلیدی ۱", "نکته کلیدی ۲"],
+          "terms": [{ "term": "اصطلاح", "definition": "تعریف دقیق به فارسی" }],
+          "questions": [
+            {
+              "type": "mcq",
+              "difficulty": "easy",
+              "question": "متن سؤال چهارگزینه‌ای؟",
+              "options": ["گزینه ۱", "گزینه ۲", "گزینه ۳", "گزینه ۴"],
+              "correct_index": 0,
+              "explanation": "توضیح پاسخ صحیح"
+            },
+            {
+              "type": "true_false",
+              "difficulty": "easy",
+              "question": "عبارت صحیح یا غلط",
+              "correct_answer": true,
+              "explanation": "توضیح پاسخ"
+            },
+            {
+              "type": "fill_blank",
+              "difficulty": "medium",
+              "question": "جمله‌ای شامل ___ و ___ در جای خالی.",
+              "blanks": [["پاسخ جای خالی اول"], ["پاسخ جای خالی دوم"]],
+              "explanation": "توضیح پاسخ"
+            },
+            {
+              "type": "short_answer",
+              "difficulty": "medium",
+              "question": "سؤالی که پاسخ آن یک واژه یا عبارت دقیق است؟",
+              "accepted_answers": ["پاسخ نمونه", "صورت جایگزین مجاز"],
+              "explanation": "توضیح پاسخ"
+            }
+          ]
+        }
+      ],
+      "exam_questions": []
+    }
+  ],
+  "book_exam_questions": []
+}
+
+قوانین الزامی:
+1. دقیقاً به فهرست و مباحث کتاب پایبند باش و مبحث جدید نساز.
+2. در هر مبحث ۴ تا ۶ سؤال متنوع از هر چهار نوع (mcq, true_false, fill_blank, short_answer) با توضیح دقیق طراحی کن.
+3. در fill_blank از ___ (سه زیرخط) استفاده کن و تعداد عناصر blanks دقیقاً برابر با تعداد ___ باشد.
+4. در mcq همیشه ۴ گزینه قرار بده و correct_index از 0 تا 3 باشد.
+5. فقط کد JSON معتبر و آماده ذخیره خروجی بده.`;
+  }
+
+  return `Read the attached Hawza textbook PDF (or specified chapter) and generate a 100% valid JSON file strictly following this schema in clear scholarly English (with no extra text outside the JSON):
+
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "en",
+  "volume_number": 1,
+  "overview": "Concise methodological overview of this book or volume in English",
+  "chapters": [
+    {
+      "order": 1,
+      "title": "Chapter title in English",
+      "summary": "Brief chapter summary",
+      "page_start": 1,
+      "topics": [
+        {
+          "order": 1,
+          "title": "Topic title matching the book index",
+          "page_start": 1,
+          "page_end": 5,
+          "original_text": "Key classical Arabic excerpt from the primary text if applicable",
+          "summary": "Two-line topic summary",
+          "explanation": "Thorough, clear instructional explanation in Markdown with ### subheadings and examples",
+          "key_points": ["Key takeaway 1", "Key takeaway 2"],
+          "terms": [{ "term": "Technical term", "definition": "Precise scholarly definition" }],
+          "questions": [
+            {
+              "type": "mcq",
+              "difficulty": "easy",
+              "question": "Multiple-choice question text?",
+              "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+              "correct_index": 0,
+              "explanation": "Explanation of the correct answer"
+            },
+            {
+              "type": "true_false",
+              "difficulty": "easy",
+              "question": "True or false statement.",
+              "correct_answer": true,
+              "explanation": "Reason why it is true or false"
+            },
+            {
+              "type": "fill_blank",
+              "difficulty": "medium",
+              "question": "A sentence containing ___ and ___ as blanks.",
+              "blanks": [["First answer", "Alternate answer"], ["Second answer"]],
+              "explanation": "Explanation of the blanks"
+            },
+            {
+              "type": "short_answer",
+              "difficulty": "medium",
+              "question": "Question requiring a concise exact term or phrase?",
+              "accepted_answers": ["Model answer", "Accepted variant"],
+              "explanation": "Explanation of the answer"
+            }
+          ]
+        }
+      ],
+      "exam_questions": []
+    }
+  ],
+  "book_exam_questions": []
+}
+
+Mandatory rules:
+1. Strictly follow the actual table of contents and discussions of the textbook.
+2. Include 4–6 balanced questions per topic spanning all four types (mcq, true_false, fill_blank, short_answer) with clear explanations.
+3. For fill_blank use ___ (three underscores) for each blank and ensure blanks.length equals the number of ___ markers.
+4. For mcq always provide 4 options with correct_index from 0 to 3.
+5. Output ONLY valid JSON ready to save as a .json file.`;
+}
 
 export const SAMPLE_MANTIQ_STUDY_PACKAGE = {
   schema_version: "riwaq-study-v1",

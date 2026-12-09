@@ -10,6 +10,7 @@ import {
   studyTopics,
 } from "@/db/schema";
 import { buildHierarchyTree, flattenTreeForSelect } from "@/lib/tree";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { BookEditor } from "@/components/admin/book-editor";
 import {
   StudyImportPanel,
@@ -55,6 +56,7 @@ export default async function AdminEditBookPage({
           id: quizQuestions.id,
           chapterId: quizQuestions.chapterId,
           scope: quizQuestions.scope,
+          language: quizQuestions.language,
         })
         .from(quizQuestions)
         .where(eq(quizQuestions.bookId, bookId)),
@@ -65,14 +67,18 @@ export default async function AdminEditBookPage({
   const treeOptions = flattenTreeForSelect(buildHierarchyTree(allNodes, []));
   const initialChapters: AdminStudyChapterRow[] = chaptersRows.map((ch) => ({
     id: ch.id,
+    language: isLocale(ch.language) ? ch.language : "ar",
     title: ch.title,
     pageStart: ch.pageStart,
     topicsCount: topicsRows.filter((t) => t.chapterId === ch.id).length,
     questionsCount: questionsRows.filter((q) => q.chapterId === ch.id).length,
   }));
-  const bookLevelQuestionsCount = questionsRows.filter(
-    (q) => q.scope === "book"
-  ).length;
+
+  const bookLevelQuestionsByLang: Record<Locale, number> = {
+    ar: questionsRows.filter((q) => q.scope === "book" && q.language === "ar").length,
+    fa: questionsRows.filter((q) => q.scope === "book" && q.language === "fa").length,
+    en: questionsRows.filter((q) => q.scope === "book" && q.language === "en").length,
+  };
 
   return (
     <div className="space-y-6">
@@ -89,7 +95,7 @@ export default async function AdminEditBookPage({
         bookId={book.id}
         bookSlug={book.slug}
         initialChapters={initialChapters}
-        bookLevelQuestionsCount={bookLevelQuestionsCount}
+        bookLevelQuestionsByLang={bookLevelQuestionsByLang}
       />
     </div>
   );

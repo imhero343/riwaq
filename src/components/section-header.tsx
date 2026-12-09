@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useI18n } from "./i18n-provider";
 
 interface SectionHeaderProps {
   title: string;
@@ -16,9 +19,12 @@ export function SectionHeader({
   title,
   subtitle,
   href,
-  actionLabel = "عرض الكل",
+  actionLabel,
   icon,
 }: SectionHeaderProps) {
+  const { isRtl, t } = useI18n();
+  const label = actionLabel ?? t.common.viewAll;
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -46,8 +52,12 @@ export function SectionHeader({
             href={href}
             className="riwaq-pill px-4 py-2 rounded-2xl text-xs font-semibold text-[var(--text-main)] hover:border-[var(--gold)] transition inline-flex items-center gap-1.5"
           >
-            <span>{actionLabel}</span>
-            <ArrowLeft className="w-3.5 h-3.5 text-[var(--gold)]" />
+            <span>{label}</span>
+            {isRtl ? (
+              <ArrowLeft className="w-3.5 h-3.5 text-[var(--gold)]" />
+            ) : (
+              <ArrowRight className="w-3.5 h-3.5 text-[var(--gold)]" />
+            )}
           </Link>
         )}
       </div>

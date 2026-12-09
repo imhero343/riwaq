@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useI18n } from "./i18n-provider";
 
 interface RiwaqLogoProps {
   size?: "sm" | "md" | "lg";
@@ -18,6 +21,7 @@ export function RiwaqLogo({
   lightText = false,
   className,
 }: RiwaqLogoProps) {
+  const { t } = useI18n();
   const tileSizes = {
     sm: "w-10 h-10 rounded-xl",
     md: "w-11 h-11 rounded-2xl",
@@ -61,7 +65,7 @@ export function RiwaqLogo({
               lightText ? "text-white" : "text-[var(--text-main)]"
             )}
           >
-            رِواق
+            {t.brand.name}
           </div>
           <div
             className={cn(
@@ -69,7 +73,7 @@ export function RiwaqLogo({
               lightText ? "text-[#D2C29B]" : "text-[var(--text-muted)]"
             )}
           >
-            مناهج الحوزة العلمية
+            {t.brand.tagline}
           </div>
         </div>
       )}

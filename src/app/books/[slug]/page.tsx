@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { ArrowRight, BookOpen, GitBranch, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, GitBranch, User } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
@@ -12,11 +13,41 @@ import {
 } from "@/db/schema";
 import { getFileUrl } from "@/lib/files";
 import { getNodeAncestors } from "@/lib/tree";
+import { getServerLocale } from "@/lib/i18n-server";
+import {
+  getLocaleDir,
+  isLocale,
+  localizeBook,
+  localizeNode,
+  localizeScience,
+  MESSAGES,
+  type Locale,
+} from "@/lib/i18n";
 import { BookStudyWorkspace } from "@/components/book-study-workspace";
 import type { StudyChapterView } from "@/components/study-mode-panel";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [locale, rawBook] = await Promise.all([
+    getServerLocale(),
+    db.query.books.findFirst({
+      where: eq(books.slug, decodeURIComponent(slug)),
+    }),
+  ]);
+  if (!rawBook) return {};
+  const book = localizeBook(rawBook, locale);
+  return {
+    title: book.title,
+    description: book.description ?? undefined,
+  };
+}
 
 export default async function BookDetailPage({
   params,
@@ -24,7 +55,8 @@ export default async function BookDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [book, allNodes] = await Promise.all([
+  const [locale, rawBook, rawNodes] = await Promise.all([
+    getServerLocale(),
     db.query.books.findFirst({
       where: eq(books.slug, decodeURIComponent(slug)),
       with: {
@@ -40,27 +72,64 @@ export default async function BookDetailPage({
       .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
   ]);
 
-  if (!book) notFound();
+  if (!rawBook) notFound();
 
-  const [chaptersRows, topicsRows, questionsRows] = await Promise.all([
+  const t = MESSAGES[locale];
+  const isRtl = getLocaleDir(locale) === "rtl";
+  const book = localizeBook(rawBook, locale);
+  const science = rawBook.science
+    ? localizeScience(rawBook.science, locale)
+    : null;
+  const allNodes = rawNodes.map((n) => localizeNode(n, locale));
+
+  const [allChaptersRows, allTopicsRows, allQuestionsRows] = await Promise.all([
     db
       .select()
       .from(studyChapters)
-      .where(eq(studyChapters.bookId, book.id))
+      .where(eq(studyChapters.bookId, rawBook.id))
       .orderBy(asc(studyChapters.sortOrder), asc(studyChapters.id)),
     db
       .select()
       .from(studyTopics)
-      .where(eq(studyTopics.bookId, book.id))
+      .where(eq(studyTopics.bookId, rawBook.id))
       .orderBy(asc(studyTopics.sortOrder), asc(studyTopics.id)),
     db
       .select()
       .from(quizQuestions)
-      .where(eq(quizQuestions.bookId, book.id))
+      .where(eq(quizQuestions.bookId, rawBook.id))
       .orderBy(asc(quizQuestions.sortOrder), asc(quizQuestions.id)),
   ]);
 
-  const mapQuestion = (q: (typeof questionsRows)[number]): StudyQuizQuestion => ({
+  // Pick study content matching user's active locale if imported; otherwise fall back to Arabic (or first available)
+  const localeChapters = allChaptersRows.filter((c) => c.language === locale);
+  const arChapters = allChaptersRows.filter((c) => c.language === "ar");
+  const chaptersRows =
+    localeChapters.length > 0
+      ? localeChapters
+      : arChapters.length > 0
+      ? arChapters
+      : allChaptersRows;
+
+  const activeStudyLanguage: Locale =
+    localeChapters.length > 0
+      ? locale
+      : arChapters.length > 0
+      ? "ar"
+      : isLocale(allChaptersRows[0]?.language)
+      ? allChaptersRows[0].language
+      : "ar";
+
+  const chapterIdSet = new Set(chaptersRows.map((c) => c.id));
+  const topicsRows = allTopicsRows.filter((tp) => chapterIdSet.has(tp.chapterId));
+  const questionsRows = allQuestionsRows.filter(
+    (q) =>
+      q.language === activeStudyLanguage ||
+      (q.chapterId !== null && chapterIdSet.has(q.chapterId))
+  );
+
+  const mapQuestion = (
+    q: (typeof questionsRows)[number]
+  ): StudyQuizQuestion => ({
     id: q.id,
     scope: q.scope,
     type: q.type as StudyQuizQuestion["type"],
@@ -77,20 +146,20 @@ export default async function BookDetailPage({
     summary: ch.summary,
     pageStart: ch.pageStart,
     topics: topicsRows
-      .filter((t) => t.chapterId === ch.id)
-      .map((t) => ({
-        id: t.id,
-        chapterId: t.chapterId,
-        title: t.title,
-        pageStart: t.pageStart,
-        pageEnd: t.pageEnd,
-        originalText: t.originalText,
-        summary: t.summary,
-        explanation: t.explanation,
-        keyPoints: t.keyPoints ?? [],
-        terms: t.terms ?? [],
+      .filter((tp) => tp.chapterId === ch.id)
+      .map((tp) => ({
+        id: tp.id,
+        chapterId: tp.chapterId,
+        title: tp.title,
+        pageStart: tp.pageStart,
+        pageEnd: tp.pageEnd,
+        originalText: tp.originalText,
+        summary: tp.summary,
+        explanation: tp.explanation,
+        keyPoints: tp.keyPoints ?? [],
+        terms: tp.terms ?? [],
         questions: questionsRows
-          .filter((q) => q.scope === "topic" && q.topicId === t.id)
+          .filter((q) => q.scope === "topic" && q.topicId === tp.id)
           .map(mapQuestion),
       })),
     examQuestions: questionsRows
@@ -99,11 +168,11 @@ export default async function BookDetailPage({
   }));
 
   const bookExamQuestionsView: StudyQuizQuestion[] = questionsRows
-    .filter((q) => q.scope === "book")
+    .filter((q) => q.scope === "book" && q.language === activeStudyLanguage)
     .map(mapQuestion);
 
   const coverUrl = getFileUrl(book.coverPath);
-  const treePaths = book.nodeBooks.map((nb) => ({
+  const treePaths = rawBook.nodeBooks.map((nb) => ({
     id: nb.id,
     term: nb.term,
     ancestors: getNodeAncestors(allNodes, nb.nodeId),
@@ -116,17 +185,21 @@ export default async function BookDetailPage({
           href="/"
           className="inline-flex items-center gap-1 hover:text-[var(--gold-dark)]"
         >
-          <ArrowRight className="w-3.5 h-3.5" />
-          <span>الرئيسية</span>
+          {isRtl ? (
+            <ArrowRight className="w-3.5 h-3.5" />
+          ) : (
+            <ArrowLeft className="w-3.5 h-3.5" />
+          )}
+          <span>{t.nav.home}</span>
         </Link>
-        {book.science && (
+        {science && (
           <>
             <span>/</span>
             <Link
-              href={`/sciences/${book.science.slug}`}
+              href={`/sciences/${science.slug}`}
               className="hover:text-[var(--gold-dark)]"
             >
-              {book.science.name}
+              {science.name}
             </Link>
           </>
         )}
@@ -157,13 +230,13 @@ export default async function BookDetailPage({
 
           <div className="flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              {book.science && (
+              {science && (
                 <Link
-                  href={`/sciences/${book.science.slug}`}
+                  href={`/sciences/${science.slug}`}
                   className="px-3.5 py-1 rounded-full text-xs font-semibold text-white"
                   style={{ backgroundColor: "var(--gold)" }}
                 >
-                  {book.science.name}
+                  {science.name}
                 </Link>
               )}
             </div>
@@ -180,10 +253,14 @@ export default async function BookDetailPage({
               <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--text-muted)] mt-2">
                 <span className="inline-flex items-center gap-1.5">
                   <User className="w-4 h-4 text-[var(--gold)]" />
-                  <span>المؤلف: {book.author}</span>
+                  <span>
+                    {t.book.authorLabel} {book.author}
+                  </span>
                 </span>
                 {book.investigator && (
-                  <span>• التحقيق: {book.investigator}</span>
+                  <span>
+                    • {t.book.investigatorLabel} {book.investigator}
+                  </span>
                 )}
               </div>
             </div>
@@ -198,7 +275,7 @@ export default async function BookDetailPage({
               <div className="pt-2 space-y-2">
                 <div className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
                   <GitBranch className="w-4 h-4 text-[var(--gold)]" />
-                  <span>موقع الكتاب في الشجرة الحوزوية:</span>
+                  <span>{t.book.treeLocationLabel}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {treePaths.map((tp) => {
@@ -233,14 +310,15 @@ export default async function BookDetailPage({
       </section>
 
       <BookStudyWorkspace
-        bookId={book.id}
+        bookId={rawBook.id}
         bookTitle={book.title}
         bookTelegramUrl={book.telegramUrl}
         studyOverview={book.studyOverview}
-        volumes={book.volumes}
-        supplements={book.supplements}
+        volumes={rawBook.volumes}
+        supplements={rawBook.supplements}
         studyChapters={studyChaptersView}
         bookExamQuestions={bookExamQuestionsView}
+        studyLanguage={activeStudyLanguage}
       />
     </div>
   );

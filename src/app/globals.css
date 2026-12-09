@@ -53,6 +53,10 @@ html.dark {
     color: var(--text-main);
     min-height: 100dvh;
   }
+
+  html[lang="fa"] body {
+    font-family: var(--font-vazirmatn), var(--font-plex-arabic), Tahoma, sans-serif;
+  }
 }
 
 .font-classical {

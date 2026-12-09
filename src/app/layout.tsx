@@ -1,18 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Amiri } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { SiteShell } from "@/components/site-shell";
 import { PwaManager } from "@/components/pwa-manager";
+import { I18nProvider } from "@/components/i18n-provider";
+import { getServerLocale } from "@/lib/i18n-server";
+import { getLocaleDir, MESSAGES } from "@/lib/i18n";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
+  subsets: ["arabic", "latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-plex-arabic",
   display: "swap",
 });
 
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-vazirmatn",
+  display: "swap",
+});
+
 const amiri = Amiri({
-  subsets: ["arabic"],
+  subsets: ["arabic", "latin"],
   weight: ["400", "700"],
   variable: "--font-amiri",
   display: "swap",
@@ -28,33 +38,37 @@ export const viewport: Viewport = {
   ],
 };
 
-export const metadata: Metadata = {
-  applicationName: "رِواق",
-  title: {
-    default: "رِواق — منصة المناهج الحوزوية",
-    template: "%s | رِواق",
-  },
-  description:
-    "منصة علمية متكاملة للمناهج والكتب الحوزوية مرتّبة حسب الشجرة الحوزوية والعلوم مع وضع الدراسة والاختبارات وملفات PDF.",
-  appleWebApp: {
-    capable: true,
-    title: "رِواق",
-    statusBarStyle: "black-translucent",
-  },
-  formatDetection: {
-    telephone: false,
-  },
-  icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [
-      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  const brand = MESSAGES[locale].brand;
+
+  return {
+    applicationName: brand.name,
+    title: {
+      default: brand.siteTitle,
+      template: `%s | ${brand.name}`,
+    },
+    description: brand.siteDescription,
+    appleWebApp: {
+      capable: true,
+      title: brand.name,
+      statusBarStyle: "black-translucent",
+    },
+    formatDetection: {
+      telephone: false,
+    },
+    icons: {
+      icon: [
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [
+        { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      ],
+    },
+  };
+}
 
 const THEME_INIT_SCRIPT = `
 (function(){
@@ -67,22 +81,27 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getServerLocale();
+  const dir = getLocaleDir(locale);
+
   return (
     <html
-      lang="ar"
-      dir="rtl"
+      lang={locale}
+      dir={dir}
       suppressHydrationWarning
-      className={`${plexArabic.variable} ${amiri.variable}`}
+      className={`${plexArabic.variable} ${vazirmatn.variable} ${amiri.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">
-        <SiteShell>{children}</SiteShell>
-        <PwaManager />
+        <I18nProvider initialLocale={locale}>
+          <SiteShell>{children}</SiteShell>
+          <PwaManager />
+        </I18nProvider>
       </body>
     </html>
   );

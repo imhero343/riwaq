@@ -31,6 +31,28 @@ export const sessions = pgTable("sessions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export type NodeTranslationMap = Partial<
+  Record<"fa" | "en", { name?: string; nodeType?: string; description?: string }>
+>;
+
+export type ScienceTranslationMap = Partial<
+  Record<"fa" | "en", { name?: string; description?: string }>
+>;
+
+export type BookTranslationMap = Partial<
+  Record<
+    "fa" | "en",
+    {
+      title?: string;
+      subtitle?: string;
+      author?: string;
+      investigator?: string;
+      description?: string;
+      studyOverview?: string;
+    }
+  >
+>;
+
 /**
  * Unlimited-depth self-referencing Hawza hierarchy tree:
  * e.g. Hawza / Track -> Level (المقدمات) -> Stage (المرحلة الأولى..الخامسة) -> Term (الفصل الأول) -> ...
@@ -48,6 +70,10 @@ export const curriculumNodes = pgTable(
     name: text("name").notNull(),
     nodeType: text("node_type").notNull().default("مرحلة"), // حوزة | منهج | مستوى | مرحلة | سنة | فصل | أي تسمية حرة
     description: text("description"),
+    translations: jsonb("translations")
+      .$type<NodeTranslationMap>()
+      .notNull()
+      .default({}),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -59,6 +85,10 @@ export const sciences = pgTable("sciences", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   description: text("description"),
+  translations: jsonb("translations")
+    .$type<ScienceTranslationMap>()
+    .notNull()
+    .default({}),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -79,6 +109,10 @@ export const books = pgTable(
     }),
     telegramUrl: text("telegram_url"),
     studyOverview: text("study_overview"),
+    translations: jsonb("translations")
+      .$type<BookTranslationMap>()
+      .notNull()
+      .default({}),
     normalizedTitle: text("normalized_title").notNull(),
     normalizedAuthor: text("normalized_author").notNull(),
     isPublished: boolean("is_published").notNull().default(true),
@@ -164,6 +198,7 @@ export const studyChapters = pgTable(
     bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
+    language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
     volumeNumber: integer("volume_number"),
     title: text("title").notNull(),
     summary: text("summary"),
@@ -184,6 +219,7 @@ export const studyTopics = pgTable(
     chapterId: integer("chapter_id")
       .notNull()
       .references(() => studyChapters.id, { onDelete: "cascade" }),
+    language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
     title: text("title").notNull(),
     pageStart: integer("page_start"),
     pageEnd: integer("page_end"),
@@ -223,6 +259,7 @@ export const quizQuestions = pgTable(
     topicId: integer("topic_id").references(() => studyTopics.id, {
       onDelete: "cascade",
     }),
+    language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
     scope: text("scope").notNull().default("topic"), // 'topic' | 'chapter' | 'book'
     type: text("type").notNull(), // 'mcq' | 'true_false' | 'fill_blank' | 'short_answer'
     difficulty: text("difficulty").notNull().default("medium"), // 'easy' | 'medium' | 'hard'

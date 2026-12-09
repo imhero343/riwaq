@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, FolderOpen } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, FolderOpen } from "lucide-react";
 import type { TreeNodeWithMeta } from "@/lib/tree";
+import { useI18n } from "./i18n-provider";
 
 export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
+  const { isRtl, t } = useI18n();
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
+  const arrow = isRtl ? "←" : "→";
 
   function toggle(id: number) {
     setCollapsed((prev) => {
@@ -31,11 +34,19 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
                     <button
                       type="button"
                       onClick={() => toggle(node.id)}
-                      aria-label={isCollapsed ? "فتح الفروع" : "طي الفروع"}
+                      aria-label={
+                        isCollapsed
+                          ? t.tree.expandBranches
+                          : t.tree.collapseBranches
+                      }
                       className="w-8 h-8 rounded-xl riwaq-pill-soft flex items-center justify-center shrink-0 cursor-pointer hover:border-[var(--gold)]"
                     >
                       {isCollapsed ? (
-                        <ChevronLeft className="w-4 h-4 text-[var(--gold-dark)]" />
+                        isRtl ? (
+                          <ChevronLeft className="w-4 h-4 text-[var(--gold-dark)]" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-[var(--gold-dark)]" />
+                        )
                       ) : (
                         <ChevronDown className="w-4 h-4 text-[var(--gold-dark)]" />
                       )}
@@ -80,7 +91,10 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
                 <div className="flex items-center gap-2 shrink-0">
                   {hasChildren && (
                     <span className="hidden sm:inline px-2.5 py-1 rounded-full text-xs riwaq-pill-soft text-[var(--text-muted)]">
-                      {node.children.length} فرع
+                      {node.children.length}{" "}
+                      {node.children.length === 1
+                        ? t.common.branchSingular
+                        : t.common.branchesWord}
                     </span>
                   )}
                   <Link
@@ -88,13 +102,13 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
                     className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white hover:opacity-95 transition"
                     style={{ backgroundColor: "var(--gold)" }}
                   >
-                    {node.totalUniqueBookIds.length} مقرر ←
+                    {node.totalUniqueBookIds.length} {t.common.booksWord} {arrow}
                   </Link>
                 </div>
               </div>
 
               {hasChildren && !isCollapsed && (
-                <div className="mr-4 sm:mr-6 pr-3.5 sm:pr-5 mt-2 border-r-2 border-[var(--gold)]/30">
+                <div className="ms-4 sm:ms-6 ps-3.5 sm:ps-5 mt-2 border-s-2 border-[var(--gold)]/30">
                   {renderBranch(node.children)}
                 </div>
               )}
@@ -109,11 +123,11 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
     return (
       <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-10 text-center space-y-2">
         <FolderOpen className="w-10 h-10 mx-auto text-[var(--gold)] opacity-60" />
-        <div className="font-bold text-sm">لم يتم إنشاء الشجرة الحوزوية بعد</div>
+        <div className="font-bold text-sm">{t.tree.emptyTitle}</div>
         <p className="text-xs text-[var(--text-muted)]">
-          يمكن للمشرف بناء الحوزات والمستويات والمراحل بالكامل من{" "}
+          {t.tree.emptyDescBefore}{" "}
           <Link href="/admin/tree" className="text-[var(--gold-dark)] underline">
-            باني الشجرة
+            {t.home.emptyTreeLink}
           </Link>
           .
         </p>

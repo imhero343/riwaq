@@ -6,17 +6,21 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   FileText,
   GitBranch,
+  Globe,
   Image as ImageIcon,
   Plus,
   Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
+import type { BookTranslationMap } from "@/db/schema";
 import { formatBytes, getSupplementLabel, SUPPLEMENT_TYPE_META } from "@/lib/arabic";
 import { getFileUrl } from "@/lib/files";
 import type { FlattenedSelectOption } from "@/lib/tree";
+import { useI18n } from "@/components/i18n-provider";
 
 interface OptionItem {
   id: number;
@@ -56,6 +60,7 @@ export interface BookEditorInitial {
   scienceId: number | null;
   nodeIds: number[];
   telegramUrl: string | null;
+  translations?: BookTranslationMap | null;
   isPublished: boolean;
   isFeatured: boolean;
   volumes: VolumeRecord[];
@@ -108,6 +113,7 @@ export function BookEditor({
   sciences: OptionItem[];
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const isEditing = Boolean(book);
 
   const [title, setTitle] = useState(book?.title ?? "");
@@ -115,6 +121,13 @@ export function BookEditor({
   const [author, setAuthor] = useState(book?.author ?? "");
   const [investigator, setInvestigator] = useState(book?.investigator ?? "");
   const [description, setDescription] = useState(book?.description ?? "");
+  const [showTranslations, setShowTranslations] = useState(false);
+  const [faTitle, setFaTitle] = useState(book?.translations?.fa?.title ?? "");
+  const [faAuthor, setFaAuthor] = useState(book?.translations?.fa?.author ?? "");
+  const [faDescription, setFaDescription] = useState(book?.translations?.fa?.description ?? "");
+  const [enTitle, setEnTitle] = useState(book?.translations?.en?.title ?? "");
+  const [enAuthor, setEnAuthor] = useState(book?.translations?.en?.author ?? "");
+  const [enDescription, setEnDescription] = useState(book?.translations?.en?.description ?? "");
   const [scienceId, setScienceId] = useState<string>(book?.scienceId ? String(book.scienceId) : "");
   const [selectedNodeIds, setSelectedNodeIds] = useState<number[]>(book?.nodeIds ?? []);
   const [telegramUrl, setTelegramUrl] = useState(book?.telegramUrl ?? "");
@@ -174,6 +187,22 @@ export function BookEditor({
     setErrorMsg(null);
     setStatusMsg(null);
     try {
+      const nextTranslations: BookTranslationMap = {
+        ...(book?.translations ?? {}),
+        fa: {
+          ...(book?.translations?.fa ?? {}),
+          title: faTitle.trim() || undefined,
+          author: faAuthor.trim() || undefined,
+          description: faDescription.trim() || undefined,
+        },
+        en: {
+          ...(book?.translations?.en ?? {}),
+          title: enTitle.trim() || undefined,
+          author: enAuthor.trim() || undefined,
+          description: enDescription.trim() || undefined,
+        },
+      };
+
       const payload = {
         title,
         subtitle: subtitle || null,
@@ -184,6 +213,7 @@ export function BookEditor({
         scienceId: scienceId ? Number(scienceId) : null,
         nodeIds: selectedNodeIds,
         telegramUrl: telegramUrl || null,
+        translations: nextTranslations,
         isPublished,
         isFeatured,
       };
@@ -454,6 +484,87 @@ export function BookEditor({
             onChange={(e) => setDescription(e.target.value)}
             className="w-full riwaq-pill rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-[var(--gold)]"
           />
+        </div>
+
+        {/* Optional Persian & English Translations */}
+        <div className="riwaq-pill rounded-2xl p-4 space-y-3">
+          <button
+            type="button"
+            onClick={() => setShowTranslations((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 text-xs font-bold cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 text-[var(--gold-dark)]">
+              <Globe className="w-4 h-4" />
+              <span>{t.admin.translationsTitle}</span>
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${
+                showTranslations ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {showTranslations && (
+            <div className="space-y-4 pt-2 border-t border-[var(--border-soft)]">
+              <p className="text-xs text-[var(--text-muted)]">
+                {t.admin.translationsHint}
+              </p>
+
+              <div className="space-y-2.5" dir="rtl">
+                <div className="text-xs font-bold text-[var(--gold-dark)]">
+                  {t.admin.persianSection}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    value={faTitle}
+                    onChange={(e) => setFaTitle(e.target.value)}
+                    placeholder="عنوان کتاب به فارسی"
+                    className="riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                  />
+                  <input
+                    value={faAuthor}
+                    onChange={(e) => setFaAuthor(e.target.value)}
+                    placeholder="نام مؤلف به فارسی"
+                    className="riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={faDescription}
+                  onChange={(e) => setFaDescription(e.target.value)}
+                  placeholder="معرفی کوتاه کتاب به فارسی"
+                  className="w-full riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2.5" dir="ltr">
+                <div className="text-xs font-bold text-[var(--gold-dark)]">
+                  {t.admin.englishSection}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    value={enTitle}
+                    onChange={(e) => setEnTitle(e.target.value)}
+                    placeholder="Book title in English"
+                    className="riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                  />
+                  <input
+                    value={enAuthor}
+                    onChange={(e) => setEnAuthor(e.target.value)}
+                    placeholder="Author name in English"
+                    className="riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={enDescription}
+                  onChange={(e) => setEnDescription(e.target.value)}
+                  placeholder="Short book description in English"
+                  className="w-full riwaq-pill-soft rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Multi-select Tree Node Picker */}

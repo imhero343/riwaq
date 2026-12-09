@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq, inArray } from "drizzle-orm";
-import { ArrowRight, GitBranch } from "lucide-react";
+import { asc, inArray } from "drizzle-orm";
+import { ArrowLeft, ArrowRight, GitBranch } from "lucide-react";
 import { db } from "@/db";
 import { books, curriculumNodes, nodeBooks } from "@/db/schema";
 import {
@@ -10,6 +10,14 @@ import {
   getNodeAncestors,
   type TreeNodeWithMeta,
 } from "@/lib/tree";
+import { getServerLocale } from "@/lib/i18n-server";
+import {
+  getLocaleDir,
+  localizeBook,
+  localizeNode,
+  localizeScience,
+  MESSAGES,
+} from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +42,8 @@ export default async function TreeNodeDetailPage({
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);
 
-  const [allNodes, allLinks] = await Promise.all([
+  const [locale, rawNodes, allLinks] = await Promise.all([
+    getServerLocale(),
     db
       .select()
       .from(curriculumNodes)
@@ -51,6 +60,11 @@ export default async function TreeNodeDetailPage({
       .orderBy(asc(nodeBooks.sortOrder), asc(nodeBooks.id)),
   ]);
 
+  const t = MESSAGES[locale];
+  const isRtl = getLocaleDir(locale) === "rtl";
+  const arrow = isRtl ? "←" : "→";
+
+  const allNodes = rawNodes.map((n) => localizeNode(n, locale));
   const currentNode = allNodes.find((n) => n.slug === decodedSlug);
   if (!currentNode) notFound();
 
@@ -59,7 +73,6 @@ export default async function TreeNodeDetailPage({
   const ancestors = getNodeAncestors(allNodes, currentNode.id);
   const descendantIds = getDescendantNodeIds(allNodes, currentNode.id);
 
-  // Fetch all published books linked anywhere in this node or its sub-tree
   const relevantBookIds = Array.from(
     new Set(
       allLinks
@@ -81,7 +94,15 @@ export default async function TreeNodeDetailPage({
       : [];
 
   const publishedBookMap = new Map(
-    fetchedBooks.filter((b) => b.isPublished).map((b) => [b.id, b])
+    fetchedBooks
+      .filter((b) => b.isPublished)
+      .map((b) => [
+        b.id,
+        {
+          ...localizeBook(b, locale),
+          science: b.science ? localizeScience(b.science, locale) : null,
+        },
+      ])
   );
 
   const directBooks = allLinks
@@ -99,8 +120,12 @@ export default async function TreeNodeDetailPage({
           href="/tree"
           className="inline-flex items-center gap-1 hover:text-[var(--gold-dark)]"
         >
-          <ArrowRight className="w-3.5 h-3.5" />
-          <span>شجرة المناهج</span>
+          {isRtl ? (
+            <ArrowRight className="w-3.5 h-3.5" />
+          ) : (
+            <ArrowLeft className="w-3.5 h-3.5" />
+          )}
+          <span>{t.tree.breadcrumbRoot}</span>
         </Link>
         {ancestors.slice(0, -1).map((anc) => (
           <span key={anc.id} className="inline-flex items-center gap-2">
@@ -125,8 +150,9 @@ export default async function TreeNodeDetailPage({
             {currentNode.nodeType}
           </span>
           <span className="text-xs text-[var(--text-muted)]">
-            {relevantBookIds.length} مقرراً
-            {directChildren.length > 0 && ` • ${directChildren.length} فروع`}
+            {relevantBookIds.length} {t.common.booksAccusative}
+            {directChildren.length > 0 &&
+              ` • ${directChildren.length} ${t.common.branchesWord}`}
           </span>
         </div>
 
@@ -147,7 +173,7 @@ export default async function TreeNodeDetailPage({
         </div>
       </section>
 
-      {/* Direct Sub-Nodes Grid (e.g., المرحلة الأولى، الثانية، الثالثة، الرابعة داخل المقدمات) */}
+      {/* Direct Sub-Nodes Grid */}
       {directChildren.length > 0 && (
         <section className="riwaq-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
@@ -155,7 +181,7 @@ export default async function TreeNodeDetailPage({
               className="riwaq-pill px-4 py-1.5 rounded-2xl text-sm font-bold"
               style={{ color: "var(--gold-dark)" }}
             >
-              الفروع والمراحل التابعة ({directChildren.length})
+              {t.tree.subNodesTitle} ({directChildren.length})
             </span>
           </div>
 
@@ -191,12 +217,12 @@ export default async function TreeNodeDetailPage({
                 <div className="pt-2.5 border-t border-[var(--border-soft)] flex items-center justify-between text-xs text-[var(--text-muted)]">
                   <span>
                     {child.children.length > 0
-                      ? `${child.children.length} فروع • `
+                      ? `${child.children.length} ${t.common.branchesWord} • `
                       : ""}
-                    {child.totalUniqueBookIds.length} مقرر
+                    {child.totalUniqueBookIds.length} {t.common.booksWord}
                   </span>
                   <span className="text-[var(--gold-dark)] font-semibold">
-                    {String(idx + 1).padStart(2, "0")} ←
+                    {String(idx + 1).padStart(2, "0")} {arrow}
                   </span>
                 </div>
               </Link>
@@ -210,7 +236,7 @@ export default async function TreeNodeDetailPage({
         <section className="space-y-4">
           <div className="px-1 flex items-center justify-between">
             <h2 className="font-bold text-base text-[var(--text-main)]">
-              مقررات «{currentNode.name}» ({directBooks.length})
+              {t.tree.directBooksTitle} «{currentNode.name}» ({directBooks.length})
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -224,7 +250,7 @@ export default async function TreeNodeDetailPage({
         </section>
       )}
 
-      {/* Grouped Books from Child Stages (so opening a parent like "المقدمات" shows all its stages' books immediately) */}
+      {/* Grouped Books from Child Stages */}
       {directChildren.length > 0 &&
         directChildren.map((child) => {
           const childDescIds = getDescendantNodeIds(allNodes, child.id);
@@ -255,7 +281,7 @@ export default async function TreeNodeDetailPage({
                   href={`/tree/${child.slug}`}
                   className="text-xs font-semibold text-[var(--gold-dark)] hover:underline"
                 >
-                  فتح {child.nodeType} ←
+                  {t.common.open} {child.nodeType} {arrow}
                 </Link>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -272,9 +298,9 @@ export default async function TreeNodeDetailPage({
 
       {directChildren.length === 0 && directBooks.length === 0 && (
         <div className="riwaq-card p-10 text-center text-sm text-[var(--text-muted)]">
-          لا توجد مقررات أو فروع مضافة داخل «{currentNode.name}» بعد. يمكنك إضافتها من{" "}
+          {t.tree.emptyNodeBefore} «{currentNode.name}» {t.tree.emptyNodeAfter}{" "}
           <Link href="/admin/tree" className="text-[var(--gold-dark)] underline">
-            باني الشجرة الحوزوية
+            {t.nav.treeBuilder}
           </Link>
           .
         </div>

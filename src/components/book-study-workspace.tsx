@@ -13,13 +13,18 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { formatBytes, getSupplementLabel } from "@/lib/arabic";
+import {
+  formatBytesLocalized,
+  getSupplementLabelLocalized,
+  type Locale,
+} from "@/lib/i18n";
 import { getDownloadHref, getFileUrl } from "@/lib/files";
 import {
   StudyModePanel,
   type StudyChapterView,
 } from "@/components/study-mode-panel";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
+import { useI18n } from "./i18n-provider";
 
 interface VolumeItem {
   id: number;
@@ -51,6 +56,7 @@ export function BookStudyWorkspace({
   supplements,
   studyChapters,
   bookExamQuestions,
+  studyLanguage = "ar",
 }: {
   bookId: number;
   bookTitle: string;
@@ -60,7 +66,9 @@ export function BookStudyWorkspace({
   supplements: SupplementItem[];
   studyChapters: StudyChapterView[];
   bookExamQuestions: StudyQuizQuestion[];
+  studyLanguage?: Locale;
 }) {
+  const { locale, t } = useI18n();
   const sortedVolumes = [...volumes].sort(
     (a, b) => a.volumeNumber - b.volumeNumber
   );
@@ -150,7 +158,7 @@ export function BookStudyWorkspace({
           }`}
         >
           <GraduationCap className="w-4 h-4" />
-          <span>وضع الدراسة والفهرست</span>
+          <span>{t.book.tabStudy}</span>
           {totalTopicsCount > 0 && (
             <span className="text-xs opacity-85">({totalTopicsCount})</span>
           )}
@@ -166,7 +174,7 @@ export function BookStudyWorkspace({
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>الكتاب PDF (تصفح وتحميل)</span>
+          <span>{t.book.tabPdf}</span>
           <span className="text-xs opacity-85">({sortedVolumes.length})</span>
         </button>
 
@@ -180,7 +188,7 @@ export function BookStudyWorkspace({
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span>التشجيرات والملخصات</span>
+          <span>{t.book.tabSupplements}</span>
           <span className="text-xs opacity-85">({supplements.length})</span>
         </button>
 
@@ -188,8 +196,8 @@ export function BookStudyWorkspace({
           type="button"
           disabled={savingOffline}
           onClick={toggleSaveOffline}
-          title="حفظ صفحة الدراسة وملفات PDF على جهازك للتصفح بدون إنترنت"
-          className={`mr-auto px-4 py-2.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60 ${
+          title={t.book.saveOfflineTitle}
+          className={`ms-auto px-4 py-2.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60 ${
             offlineSaved
               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
               : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
@@ -202,15 +210,15 @@ export function BookStudyWorkspace({
           )}
           <span>
             {savingOffline
-              ? "جاري الحفظ..."
+              ? t.book.savingOffline
               : offlineSaved
-              ? "محفوظ بدون إنترنت"
-              : "حفظ بدون إنترنت"}
+              ? t.book.savedOffline
+              : t.book.saveOffline}
           </span>
         </button>
       </div>
 
-      {/* Tab 1: Interactive Study Mode (TOC + Explanations + 3-Level 4-Type Exams) */}
+      {/* Tab 1: Interactive Study Mode */}
       {activeTab === "study" && (
         <StudyModePanel
           bookId={bookId}
@@ -218,6 +226,7 @@ export function BookStudyWorkspace({
           studyOverview={studyOverview}
           chapters={studyChapters}
           bookExamQuestions={bookExamQuestions}
+          studyLanguage={studyLanguage}
           onJumpToPdfPage={handleJumpToPdfPage}
         />
       )}
@@ -228,7 +237,7 @@ export function BookStudyWorkspace({
           {sortedVolumes.length > 1 && (
             <div className="space-y-2">
               <div className="text-xs font-semibold text-[var(--text-muted)]">
-                أجزاء الكتاب:
+                {t.book.volumesHeading}
               </div>
               <div className="flex flex-wrap gap-2">
                 {sortedVolumes.map((vol, idx) => {
@@ -269,19 +278,24 @@ export function BookStudyWorkspace({
                 <div>
                   <div className="font-bold text-base text-[var(--text-main)]">
                     {activeVolume.title}
-                    {pdfPageAnchor ? ` — صفحة ${pdfPageAnchor}` : ""}
+                    {pdfPageAnchor
+                      ? ` — ${t.common.pageAbbr} ${pdfPageAnchor}`
+                      : ""}
                   </div>
                   <div className="text-xs text-[var(--text-muted)] mt-1 flex flex-wrap items-center gap-3">
                     {activeVolume.pageCount && (
-                      <span>{activeVolume.pageCount} صفحة</span>
+                      <span>
+                        {activeVolume.pageCount} {t.common.pagesWord}
+                      </span>
                     )}
                     {activeVolume.pdfSizeBytes && (
-                      <span>الحجم: {formatBytes(activeVolume.pdfSizeBytes)}</span>
+                      <span>
+                        {t.common.sizeLabel}:{" "}
+                        {formatBytesLocalized(activeVolume.pdfSizeBytes, locale)}
+                      </span>
                     )}
                     <span>
-                      {activePdfUrl
-                        ? "ملف PDF متوفر للقراءة المباشرة"
-                        : "لم يُرفع ملف PDF لهذا الجزء بعد"}
+                      {activePdfUrl ? t.book.pdfAvailable : t.book.pdfMissing}
                     </span>
                   </div>
                 </div>
@@ -299,7 +313,7 @@ export function BookStudyWorkspace({
                         style={{ backgroundColor: "var(--gold)" }}
                       >
                         <Download className="w-4 h-4" />
-                        <span>تحميل مباشر</span>
+                        <span>{t.book.directDownload}</span>
                       </a>
                       <a
                         href={
@@ -312,7 +326,7 @@ export function BookStudyWorkspace({
                         className="px-4 py-2.5 rounded-2xl text-xs font-semibold riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)] transition inline-flex items-center gap-1.5"
                       >
                         <Maximize2 className="w-4 h-4 text-[var(--gold)]" />
-                        <span>فتح ملء الشاشة</span>
+                        <span>{t.book.openFullscreen}</span>
                       </a>
                     </>
                   )}
@@ -325,7 +339,7 @@ export function BookStudyWorkspace({
                       style={{ backgroundColor: "var(--navy)" }}
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>عبر تليكرام</span>
+                      <span>{t.common.viaTelegram}</span>
                     </a>
                   )}
                 </div>
@@ -348,17 +362,17 @@ export function BookStudyWorkspace({
                 <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-10 text-center space-y-2">
                   <FileText className="w-10 h-10 mx-auto text-[var(--gold)] opacity-70" />
                   <div className="font-bold text-sm text-[var(--text-main)]">
-                    لم يتم رفع ملف PDF لهذا الجزء بعد
+                    {t.book.noPdfTitle}
                   </div>
                   <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
-                    يمكن للمشرف رفع ملف PDF لهذا الجزء مباشرة من لوحة التحكم ليظهر في العارض الفوري هنا.
+                    {t.book.noPdfDesc}
                   </p>
                 </div>
               )}
             </div>
           ) : (
             <div className="p-8 text-center text-sm text-[var(--text-muted)]">
-              لم تُضف أجزاء لهذا الكتاب بعد.
+              {t.book.noVolumes}
             </div>
           )}
         </div>
@@ -371,10 +385,10 @@ export function BookStudyWorkspace({
             <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-10 text-center space-y-2">
               <Sparkles className="w-10 h-10 mx-auto text-[var(--gold)] opacity-70" />
               <div className="font-bold text-sm text-[var(--text-main)]">
-                لا توجد تشجيرات أو ملخصات مرفقة بعد
+                {t.book.noSupplementsTitle}
               </div>
               <p className="text-xs text-[var(--text-muted)]">
-                يمكنك رفع التشجيرات (صور أو PDF) والملخصات والحواشي من صفحة تعديل الكتاب في لوحة التحكم.
+                {t.book.noSupplementsDesc}
               </p>
             </div>
           ) : (
@@ -399,11 +413,11 @@ export function BookStudyWorkspace({
                           className="px-3 py-1 rounded-full text-xs font-medium text-white"
                           style={{ backgroundColor: "var(--gold)" }}
                         >
-                          {getSupplementLabel(sup.type)}
+                          {getSupplementLabelLocalized(sup.type, locale)}
                         </span>
                         {sup.fileSizeBytes && (
                           <span className="text-xs text-[var(--text-muted)]">
-                            {formatBytes(sup.fileSizeBytes)}
+                            {formatBytesLocalized(sup.fileSizeBytes, locale)}
                           </span>
                         )}
                       </div>
@@ -443,7 +457,7 @@ export function BookStudyWorkspace({
                           style={{ backgroundColor: "var(--gold)" }}
                         >
                           <Maximize2 className="w-3.5 h-3.5" />
-                          <span>معاينة</span>
+                          <span>{t.common.preview}</span>
                         </button>
                       )}
                       {fileUrl && (
@@ -453,7 +467,7 @@ export function BookStudyWorkspace({
                           className="px-3.5 py-2 rounded-xl text-xs font-semibold riwaq-pill-soft text-[var(--text-main)] inline-flex items-center gap-1.5"
                         >
                           <Download className="w-3.5 h-3.5 text-[var(--gold)]" />
-                          <span>تحميل</span>
+                          <span>{t.common.download}</span>
                         </a>
                       )}
                       {sup.telegramUrl && (
@@ -465,7 +479,7 @@ export function BookStudyWorkspace({
                           style={{ backgroundColor: "var(--navy)" }}
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
-                          <span>تليكرام</span>
+                          <span>{t.common.telegram}</span>
                         </a>
                       )}
                     </div>
@@ -488,6 +502,7 @@ export function BookStudyWorkspace({
               <button
                 type="button"
                 onClick={() => setPreviewSupplement(null)}
+                aria-label={t.common.close}
                 className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />

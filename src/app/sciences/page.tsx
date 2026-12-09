@@ -1,27 +1,42 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { BookOpen } from "lucide-react";
 import { db } from "@/db";
 import { sciences } from "@/db/schema";
+import { getServerLocale } from "@/lib/i18n-server";
+import { getLocaleDir, localizeScience, MESSAGES } from "@/lib/i18n";
 import { SectionHeader } from "@/components/section-header";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "العلوم والتخصصات" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  return { title: MESSAGES[locale].sciences.pageTitle };
+}
 
 export default async function SciencesPage() {
-  const allSciences = await db.query.sciences.findMany({
-    orderBy: [asc(sciences.sortOrder)],
-    with: {
-      books: { columns: { id: true } },
-    },
-  });
+  const [locale, rawSciences] = await Promise.all([
+    getServerLocale(),
+    db.query.sciences.findMany({
+      orderBy: [asc(sciences.sortOrder)],
+      with: {
+        books: { columns: { id: true } },
+      },
+    }),
+  ]);
+
+  const t = MESSAGES[locale];
+  const isRtl = getLocaleDir(locale) === "rtl";
+  const arrow = isRtl ? "←" : "→";
+  const allSciences = rawSciences.map((s) => localizeScience(s, locale));
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="riwaq-card p-6 space-y-5">
         <SectionHeader
-          title="العلوم والتخصصات الحوزوية"
-          subtitle="اختر العلم لاستعراض جميع متونه عبر المراحل"
+          title={t.sciences.pageTitle}
+          subtitle={t.sciences.pageSubtitle}
           icon={<BookOpen className="w-5 h-5" />}
         />
 
@@ -44,7 +59,7 @@ export default async function SciencesPage() {
                     </h2>
                   </div>
                   <span className="px-3 py-1 rounded-full text-xs riwaq-pill-soft text-[var(--text-muted)]">
-                    {sc.books.length} كتاب
+                    {sc.books.length} {t.common.bookSingular}
                   </span>
                 </div>
                 {sc.description && (
@@ -54,7 +69,7 @@ export default async function SciencesPage() {
                 )}
               </div>
               <div className="text-xs font-medium text-[var(--gold-dark)] pt-1">
-                تصفح كتب {sc.name} ←
+                {t.sciences.browseBooksOf} {sc.name} {arrow}
               </div>
             </Link>
           ))}
