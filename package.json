@@ -9,11 +9,12 @@
     "lint": "next lint",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
+    "db:ensure": "tsx scripts/ensure-schema.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:seed-translations": "tsx scripts/seed-translations.ts",
     "db:import-tuhfa": "tsx scripts/import-tuhfa.ts",
-    "db:bootstrap": "drizzle-kit push --force && tsx src/db/seed.ts && tsx scripts/import-tuhfa.ts && tsx scripts/seed-translations.ts",
-    "vercel-build": "drizzle-kit push --force && tsx src/db/seed.ts && tsx scripts/import-tuhfa.ts --if-empty && tsx scripts/seed-translations.ts && next build"
+    "db:bootstrap": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/import-tuhfa.ts && tsx scripts/seed-translations.ts",
+    "vercel-build": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/import-tuhfa.ts --if-empty && tsx scripts/seed-translations.ts && next build"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
