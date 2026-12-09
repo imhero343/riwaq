@@ -2,7 +2,13 @@ import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { BookOpen, GitBranch, Search, Sparkles } from "lucide-react";
 import { db } from "@/db";
-import { books, curriculumNodes, nodeBooks, sciences } from "@/db/schema";
+import {
+  books,
+  curriculumNodes,
+  nodeBooks,
+  sciences,
+  studyTopics,
+} from "@/db/schema";
 import { buildHierarchyTree, getNodeAncestors } from "@/lib/tree";
 import { getServerLocale } from "@/lib/i18n-server";
 import {
@@ -12,49 +18,99 @@ import {
   localizeScience,
   MESSAGES,
 } from "@/lib/i18n";
-import { RiwaqLogo } from "@/components/riwaq-logo";
 import { SectionHeader } from "@/components/section-header";
 import { BookCard } from "@/components/book-card";
+import { ContinueStudyingStrip } from "@/components/continue-studying-strip";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [locale, rawNodes, allLinks, rawSciences, rawBooks] = await Promise.all([
-    getServerLocale(),
-    db
-      .select()
-      .from(curriculumNodes)
-      .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
-    db.select({ nodeId: nodeBooks.nodeId, bookId: nodeBooks.bookId }).from(nodeBooks),
-    db.query.sciences.findMany({
-      orderBy: [asc(sciences.sortOrder)],
-      with: { books: { columns: { id: true } } },
-    }),
-    db.query.books.findMany({
-      where: eq(books.isPublished, true),
-      orderBy: [desc(books.isFeatured), desc(books.createdAt)],
-      with: {
-        science: true,
-        volumes: true,
-        supplements: true,
-        nodeBooks: true,
-      },
-    }),
-  ]);
+  const [locale, rawNodes, allLinks, rawSciences, rawBooks, topicRows] =
+    await Promise.all([
+      getServerLocale(),
+      db
+        .select()
+        .from(curriculumNodes)
+        .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
+      db
+        .select({ nodeId: nodeBooks.nodeId, bookId: nodeBooks.bookId })
+        .from(nodeBooks),
+      db.query.sciences.findMany({
+        orderBy: [asc(sciences.sortOrder)],
+        with: { books: { columns: { id: true } } },
+      }),
+      db.query.books.findMany({
+        where: eq(books.isPublished, true),
+        orderBy: [desc(books.isFeatured), desc(books.createdAt)],
+        with: {
+          science: true,
+          volumes: true,
+          supplements: true,
+          nodeBooks: true,
+        },
+      }),
+      db
+        .select({ bookId: studyTopics.bookId, language: studyTopics.language })
+        .from(studyTopics),
+    ]);
 
   const t = MESSAGES[locale];
   const isRtl = getLocaleDir(locale) === "rtl";
   const arrow = isRtl ? "←" : "→";
 
+  const studyCountByBook = new Map<number, number>();
+  const localeCounts = new Map<number, number>();
+  const arCounts = new Map<number, number>();
+  for (const r of topicRows) {
+    if (r.language === locale) {
+      localeCounts.set(r.bookId, (localeCounts.get(r.bookId) ?? 0) + 1);
+    }
+    if (r.language === "ar") {
+      arCounts.set(r.bookId, (arCounts.get(r.bookId) ?? 0) + 1);
+    }
+  }
+  for (const r of topicRows) {
+    if (!studyCountByBook.has(r.bookId)) {
+      studyCountByBook.set(
+        r.bookId,
+        localeCounts.get(r.bookId) ?? arCounts.get(r.bookId) ?? 0
+      );
+    }
+  }
+
   const allNodes = rawNodes.map((n) => localizeNode(n, locale));
   const allSciences = rawSciences.map((s) => localizeScience(s, locale));
-  const allBooks = rawBooks.map((b) => ({
-    ...localizeBook(b, locale),
-    science: b.science ? localizeScience(b.science, locale) : null,
-  }));
+  const allBooks = rawBooks
+    .map((b) => ({
+      ...localizeBook(b, locale),
+      science: b.science ? localizeScience(b.science, locale) : null,
+      studyTopicsCount: studyCountByBook.get(b.id) ?? 0,
+    }))
+    .sort((a, b) => {
+      const aScore =
+        (a.studyTopicsCount > 0 ? 4 : 0) +
+        (a.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0) +
+        (a.isFeatured ? 1 : 0);
+      const bScore =
+        (b.studyTopicsCount > 0 ? 4 : 0) +
+        (b.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0) +
+        (b.isFeatured ? 1 : 0);
+      return bScore - aScore;
+    });
 
   const tree = buildHierarchyTree(allNodes, allLinks);
   const featuredBooks = allBooks.slice(0, 6);
+  const studyReadyBooks = allBooks
+    .filter((b) => b.studyTopicsCount > 0)
+    .map((b) => ({
+      id: b.id,
+      slug: b.slug,
+      title: b.title,
+      author: b.author,
+      coverPath: b.coverPath,
+      studyTopicsCount: b.studyTopicsCount,
+    }));
+
   const totalPdfs = allBooks.reduce(
     (acc, b) => acc + b.volumes.filter((v) => Boolean(v.pdfPath)).length,
     0
@@ -71,8 +127,8 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Royal Navy Hero Banner */}
+    <div className="space-y-6 sm:space-y-8">
+      {/* Compact, Student-Focused Royal Navy Hero Banner */}
       <section
         className="relative overflow-hidden text-white"
         style={{
@@ -87,25 +143,25 @@ export default async function HomePage() {
               "radial-gradient(circle at 20% 30%, #B5A073 0%, transparent 45%), radial-gradient(circle at 85% 75%, #B5A073 0%, transparent 40%)",
           }}
         />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="space-y-4 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 text-[#DFD0A8] border border-white/10">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12 space-y-5 sm:space-y-7">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
+            <div className="space-y-3 sm:space-y-4 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-[#DFD0A8] border border-white/10">
                 <span className="w-2 h-2 rounded-full bg-[#B5A073]" />
                 <span>{t.home.badge}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
                 {t.home.heroTitlePrefix ? `${t.home.heroTitlePrefix} ` : ""}
                 <span className="text-[#D4C08E]">{t.home.heroTitleBrand}</span>{" "}
                 {t.home.heroTitleSuffix}
               </h1>
 
-              <p className="text-sm sm:text-base text-[#C4D3E6] leading-relaxed">
+              <p className="text-xs sm:text-base text-[#C4D3E6] leading-relaxed">
                 {t.home.heroDesc}
               </p>
 
-              <form action="/search" method="GET" className="pt-2">
+              <form action="/search" method="GET" className="pt-1">
                 <div
                   className="w-full rounded-2xl p-1.5 flex items-center gap-1.5 sm:gap-2 shadow-lg max-w-xl overflow-hidden"
                   style={{ backgroundColor: "var(--gold-bar)" }}
@@ -128,8 +184,8 @@ export default async function HomePage() {
               </form>
             </div>
 
-            {/* Stats Card */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:w-80 shrink-0">
+            {/* Stats Card (Desktop only — keeps mobile hero crisp and above the fold) */}
+            <div className="hidden lg:grid grid-cols-2 gap-4 w-80 shrink-0">
               {[
                 { label: t.home.statBooks, value: allBooks.length },
                 { label: t.home.statNodes, value: allNodes.length },
@@ -140,7 +196,7 @@ export default async function HomePage() {
                   key={stat.label}
                   className="rounded-2xl p-4 bg-white/8 border border-white/10 backdrop-blur-xs"
                 >
-                  <div className="text-2xl sm:text-3xl font-bold text-[#DFD0A8]">
+                  <div className="text-3xl font-bold text-[#DFD0A8]">
                     {stat.value}
                   </div>
                   <div className="text-xs text-[#C4D3E6] mt-1">{stat.label}</div>
@@ -163,7 +219,7 @@ export default async function HomePage() {
                 </Link>
               ))}
               {totalPdfs > 0 && (
-                <span className="ms-auto text-xs text-[#DFD0A8]">
+                <span className="hidden sm:inline ms-auto text-xs text-[#DFD0A8]">
                   {totalPdfs} {t.home.pdfsReady}
                 </span>
               )}
@@ -172,9 +228,32 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-        {/* 1. Dynamic Hawza Tree Section */}
-        <section className="riwaq-card p-5 sm:p-6 space-y-5">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+        {/* Personalized Resume Strip (only appears when student has saved local progress) */}
+        <ContinueStudyingStrip books={studyReadyBooks} />
+
+        {/* 1. Featured & Ready Textbooks FIRST so students start studying immediately */}
+        <section className="riwaq-card p-4 sm:p-6 space-y-5">
+          <SectionHeader
+            title={t.home.featuredTitle}
+            subtitle={t.home.featuredSubtitle}
+            href="/search"
+            actionLabel={t.home.allBooks}
+            icon={<Sparkles className="w-5 h-5" />}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {featuredBooks.map((book) => (
+              <BookCard
+                key={book.id}
+                book={{ ...book, primaryBadge: getBookBadge(book) }}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Dynamic Hawza Tree Section */}
+        <section className="riwaq-card p-4 sm:p-6 space-y-5">
           <SectionHeader
             title={t.home.treeTitle}
             subtitle={t.home.treeSubtitle}
@@ -185,18 +264,14 @@ export default async function HomePage() {
 
           {tree.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-8 text-center text-sm text-[var(--text-muted)]">
-              {t.home.emptyTreeBefore}{" "}
-              <Link href="/admin/tree" className="text-[var(--gold-dark)] underline">
-                {t.home.emptyTreeLink}
-              </Link>
-              .
+              {t.tree.emptyTitle}
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {tree.map((root) => (
                 <div
                   key={root.id}
-                  className="riwaq-pill rounded-3xl p-5 flex flex-col justify-between gap-4"
+                  className="riwaq-pill rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -271,8 +346,8 @@ export default async function HomePage() {
           )}
         </section>
 
-        {/* 2. Sciences Grid */}
-        <section className="riwaq-card p-5 sm:p-6 space-y-5">
+        {/* 3. Sciences Grid */}
+        <section className="riwaq-card p-4 sm:p-6 space-y-5">
           <SectionHeader
             title={t.home.sciencesTitle}
             subtitle={t.home.sciencesSubtitle}
@@ -302,48 +377,6 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
-        </section>
-
-        {/* 3. Featured Books */}
-        <section className="riwaq-card p-5 sm:p-6 space-y-5">
-          <SectionHeader
-            title={t.home.featuredTitle}
-            subtitle={t.home.featuredSubtitle}
-            href="/search"
-            actionLabel={t.home.allBooks}
-            icon={<Sparkles className="w-5 h-5" />}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuredBooks.map((book) => (
-              <BookCard
-                key={book.id}
-                book={{ ...book, primaryBadge: getBookBadge(book) }}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Admin Callout */}
-        <section className="riwaq-card p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <RiwaqLogo size="sm" showText={false} />
-            <div>
-              <div className="font-bold text-sm text-[var(--text-main)]">
-                {t.home.adminCalloutTitle}
-              </div>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                {t.home.adminCalloutDesc}
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/admin/tree"
-            className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white shrink-0 transition hover:opacity-95"
-            style={{ backgroundColor: "var(--gold)" }}
-          >
-            {t.home.openTreeBuilder}
-          </Link>
         </section>
       </div>
     </div>

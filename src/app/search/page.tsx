@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
-import { Filter, Search as SearchIcon, X } from "lucide-react";
 import { db } from "@/db";
-import { books, curriculumNodes, nodeBooks, sciences } from "@/db/schema";
+import {
+  books,
+  curriculumNodes,
+  nodeBooks,
+  sciences,
+  studyTopics,
+} from "@/db/schema";
 import { normalizeArabic } from "@/lib/arabic";
 import {
   buildHierarchyTree,
@@ -19,6 +23,7 @@ import {
   MESSAGES,
 } from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
+import { SearchControls } from "@/components/search-controls";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +40,7 @@ export default async function SearchPage({
     node?: string;
     science?: string;
     pdf?: string;
+    study?: string;
   }>;
 }) {
   const sp = await searchParams;
@@ -42,49 +48,77 @@ export default async function SearchPage({
   const nodeSlug = (sp.node ?? "").trim();
   const scienceSlug = (sp.science ?? "").trim();
   const onlyPdf = sp.pdf === "1";
+  const onlyStudy = sp.study === "1";
 
-  const [locale, rawNodes, allLinks, rawSciences] = await Promise.all([
-    getServerLocale(),
-    db
-      .select()
-      .from(curriculumNodes)
-      .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
-    db.select({ nodeId: nodeBooks.nodeId, bookId: nodeBooks.bookId }).from(nodeBooks),
-    db.select().from(sciences).orderBy(asc(sciences.sortOrder)),
-  ]);
+  const [locale, rawNodes, allLinks, rawSciences, topicBookRows] =
+    await Promise.all([
+      getServerLocale(),
+      db
+        .select()
+        .from(curriculumNodes)
+        .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
+      db
+        .select({ nodeId: nodeBooks.nodeId, bookId: nodeBooks.bookId })
+        .from(nodeBooks),
+      db.select().from(sciences).orderBy(asc(sciences.sortOrder)),
+      db
+        .select({
+          bookId: studyTopics.bookId,
+          language: studyTopics.language,
+        })
+        .from(studyTopics),
+    ]);
 
   const t = MESSAGES[locale];
   const allNodes = rawNodes.map((n) => localizeNode(n, locale));
   const allSciences = rawSciences.map((s) => localizeScience(s, locale));
 
+  // Count distinct study topics per book (prefer active locale if available, else Arabic count)
+  const studyTopicCountByBook = new Map<number, number>();
+  const localeCounts = new Map<number, number>();
+  const arCounts = new Map<number, number>();
+  for (const row of topicBookRows) {
+    if (row.language === locale) {
+      localeCounts.set(row.bookId, (localeCounts.get(row.bookId) ?? 0) + 1);
+    }
+    if (row.language === "ar") {
+      arCounts.set(row.bookId, (arCounts.get(row.bookId) ?? 0) + 1);
+    }
+  }
+  for (const row of topicBookRows) {
+    if (!studyTopicCountByBook.has(row.bookId)) {
+      studyTopicCountByBook.set(
+        row.bookId,
+        localeCounts.get(row.bookId) ?? arCounts.get(row.bookId) ?? 0
+      );
+    }
+  }
+
   const treeOptions = flattenTreeForSelect(buildHierarchyTree(allNodes, allLinks));
   const selectedNode = allNodes.find((n) => n.slug === nodeSlug);
   const selectedScience = allSciences.find((s) => s.slug === scienceSlug);
 
-  const conditions = [eq(books.isPublished, true)];
-  if (selectedScience) conditions.push(eq(books.scienceId, selectedScience.id));
+  // Base conditions (without science filter, so "All (N)" shows accurate total)
+  const baseConditions = [eq(books.isPublished, true)];
 
-  let nodeBookIdFilter: number[] | null = null;
   if (selectedNode) {
     const descendantIds = getDescendantNodeIds(allNodes, selectedNode.id);
-    nodeBookIdFilter = Array.from(
+    let nodeBookIds = Array.from(
       new Set(
         allLinks
           .filter((l) => descendantIds.includes(l.nodeId))
           .map((l) => l.bookId)
       )
     );
-    if (nodeBookIdFilter.length === 0) {
-      nodeBookIdFilter = [-1];
-    }
-    conditions.push(inArray(books.id, nodeBookIdFilter));
+    if (nodeBookIds.length === 0) nodeBookIds = [-1];
+    baseConditions.push(inArray(books.id, nodeBookIds));
   }
 
   if (queryText) {
     const normalized = normalizeArabic(queryText);
     const pattern = `%${normalized}%`;
     const rawPattern = `%${queryText}%`;
-    conditions.push(
+    baseConditions.push(
       or(
         ilike(books.normalizedTitle, pattern),
         ilike(books.normalizedAuthor, pattern),
@@ -96,8 +130,8 @@ export default async function SearchPage({
     );
   }
 
-  const rawResults = await db.query.books.findMany({
-    where: and(...conditions),
+  const rawMatchedAllSciences = await db.query.books.findMany({
+    where: and(...baseConditions),
     orderBy: [desc(books.isFeatured), desc(books.createdAt)],
     with: {
       science: true,
@@ -107,147 +141,58 @@ export default async function SearchPage({
     },
   });
 
-  let results = rawResults.map((b) => ({
+  let preScienceResults = rawMatchedAllSciences.map((b) => ({
     ...localizeBook(b, locale),
     science: b.science ? localizeScience(b.science, locale) : null,
+    studyTopicsCount: studyTopicCountByBook.get(b.id) ?? 0,
   }));
 
   if (onlyPdf) {
-    results = results.filter((b) => b.volumes.some((v) => Boolean(v.pdfPath)));
+    preScienceResults = preScienceResults.filter((b) =>
+      b.volumes.some((v) => Boolean(v.pdfPath))
+    );
+  }
+  if (onlyStudy) {
+    preScienceResults = preScienceResults.filter(
+      (b) => b.studyTopicsCount > 0
+    );
   }
 
-  const hasFilters = Boolean(queryText || nodeSlug || scienceSlug || onlyPdf);
+  const totalBeforeScience = preScienceResults.length;
+
+  let results = selectedScience
+    ? preScienceResults.filter((b) => b.scienceId === selectedScience.id)
+    : preScienceResults;
+
+  // Smart readiness sort: Study Mode ready -> PDF ready -> Featured -> rest
+  results = [...results].sort((a, b) => {
+    const aScore =
+      (a.studyTopicsCount > 0 ? 4 : 0) +
+      (a.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0) +
+      (a.isFeatured ? 1 : 0);
+    const bScore =
+      (b.studyTopicsCount > 0 ? 4 : 0) +
+      (b.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0) +
+      (b.isFeatured ? 1 : 0);
+    return bScore - aScore;
+  });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 overflow-x-clip">
-      <form action="/search" method="GET" className="space-y-4">
-        <div
-          className="w-full rounded-3xl p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 shadow-sm overflow-hidden"
-          style={{ backgroundColor: "var(--gold-bar)" }}
-        >
-          <input
-            type="search"
-            name="q"
-            defaultValue={queryText}
-            placeholder={t.search.placeholder}
-            className="block flex-1 min-w-0 w-full appearance-none bg-transparent px-3 sm:px-4 py-2.5 sm:py-3 text-base leading-normal text-start text-white placeholder:text-white/85 focus:outline-none text-ellipsis"
-          />
-          <button
-            type="submit"
-            aria-label={t.search.executeSearch}
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white cursor-pointer hover:bg-black/15 transition shrink-0"
-          >
-            <SearchIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
-        </div>
-
-        <div className="riwaq-card p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="riwaq-pill px-5 py-1.5 rounded-2xl text-sm font-bold"
-              style={{ color: "var(--gold-dark)" }}
-            >
-              {t.search.filterBadge}
-            </span>
-            <div className="flex items-center gap-2">
-              {hasFilters && (
-                <Link
-                  href="/search"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs riwaq-pill text-[var(--text-muted)] hover:text-[var(--text-main)]"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  <span>{t.search.clearFilters}</span>
-                </Link>
-              )}
-              <div className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center text-[var(--gold)]">
-                <Filter className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select
-              name="node"
-              defaultValue={nodeSlug}
-              className="w-full min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
-            >
-              <option value="">{t.search.allNodesOption}</option>
-              {treeOptions.map((opt) => (
-                <option key={opt.id} value={opt.slug}>
-                  {opt.indentedLabel}
-                </option>
-              ))}
-            </select>
-
-            <select
-              name="science"
-              defaultValue={scienceSlug}
-              className="w-full min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
-            >
-              <option value="">{t.search.allSciencesOption}</option>
-              {allSciences.map((sc) => (
-                <option key={sc.id} value={sc.slug}>
-                  {sc.name}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex items-center gap-2 min-w-0">
-              <label className="flex-1 min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-xs font-medium text-[var(--text-main)] flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="pdf"
-                  value="1"
-                  defaultChecked={onlyPdf}
-                  className="accent-[#B5A073] w-4 h-4"
-                />
-                <span>{t.search.onlyPdf}</span>
-              </label>
-              <button
-                type="submit"
-                className="px-5 py-3 rounded-2xl text-sm font-semibold text-white cursor-pointer hover:opacity-95 transition shrink-0"
-                style={{ backgroundColor: "var(--navy)" }}
-              >
-                {t.search.apply}
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-
-      <div className="riwaq-pill rounded-2xl px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
-        <Link
-          href={`/search${queryText ? `?q=${encodeURIComponent(queryText)}` : ""}`}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
-            !scienceSlug
-              ? "bg-[var(--gold)] text-white"
-              : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
-          }`}
-        >
-          {t.common.all} ({results.length})
-        </Link>
-        {allSciences.map((sc) => {
-          const active = sc.slug === scienceSlug;
-          const params = new URLSearchParams();
-          if (queryText) params.set("q", queryText);
-          if (nodeSlug) params.set("node", nodeSlug);
-          if (onlyPdf) params.set("pdf", "1");
-          params.set("science", sc.slug);
-          return (
-            <Link
-              key={sc.id}
-              href={`/search?${params.toString()}`}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-medium shrink-0 transition ${
-                active
-                  ? "bg-[var(--gold)] text-white"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
-              }`}
-            >
-              {sc.name}
-            </Link>
-          );
-        })}
-      </div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5 overflow-x-clip">
+      <SearchControls
+        initialQuery={queryText}
+        nodeSlug={nodeSlug}
+        scienceSlug={scienceSlug}
+        onlyPdf={onlyPdf}
+        onlyStudy={onlyStudy}
+        treeOptions={treeOptions}
+        sciences={allSciences.map((s) => ({
+          id: s.id,
+          slug: s.slug,
+          name: s.name,
+        }))}
+        totalBeforeScience={totalBeforeScience}
+      />
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] px-1">

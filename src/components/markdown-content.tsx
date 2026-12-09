@@ -93,7 +93,7 @@ export function MarkdownContent({
           {items.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--text-main)]"
+              className="flex items-start gap-2.5 text-[1em] leading-[1.85] text-[var(--text-main)]"
             >
               <span
                 className="w-2 h-2 rounded-full mt-2.5 shrink-0"
@@ -119,7 +119,7 @@ export function MarkdownContent({
           {items.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--text-main)]"
+              className="flex items-start gap-2.5 text-[1em] leading-[1.85] text-[var(--text-main)]"
             >
               <span
                 className="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 text-white"
@@ -151,7 +151,7 @@ export function MarkdownContent({
     blocks.push(
       <p
         key={`p-${i}`}
-        className="text-sm sm:text-[15px] leading-8 text-[var(--text-main)]"
+        className="text-[1em] leading-[1.95] text-[var(--text-main)]"
       >
         {renderInlineBold(paraLines.join(" "))}
       </p>

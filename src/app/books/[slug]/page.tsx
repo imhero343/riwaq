@@ -179,7 +179,7 @@ export default async function BookDetailPage({
   }));
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
         <Link
           href="/"
@@ -205,35 +205,35 @@ export default async function BookDetailPage({
         )}
       </div>
 
-      <section className="riwaq-card p-6 sm:p-8">
-        <div className="flex flex-col md:flex-row gap-6">
+      <section className="riwaq-card p-4 sm:p-7">
+        <div className="flex flex-row items-start gap-4 sm:gap-6">
           {coverUrl ? (
             <img
               src={coverUrl}
               alt={book.title}
-              className="w-36 h-48 object-cover rounded-3xl border border-[var(--border-soft)] shrink-0 shadow-sm"
+              className="w-20 h-28 sm:w-32 sm:h-44 object-cover rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shrink-0 shadow-sm"
             />
           ) : (
             <div
-              className="w-32 h-44 rounded-3xl flex flex-col items-center justify-center gap-2 shrink-0 border border-[var(--border-soft)] text-center p-4"
+              className="w-20 h-28 sm:w-32 sm:h-44 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center gap-1.5 sm:gap-2 shrink-0 border border-[var(--border-soft)] text-center p-2.5 sm:p-4"
               style={{
                 background:
                   "linear-gradient(160deg, var(--navy) 0%, #143360 100%)",
               }}
             >
-              <BookOpen className="w-9 h-9 text-[#D2BE8F]" />
-              <span className="text-xs font-bold text-white line-clamp-2">
+              <BookOpen className="w-6 h-6 sm:w-9 sm:h-9 text-[#D2BE8F]" />
+              <span className="text-[10px] sm:text-xs font-bold text-white line-clamp-2">
                 {book.title}
               </span>
             </div>
           )}
 
-          <div className="flex-1 space-y-4">
+          <div className="flex-1 min-w-0 space-y-2.5 sm:space-y-3.5">
             <div className="flex flex-wrap items-center gap-2">
               {science && (
                 <Link
                   href={`/sciences/${science.slug}`}
-                  className="px-3.5 py-1 rounded-full text-xs font-semibold text-white"
+                  className="px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold text-white"
                   style={{ backgroundColor: "var(--gold)" }}
                 >
                   {science.name}
@@ -242,17 +242,17 @@ export default async function BookDetailPage({
             </div>
 
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-main)] leading-snug">
+              <h1 className="text-lg sm:text-3xl font-bold text-[var(--text-main)] leading-snug">
                 {book.title}
               </h1>
               {book.subtitle && (
-                <p className="text-sm text-[var(--gold-dark)] mt-1">
+                <p className="text-xs sm:text-sm text-[var(--gold-dark)] mt-1">
                   {book.subtitle}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--text-muted)] mt-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] mt-1.5">
                 <span className="inline-flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[var(--gold)]" />
+                  <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold)]" />
                   <span>
                     {t.book.authorLabel} {book.author}
                   </span>
@@ -266,18 +266,29 @@ export default async function BookDetailPage({
             </div>
 
             {book.description && (
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
+              <p className="hidden sm:block text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
+                {book.description}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Description on mobile + Tree paths cleanly below */}
+        {(book.description || treePaths.length > 0) && (
+          <div className="mt-4 pt-3.5 border-t border-[var(--border-soft)] space-y-3">
+            {book.description && (
+              <p className="sm:hidden text-xs text-[var(--text-muted)] leading-relaxed">
                 {book.description}
               </p>
             )}
 
             {treePaths.length > 0 && (
-              <div className="pt-2 space-y-2">
+              <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
-                  <GitBranch className="w-4 h-4 text-[var(--gold)]" />
+                  <GitBranch className="w-3.5 h-3.5 text-[var(--gold)]" />
                   <span>{t.book.treeLocationLabel}</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {treePaths.map((tp) => {
                     const last = tp.ancestors[tp.ancestors.length - 1];
                     if (!last) return null;
@@ -285,10 +296,10 @@ export default async function BookDetailPage({
                       <Link
                         key={tp.id}
                         href={`/tree/${last.slug}`}
-                        className="px-3.5 py-1.5 rounded-full text-xs riwaq-pill hover:border-[var(--gold)] transition inline-flex items-center gap-2"
+                        className="px-3 py-1 rounded-full text-[11px] sm:text-xs riwaq-pill hover:border-[var(--gold)] transition inline-flex items-center gap-1.5"
                       >
                         <span
-                          className="w-2 h-2 rounded-full"
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
                           style={{ backgroundColor: "var(--gold-dot)" }}
                         />
                         <span className="font-medium text-[var(--text-main)]">
@@ -306,7 +317,7 @@ export default async function BookDetailPage({
               </div>
             )}
           </div>
-        </div>
+        )}
       </section>
 
       <BookStudyWorkspace

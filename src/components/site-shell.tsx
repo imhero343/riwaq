@@ -41,9 +41,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--canvas)] text-[var(--text-main)]">
-      {/* Desktop & Tablet Top Navigation */}
+      {/* Clean Student-Focused Top Navigation */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--surface)]/92 border-b border-[var(--border-soft)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
           <Link href="/" className="hover:opacity-90 transition shrink-0">
             <RiwaqLogo size="sm" />
           </Link>
@@ -74,19 +74,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
             <ThemeToggle />
-            <Link
-              href="/admin"
-              title={t.nav.adminPanel}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium riwaq-pill hover:border-[var(--gold)] transition"
-            >
-              <Settings className="w-4 h-4 text-[var(--gold)]" />
-              <span>{t.nav.admin}</span>
-            </Link>
+            {/* Desktop drawer trigger only — mobile uses the labeled bottom dock "More" button */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t.nav.openMenu}
-              className="w-10 h-10 rounded-2xl flex items-center justify-center riwaq-pill hover:border-[var(--gold)] transition cursor-pointer"
+              className="hidden md:flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition cursor-pointer"
             >
               <Menu className="w-5 h-5 text-[var(--text-main)]" />
             </button>
@@ -98,7 +91,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
       {/* Signature Royal Navy Footer */}
       <footer
-        className="mt-10 pb-24 md:pb-10 pt-12 text-white"
+        className="mt-10 pb-28 md:pb-10 pt-12 text-white"
         style={{ backgroundColor: "var(--navy)" }}
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-6">
@@ -135,6 +128,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <h3 className="font-bold text-white text-sm">{t.footer.adminTitle}</h3>
               <ul className="space-y-2 text-sm text-[#B8C7DC]">
                 <li>
+                  <Link href="/admin" className="hover:text-white transition">
+                    {t.footer.dashboardLink}
+                  </Link>
+                </li>
+                <li>
                   <Link href="/admin/tree" className="hover:text-white transition">
                     {t.footer.treeBuilderLink}
                   </Link>
@@ -142,11 +140,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link href="/admin/books" className="hover:text-white transition">
                     {t.footer.booksAdminLink}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="hover:text-white transition">
-                    {t.footer.dashboardLink}
                   </Link>
                 </li>
               </ul>
@@ -184,11 +177,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="space-y-2.5">
-                {[
-                  ...navItems,
-                  { href: "/admin/tree", label: t.nav.treeBuilder, icon: GitBranch },
-                  { href: "/admin", label: t.nav.adminFull, icon: Settings },
-                ].map((item) => {
+                {navItems.map((item) => {
                   const active = isActive(item.href);
                   return (
                     <Link
@@ -218,7 +207,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[var(--border-soft)] space-y-3">
+            <div className="pt-5 border-t border-[var(--border-soft)] space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-[var(--text-muted)]">{t.nav.language}</span>
                 <LanguageSwitcher />
@@ -229,47 +218,59 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </span>
                 <ThemeToggle />
               </div>
+              <Link
+                href="/admin"
+                onClick={() => setDrawerOpen(false)}
+                className="w-full rounded-2xl px-4 py-2.5 text-xs font-medium riwaq-pill-soft text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--gold)] transition flex items-center justify-between"
+              >
+                <span>{t.nav.adminFull}</span>
+                <Settings className="w-4 h-4 text-[var(--gold)]" />
+              </Link>
             </div>
           </aside>
         </div>
       )}
 
-      {/* Signature Dark Charcoal Mobile Bottom Dock */}
+      {/* Labeled Charcoal Mobile Bottom Dock with Safe Area Inset */}
       <nav
         aria-label={t.nav.mobileNavLabel}
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 py-2.5 border-t border-white/10"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t border-white/10 shadow-2xl"
         style={{ backgroundColor: "var(--nav-charcoal)" }}
       >
-        <div className="max-w-md mx-auto flex items-center justify-around">
+        <div className="max-w-md mx-auto grid grid-cols-5 gap-1">
           {[
             { href: "/", label: t.nav.home, icon: Home },
-            { href: "/search", label: t.nav.searchShort, icon: Search },
             { href: "/tree", label: t.nav.treeShort, icon: GitBranch },
             { href: "/sciences", label: t.nav.sciencesShort, icon: BookOpen },
+            { href: "/search", label: t.nav.searchShort, icon: Search },
           ].map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-label={item.label}
-                className="w-12 h-11 rounded-2xl flex items-center justify-center transition"
+                className="py-1.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition"
                 style={{
                   backgroundColor: active ? "var(--nav-active-bg)" : "transparent",
-                  color: active ? "var(--nav-active-fg)" : "#9A9AA2",
+                  color: active ? "var(--nav-active-fg)" : "#A6A6AE",
                 }}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className="w-[19px] h-[19px]" />
+                <span className="text-[10px] font-medium leading-tight truncate max-w-full">
+                  {item.label}
+                </span>
               </Link>
             );
           })}
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label={t.nav.menu}
-            className="w-12 h-11 rounded-2xl flex items-center justify-center text-[#9A9AA2] cursor-pointer"
+            className="py-1.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#A6A6AE] hover:text-white cursor-pointer transition"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-[19px] h-[19px]" />
+            <span className="text-[10px] font-medium leading-tight truncate max-w-full">
+              {t.nav.more}
+            </span>
           </button>
         </div>
       </nav>

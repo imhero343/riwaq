@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Award,
   BookOpen,
@@ -12,8 +12,11 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  List,
   ListChecks,
+  Search,
   Sparkles,
+  X,
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
@@ -67,6 +70,9 @@ type ActiveExamState =
       questions: StudyQuizQuestion[];
     };
 
+type FontSizePreset = "sm" | "md" | "lg";
+const FONT_SIZE_KEY = "riwaq-study-font-size";
+
 export function StudyModePanel({
   bookId,
   bookTitle,
@@ -86,8 +92,8 @@ export function StudyModePanel({
 }) {
   const { locale, isRtl, t } = useI18n();
   const contentDir = getLocaleDir(studyLanguage);
-  const showFallbackNotice =
-    chapters.length > 0 && studyLanguage !== locale;
+  const showFallbackNotice = chapters.length > 0 && studyLanguage !== locale;
+  const readerTopRef = useRef<HTMLDivElement>(null);
 
   const allTopics = useMemo(
     () => chapters.flatMap((c) => c.topics),
@@ -102,8 +108,12 @@ export function StudyModePanel({
   );
   const [activeExam, setActiveExam] = useState<ActiveExamState>(null);
   const [completedTopicIds, setCompletedTopicIds] = useState<number[]>([]);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [tocQuery, setTocQuery] = useState("");
+  const [fontSize, setFontSize] = useState<FontSizePreset>("md");
 
   const storageKey = `riwaq-study-progress-${bookId}`;
+  const lastTopicKey = `riwaq-study-last-topic-${bookId}`;
 
   useEffect(() => {
     try {
@@ -112,10 +122,55 @@ export function StudyModePanel({
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) setCompletedTopicIds(parsed);
       }
+      const savedLast = localStorage.getItem(lastTopicKey);
+      if (savedLast) {
+        const numId = Number(savedLast);
+        if (allTopics.some((tp) => tp.id === numId)) {
+          setSelectedTopicId(numId);
+        }
+      }
+      const savedFont = localStorage.getItem(FONT_SIZE_KEY);
+      if (savedFont === "sm" || savedFont === "md" || savedFont === "lg") {
+        setFontSize(savedFont);
+      }
     } catch {
       // ignore storage errors
     }
-  }, [storageKey]);
+  }, [storageKey, lastTopicKey, allTopics]);
+
+  function selectTopicAndScroll(topicId: number, shouldScroll = false) {
+    setSelectedTopicId(topicId);
+    setActiveExam(null);
+    setMobileTocOpen(false);
+    try {
+      localStorage.setItem(lastTopicKey, String(topicId));
+    } catch {
+      // ignore
+    }
+    if (shouldScroll) {
+      window.requestAnimationFrame(() => {
+        readerTopRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
+  }
+
+  function changeFontSize(dir: "down" | "up") {
+    const order: FontSizePreset[] = ["sm", "md", "lg"];
+    const idx = order.indexOf(fontSize);
+    const next =
+      dir === "up"
+        ? order[Math.min(order.length - 1, idx + 1)]
+        : order[Math.max(0, idx - 1)];
+    setFontSize(next);
+    try {
+      localStorage.setItem(FONT_SIZE_KEY, next);
+    } catch {
+      // ignore
+    }
+  }
 
   function persistCompleted(nextIds: number[]) {
     setCompletedTopicIds(nextIds);
@@ -141,7 +196,7 @@ export function StudyModePanel({
   }
 
   const selectedTopic = useMemo(
-    () => allTopics.find((t) => t.id === selectedTopicId) ?? allTopics[0] ?? null,
+    () => allTopics.find((tp) => tp.id === selectedTopicId) ?? allTopics[0] ?? null,
     [allTopics, selectedTopicId]
   );
 
@@ -154,8 +209,22 @@ export function StudyModePanel({
   );
 
   const selectedTopicIndex = selectedTopic
-    ? allTopics.findIndex((t) => t.id === selectedTopic.id)
+    ? allTopics.findIndex((tp) => tp.id === selectedTopic.id)
     : -1;
+
+  const filteredChapters = useMemo(() => {
+    const q = tocQuery.trim().toLowerCase();
+    if (!q) return chapters;
+    return chapters
+      .map((ch) => {
+        const chapterMatches = ch.title.toLowerCase().includes(q);
+        const matchingTopics = chapterMatches
+          ? ch.topics
+          : ch.topics.filter((tp) => tp.title.toLowerCase().includes(q));
+        return { ...ch, topics: matchingTopics };
+      })
+      .filter((ch) => ch.topics.length > 0);
+  }, [chapters, tocQuery]);
 
   const fullBookQuestionsPool = useMemo(() => {
     const list: StudyQuizQuestion[] = [
@@ -178,6 +247,7 @@ export function StudyModePanel({
   }, [chapters, bookExamQuestions, t.study.sourceBookQuestion]);
 
   function openTopicExam(tp: StudyTopicView) {
+    setMobileTocOpen(false);
     setActiveExam({
       mode: "topic",
       topicId: tp.id,
@@ -185,9 +255,13 @@ export function StudyModePanel({
       subtitle: `${tp.questions.length} ${t.study.topicExamSubtitleSuffix}`,
       questions: tp.questions,
     });
+    window.requestAnimationFrame(() => {
+      readerTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function openChapterExam(ch: StudyChapterView) {
+    setMobileTocOpen(false);
     const pool: StudyQuizQuestion[] = [
       ...ch.examQuestions.map((q) => ({
         ...q,
@@ -204,14 +278,21 @@ export function StudyModePanel({
       subtitle: `${t.study.chapterExamSubtitlePrefix} (${pool.length} ${t.study.availableSuffix})`,
       questions: pool,
     });
+    window.requestAnimationFrame(() => {
+      readerTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function openFullBookExam() {
+    setMobileTocOpen(false);
     setActiveExam({
       mode: "book",
       title: `${t.study.bookExamTitlePrefix} ${bookTitle}`,
       subtitle: `${t.study.bookExamSubtitlePrefix} (${fullBookQuestionsPool.length} ${t.study.availableSuffix})`,
       questions: fullBookQuestionsPool,
+    });
+    window.requestAnimationFrame(() => {
+      readerTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
@@ -234,135 +315,83 @@ export function StudyModePanel({
       ? Math.round((completedTopicIds.length / allTopics.length) * 100)
       : 0;
 
-  return (
-    <div className="space-y-5">
-      {/* Study Mode Top Progress & Comprehensive Book Exam Banner */}
-      <div className="riwaq-card p-5 space-y-4">
-        {showFallbackNotice && (
-          <div className="rounded-2xl px-3.5 py-2 text-xs font-medium bg-[var(--gold-soft)] text-[var(--gold-dark)] flex items-center gap-2">
-            <Globe className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {t.study.fallbackNoticePrefix}{" "}
-              <strong>{LOCALE_META[studyLanguage].nativeName}</strong>.
-            </span>
+  const fontScaleClass =
+    fontSize === "lg"
+      ? "text-[16.5px] sm:text-[17px] leading-9"
+      : fontSize === "sm"
+      ? "text-[13.5px] sm:text-sm leading-7"
+      : "text-sm sm:text-[15px] leading-8";
+
+  function renderTocBody(isMobileSheet: boolean) {
+    return (
+      <div className="space-y-3">
+        {/* Quick TOC Filter */}
+        {allTopics.length > 6 && (
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[var(--gold)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={tocQuery}
+              onChange={(e) => setTocQuery(e.target.value)}
+              placeholder={t.study.searchTocPlaceholder}
+              className="w-full min-w-0 riwaq-pill-soft rounded-xl ps-8 pe-3 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+            />
           </div>
         )}
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="px-3 py-1 rounded-full text-xs font-semibold text-white"
-                style={{ backgroundColor: "var(--navy)" }}
-              >
-                {chapters.length} {t.study.chaptersWord} • {allTopics.length}{" "}
-                {t.study.topicsWord}
-              </span>
-              <span className="text-xs text-[var(--text-muted)]">
-                {t.study.questionBankLabel} {fullBookQuestionsPool.length}{" "}
-                {t.study.questionsAccusative}
-              </span>
+        <div
+          className={`space-y-2.5 overflow-y-auto pe-1 ${
+            isMobileSheet ? "max-h-[64vh]" : "max-h-[68vh]"
+          }`}
+        >
+          {filteredChapters.length === 0 ? (
+            <div className="text-center py-6 text-xs text-[var(--text-muted)]">
+              {t.study.noTocMatch}
             </div>
-            {studyOverview && (
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
-                {studyOverview}
-              </p>
-            )}
-          </div>
-
-          {fullBookQuestionsPool.length > 0 && (
-            <button
-              type="button"
-              onClick={openFullBookExam}
-              className="px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2 cursor-pointer shrink-0 hover:opacity-95 transition self-start md:self-center"
-              style={{ backgroundColor: "var(--navy)" }}
-            >
-              <Award className="w-4 h-4 text-[#DFD0A8]" />
-              <span>{t.study.fullBookExamBtn}</span>
-            </button>
-          )}
-        </div>
-
-        {/* Local Progress Bar */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">
-              {t.study.progressLabel} ({completedTopicIds.length} {t.study.ofWord}{" "}
-              {allTopics.length} {t.study.topicsWord})
-            </span>
-            <span className="font-bold text-[var(--gold-dark)]">{progressPct}%</span>
-          </div>
-          <div className="w-full h-2 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${progressPct}%`, backgroundColor: "var(--gold)" }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Main 2-Column Study Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Interactive Index (TOC) */}
-        <aside className="lg:col-span-4 riwaq-card p-4 space-y-3 lg:sticky lg:top-22">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <span
-              className="riwaq-pill px-4 py-1.5 rounded-2xl text-xs font-bold shrink-0"
-              style={{ color: "var(--gold-dark)" }}
-            >
-              {t.study.tocTitle}
-            </span>
-            <span className="text-xs text-[var(--text-muted)] truncate">
-              {t.study.tocHint}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 max-h-[70vh] overflow-y-auto pe-1">
-            {chapters.map((ch, chIdx) => {
-              const isCollapsed = collapsedChapters.has(ch.id);
+          ) : (
+            filteredChapters.map((ch, chIdx) => {
+              const isCollapsed = !tocQuery.trim() && collapsedChapters.has(ch.id);
               const chQuestionCount =
                 ch.examQuestions.length +
                 ch.topics.reduce((acc, tp) => acc + tp.questions.length, 0);
 
               return (
                 <div key={ch.id} className="riwaq-pill rounded-2xl p-3 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCollapsedChapters((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(ch.id)) next.delete(ch.id);
-                          else next.add(ch.id);
-                          return next;
-                        })
-                      }
-                      className="flex items-start gap-2 text-start flex-1 cursor-pointer"
-                    >
-                      <span className="mt-0.5 text-[var(--gold-dark)] shrink-0">
-                        {isCollapsed ? (
-                          isRtl ? (
-                            <ChevronLeft className="w-4 h-4" />
-                          ) : (
-                            <ChevronRight className="w-4 h-4" />
-                          )
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedChapters((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(ch.id)) next.delete(ch.id);
+                        else next.add(ch.id);
+                        return next;
+                      })
+                    }
+                    className="w-full flex items-start gap-2 text-start cursor-pointer"
+                  >
+                    <span className="mt-0.5 text-[var(--gold-dark)] shrink-0">
+                      {isCollapsed ? (
+                        isRtl ? (
+                          <ChevronLeft className="w-4 h-4" />
                         ) : (
-                          <ChevronDown className="w-4 h-4" />
-                        )}
-                      </span>
-                      <div dir={contentDir} className="text-start flex-1">
-                        <div className="text-xs font-bold text-[var(--text-main)] leading-snug">
-                          {chIdx + 1}. {ch.title}
-                        </div>
-                        <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                          {ch.topics.length} {t.study.topicsShort}
-                          {ch.pageStart
-                            ? ` • ${t.common.pageAbbr} ${ch.pageStart}`
-                            : ""}
-                        </div>
+                          <ChevronRight className="w-4 h-4" />
+                        )
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                    <div dir={contentDir} className="text-start flex-1 min-w-0">
+                      <div className="text-xs font-bold text-[var(--text-main)] leading-snug">
+                        {chIdx + 1}. {ch.title}
                       </div>
-                    </button>
-                  </div>
+                      <div className="text-xs text-[var(--text-muted)] mt-0.5">
+                        {ch.topics.length} {t.study.topicsShort}
+                        {ch.pageStart
+                          ? ` • ${t.common.pageAbbr} ${ch.pageStart}`
+                          : ""}
+                      </div>
+                    </div>
+                  </button>
 
                   {!isCollapsed && (
                     <div className="space-y-1.5 pt-1">
@@ -374,10 +403,9 @@ export function StudyModePanel({
                           <button
                             key={tp.id}
                             type="button"
-                            onClick={() => {
-                              setSelectedTopicId(tp.id);
-                              setActiveExam(null);
-                            }}
+                            onClick={() =>
+                              selectTopicAndScroll(tp.id, true)
+                            }
                             className={`w-full text-start rounded-xl px-3 py-2.5 text-xs transition cursor-pointer flex items-center justify-between gap-2 border ${
                               isSelected
                                 ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold"
@@ -407,7 +435,9 @@ export function StudyModePanel({
                             </div>
                             <span
                               className={`shrink-0 text-xs ${
-                                isSelected ? "text-white/85" : "text-[var(--text-muted)]"
+                                isSelected
+                                  ? "text-white/85"
+                                  : "text-[var(--text-muted)]"
                               }`}
                             >
                               {tp.pageStart
@@ -435,12 +465,166 @@ export function StudyModePanel({
                   )}
                 </div>
               );
-            })}
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {/* Study Mode Top Progress & Comprehensive Book Exam Banner */}
+      <div className="riwaq-card p-4 sm:p-5 space-y-3.5">
+        {showFallbackNotice && (
+          <div className="rounded-2xl px-3.5 py-2 text-xs font-medium bg-[var(--gold-soft)] text-[var(--gold-dark)] flex items-center gap-2">
+            <Globe className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {t.study.fallbackNoticePrefix}{" "}
+              <strong>{LOCALE_META[studyLanguage].nativeName}</strong>.
+            </span>
           </div>
+        )}
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="px-3 py-1 rounded-full text-xs font-semibold text-white"
+                style={{ backgroundColor: "var(--navy)" }}
+              >
+                {chapters.length} {t.study.chaptersWord} • {allTopics.length}{" "}
+                {t.study.topicsWord}
+              </span>
+              <span className="text-xs text-[var(--text-muted)]">
+                {t.study.questionBankLabel} {fullBookQuestionsPool.length}{" "}
+                {t.study.questionsAccusative}
+              </span>
+            </div>
+            {studyOverview && (
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
+                {studyOverview}
+              </p>
+            )}
+          </div>
+
+          {fullBookQuestionsPool.length > 0 && (
+            <button
+              type="button"
+              onClick={openFullBookExam}
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold text-white inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 hover:opacity-95 transition"
+              style={{ backgroundColor: "var(--navy)" }}
+            >
+              <Award className="w-4 h-4 text-[#DFD0A8]" />
+              <span>{t.study.fullBookExamBtn}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Local Progress Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[var(--text-muted)]">
+              {t.study.progressLabel} ({completedTopicIds.length} {t.study.ofWord}{" "}
+              {allTopics.length} {t.study.topicsWord})
+            </span>
+            <span className="font-bold text-[var(--gold-dark)]">{progressPct}%</span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{ width: `${progressPct}%`, backgroundColor: "var(--gold)" }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky TOC Trigger & Quick Navigation Bar (< lg) */}
+      <div className="lg:hidden sticky top-16 z-30">
+        <div className="riwaq-card p-2.5 shadow-md flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileTocOpen(true)}
+            className="flex-1 min-w-0 px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center justify-between gap-2 cursor-pointer"
+            style={{ backgroundColor: "var(--navy)" }}
+          >
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <List className="w-4 h-4 text-[#DFD0A8] shrink-0" />
+              <span className="truncate">
+                {t.study.tocTitle}
+                {selectedTopicIndex >= 0
+                  ? ` (${selectedTopicIndex + 1} / ${allTopics.length})`
+                  : ""}
+              </span>
+            </span>
+            <ChevronDown className="w-4 h-4 text-[#DFD0A8] shrink-0" />
+          </button>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              disabled={selectedTopicIndex <= 0}
+              onClick={() =>
+                selectTopicAndScroll(
+                  allTopics[selectedTopicIndex - 1]!.id,
+                  true
+                )
+              }
+              aria-label={t.study.prevTopic}
+              className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center disabled:opacity-35 cursor-pointer"
+            >
+              {isRtl ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <ChevronLeft className="w-4 h-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={
+                selectedTopicIndex < 0 ||
+                selectedTopicIndex >= allTopics.length - 1
+              }
+              onClick={() => {
+                if (selectedTopic) markTopicCompleted(selectedTopic.id);
+                selectTopicAndScroll(
+                  allTopics[selectedTopicIndex + 1]!.id,
+                  true
+                );
+              }}
+              aria-label={t.study.nextTopic}
+              className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center disabled:opacity-35 cursor-pointer"
+            >
+              {isRtl ? (
+                <ChevronLeft className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Study Layout (Desktop TOC Side + Reader / Exam) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Desktop Persistent Sticky TOC */}
+        <aside className="hidden lg:block lg:col-span-4 riwaq-card p-4 space-y-3 lg:sticky lg:top-22">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span
+              className="riwaq-pill px-4 py-1.5 rounded-2xl text-xs font-bold shrink-0"
+              style={{ color: "var(--gold-dark)" }}
+            >
+              {t.study.tocTitle}
+            </span>
+            <span className="text-xs text-[var(--text-muted)] truncate">
+              {t.study.tocHint}
+            </span>
+          </div>
+          {renderTocBody(false)}
         </aside>
 
         {/* Active Topic Explanation OR Interactive Exam */}
-        <section className="lg:col-span-8">
+        <section ref={readerTopRef} className="lg:col-span-8 scroll-mt-32 lg:scroll-mt-24">
           {activeExam ? (
             <QuizRunner
               title={activeExam.title}
@@ -456,7 +640,7 @@ export function StudyModePanel({
               }}
             />
           ) : selectedTopic ? (
-            <div className="riwaq-card p-5 sm:p-7 space-y-6">
+            <div className="riwaq-card p-4 sm:p-7 space-y-5 sm:space-y-6">
               {/* Topic Header */}
               <div className="space-y-3 pb-4 border-b border-[var(--border-soft)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -494,22 +678,48 @@ export function StudyModePanel({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => toggleTopicCompleted(selectedTopic.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
-                      completedTopicIds.includes(selectedTopic.id)
-                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
-                        : "riwaq-pill text-[var(--text-muted)] hover:border-[var(--gold)]"
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>
-                      {completedTopicIds.includes(selectedTopic.id)
-                        ? t.study.completed
-                        : t.study.markAsRead}
-                    </span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {/* Reading Font Size Controls */}
+                    <div className="inline-flex items-center rounded-full riwaq-pill p-0.5 text-xs font-bold">
+                      <button
+                        type="button"
+                        disabled={fontSize === "sm"}
+                        onClick={() => changeFontSize("down")}
+                        title={t.study.fontSmaller}
+                        aria-label={t.study.fontSmaller}
+                        className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--pill-soft)] disabled:opacity-35 cursor-pointer"
+                      >
+                        A-
+                      </button>
+                      <button
+                        type="button"
+                        disabled={fontSize === "lg"}
+                        onClick={() => changeFontSize("up")}
+                        title={t.study.fontLarger}
+                        aria-label={t.study.fontLarger}
+                        className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--pill-soft)] disabled:opacity-35 cursor-pointer"
+                      >
+                        A+
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleTopicCompleted(selectedTopic.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                        completedTopicIds.includes(selectedTopic.id)
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                          : "riwaq-pill text-[var(--text-muted)] hover:border-[var(--gold)]"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>
+                        {completedTopicIds.includes(selectedTopic.id)
+                          ? t.study.completed
+                          : t.study.markAsRead}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 <h2
@@ -554,7 +764,7 @@ export function StudyModePanel({
                   <BookOpen className="w-4 h-4" />
                   <span>{t.study.explanationTitle}</span>
                 </div>
-                <div className="riwaq-pill rounded-3xl p-5 sm:p-6">
+                <div className={`riwaq-pill rounded-3xl p-4 sm:p-6 ${fontScaleClass}`}>
                   <MarkdownContent
                     content={selectedTopic.explanation}
                     dir={contentDir}
@@ -564,7 +774,7 @@ export function StudyModePanel({
 
               {/* Key Points */}
               {selectedTopic.keyPoints && selectedTopic.keyPoints.length > 0 && (
-                <div className="riwaq-pill rounded-3xl p-5 space-y-3">
+                <div className="riwaq-pill rounded-3xl p-4 sm:p-5 space-y-3">
                   <div className="flex items-center gap-2 text-sm font-bold text-[var(--gold-dark)]">
                     <ListChecks className="w-4 h-4" />
                     <span>{t.study.keyPointsTitle}</span>
@@ -613,12 +823,15 @@ export function StudyModePanel({
 
               {/* Topic Exam CTA + Prev/Next Topic Navigation */}
               <div className="pt-4 border-t border-[var(--border-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2">
                   <button
                     type="button"
                     disabled={selectedTopicIndex <= 0}
                     onClick={() =>
-                      setSelectedTopicId(allTopics[selectedTopicIndex - 1]?.id ?? null)
+                      selectTopicAndScroll(
+                        allTopics[selectedTopicIndex - 1]!.id,
+                        true
+                      )
                     }
                     className="px-4 py-2.5 rounded-2xl text-xs font-semibold riwaq-pill disabled:opacity-40 cursor-pointer"
                   >
@@ -632,7 +845,10 @@ export function StudyModePanel({
                     }
                     onClick={() => {
                       markTopicCompleted(selectedTopic.id);
-                      setSelectedTopicId(allTopics[selectedTopicIndex + 1]?.id ?? null);
+                      selectTopicAndScroll(
+                        allTopics[selectedTopicIndex + 1]!.id,
+                        true
+                      );
                     }}
                     className="px-4 py-2.5 rounded-2xl text-xs font-semibold riwaq-pill disabled:opacity-40 cursor-pointer"
                   >
@@ -644,7 +860,7 @@ export function StudyModePanel({
                   <button
                     type="button"
                     onClick={() => openTopicExam(selectedTopic)}
-                    className="px-5 py-3 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 shadow-sm"
+                    className="w-full sm:w-auto px-5 py-3 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 shadow-sm"
                     style={{ backgroundColor: "var(--gold)" }}
                   >
                     <ClipboardCheck className="w-4 h-4" />
@@ -659,6 +875,39 @@ export function StudyModePanel({
           ) : null}
         </section>
       </div>
+
+      {/* Mobile Bottom Sheet Drawer for Book Index */}
+      {mobileTocOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center">
+          <div
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+            onClick={() => setMobileTocOpen(false)}
+          />
+          <div className="relative z-10 w-full max-w-lg rounded-t-3xl bg-[var(--surface)] border-t border-[var(--border-soft)] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-2xl">
+            <div className="w-10 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto" />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-bold text-sm text-[var(--text-main)]">
+                  {t.study.tocTitle}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  {chapters.length} {t.study.chaptersWord} • {allTopics.length}{" "}
+                  {t.study.topicsWord}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileTocOpen(false)}
+                aria-label={t.common.close}
+                className="w-9 h-9 rounded-xl riwaq-pill flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {renderTocBody(true)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

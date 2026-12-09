@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { asc, inArray } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, GitBranch } from "lucide-react";
 import { db } from "@/db";
-import { books, curriculumNodes, nodeBooks } from "@/db/schema";
+import { books, curriculumNodes, nodeBooks, studyTopics } from "@/db/schema";
 import {
   buildHierarchyTree,
   getDescendantNodeIds,
@@ -81,17 +81,46 @@ export default async function TreeNodeDetailPage({
     )
   );
 
-  const fetchedBooks =
+  const [fetchedBooks, topicRows] =
     relevantBookIds.length > 0
-      ? await db.query.books.findMany({
-          where: inArray(books.id, relevantBookIds),
-          with: {
-            science: true,
-            volumes: true,
-            supplements: true,
-          },
-        })
-      : [];
+      ? await Promise.all([
+          db.query.books.findMany({
+            where: inArray(books.id, relevantBookIds),
+            with: {
+              science: true,
+              volumes: true,
+              supplements: true,
+            },
+          }),
+          db
+            .select({
+              bookId: studyTopics.bookId,
+              language: studyTopics.language,
+            })
+            .from(studyTopics)
+            .where(inArray(studyTopics.bookId, relevantBookIds)),
+        ])
+      : [[], []];
+
+  const studyCountByBook = new Map<number, number>();
+  const localeCounts = new Map<number, number>();
+  const arCounts = new Map<number, number>();
+  for (const r of topicRows) {
+    if (r.language === locale) {
+      localeCounts.set(r.bookId, (localeCounts.get(r.bookId) ?? 0) + 1);
+    }
+    if (r.language === "ar") {
+      arCounts.set(r.bookId, (arCounts.get(r.bookId) ?? 0) + 1);
+    }
+  }
+  for (const r of topicRows) {
+    if (!studyCountByBook.has(r.bookId)) {
+      studyCountByBook.set(
+        r.bookId,
+        localeCounts.get(r.bookId) ?? arCounts.get(r.bookId) ?? 0
+      );
+    }
+  }
 
   const publishedBookMap = new Map(
     fetchedBooks
@@ -101,6 +130,7 @@ export default async function TreeNodeDetailPage({
         {
           ...localizeBook(b, locale),
           science: b.science ? localizeScience(b.science, locale) : null,
+          studyTopicsCount: studyCountByBook.get(b.id) ?? 0,
         },
       ])
   );

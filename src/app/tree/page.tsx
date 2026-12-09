@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { asc } from "drizzle-orm";
-import { GitBranch, Settings } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { db } from "@/db";
 import { curriculumNodes, nodeBooks } from "@/db/schema";
 import { buildHierarchyTree } from "@/lib/tree";
@@ -32,8 +31,8 @@ export default async function TreeDirectoryPage() {
   const tree = buildHierarchyTree(allNodes, allLinks);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="riwaq-card p-6 space-y-5">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div className="riwaq-card p-5 sm:p-6 space-y-5">
         <SectionHeader
           title={t.tree.pageTitle}
           subtitle={t.tree.pageSubtitle}
@@ -46,13 +45,6 @@ export default async function TreeDirectoryPage() {
           <span>
             {t.tree.totalNodes} {allNodes.length}
           </span>
-          <Link
-            href="/admin/tree"
-            className="inline-flex items-center gap-1.5 text-[var(--gold-dark)] font-semibold hover:underline"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>{t.tree.editFromAdmin}</span>
-          </Link>
         </div>
       </div>
     </div>

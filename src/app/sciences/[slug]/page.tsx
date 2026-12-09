@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { db } from "@/db";
-import { curriculumNodes, sciences } from "@/db/schema";
+import { curriculumNodes, sciences, studyTopics } from "@/db/schema";
 import { getNodeAncestors } from "@/lib/tree";
 import { getServerLocale } from "@/lib/i18n-server";
 import {
@@ -23,7 +23,7 @@ export default async function ScienceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [locale, rawScience, rawNodes] = await Promise.all([
+  const [locale, rawScience, rawNodes, topicRows] = await Promise.all([
     getServerLocale(),
     db.query.sciences.findFirst({
       where: eq(sciences.slug, decodeURIComponent(slug)),
@@ -42,6 +42,9 @@ export default async function ScienceDetailPage({
       .select()
       .from(curriculumNodes)
       .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
+    db
+      .select({ bookId: studyTopics.bookId, language: studyTopics.language })
+      .from(studyTopics),
   ]);
 
   if (!rawScience) notFound();
@@ -51,12 +54,42 @@ export default async function ScienceDetailPage({
   const science = localizeScience(rawScience, locale);
   const allNodes = rawNodes.map((n) => localizeNode(n, locale));
 
+  const studyCountByBook = new Map<number, number>();
+  const localeCounts = new Map<number, number>();
+  const arCounts = new Map<number, number>();
+  for (const r of topicRows) {
+    if (r.language === locale) {
+      localeCounts.set(r.bookId, (localeCounts.get(r.bookId) ?? 0) + 1);
+    }
+    if (r.language === "ar") {
+      arCounts.set(r.bookId, (arCounts.get(r.bookId) ?? 0) + 1);
+    }
+  }
+  for (const r of topicRows) {
+    if (!studyCountByBook.has(r.bookId)) {
+      studyCountByBook.set(
+        r.bookId,
+        localeCounts.get(r.bookId) ?? arCounts.get(r.bookId) ?? 0
+      );
+    }
+  }
+
   const publishedBooks = rawScience.books
     .filter((b) => b.isPublished)
     .map((b) => ({
       ...localizeBook(b, locale),
       science: b.science ? localizeScience(b.science, locale) : null,
-    }));
+      studyTopicsCount: studyCountByBook.get(b.id) ?? 0,
+    }))
+    .sort((a, b) => {
+      const aScore =
+        (a.studyTopicsCount > 0 ? 4 : 0) +
+        (a.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0);
+      const bScore =
+        (b.studyTopicsCount > 0 ? 4 : 0) +
+        (b.volumes.some((v) => Boolean(v.pdfPath)) ? 2 : 0);
+      return bScore - aScore;
+    });
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
