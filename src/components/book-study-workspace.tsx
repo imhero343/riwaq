@@ -100,7 +100,7 @@ export function BookStudyWorkspace({
       const pagePath = window.location.pathname;
       const pdfUrls = sortedVolumes
         .map((v) => getFileUrl(v.pdfPath))
-        .filter((u): u is string => Boolean(u) && u.startsWith("/"));
+        .filter((u): u is string => typeof u === "string" && u.startsWith("/"));
 
       if (offlineSaved) {
         await cache.delete(pagePath);
