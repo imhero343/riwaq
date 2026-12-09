@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  CheckCircle2,
+  CloudDownload,
   Download,
   ExternalLink,
   FileText,
@@ -74,10 +76,51 @@ export function BookStudyWorkspace({
   const [pdfPageAnchor, setPdfPageAnchor] = useState<number | null>(null);
   const [previewSupplement, setPreviewSupplement] =
     useState<SupplementItem | null>(null);
+  const [offlineSaved, setOfflineSaved] = useState(false);
+  const [savingOffline, setSavingOffline] = useState(false);
 
   const activeVolume = sortedVolumes[selectedVolIdx] ?? null;
   const activePdfUrl = getFileUrl(activeVolume?.pdfPath);
   const activeTelegram = activeVolume?.telegramUrl || bookTelegramUrl;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("caches" in window)) return;
+    caches
+      .open("riwaq-offline-books-v1")
+      .then((cache) => cache.match(window.location.pathname))
+      .then((hit) => setOfflineSaved(Boolean(hit)))
+      .catch(() => {});
+  }, []);
+
+  async function toggleSaveOffline() {
+    if (typeof window === "undefined" || !("caches" in window)) return;
+    setSavingOffline(true);
+    try {
+      const cache = await caches.open("riwaq-offline-books-v1");
+      const pagePath = window.location.pathname;
+      const pdfUrls = sortedVolumes
+        .map((v) => getFileUrl(v.pdfPath))
+        .filter((u): u is string => Boolean(u) && u.startsWith("/"));
+
+      if (offlineSaved) {
+        await cache.delete(pagePath);
+        for (const u of pdfUrls) await cache.delete(u);
+        setOfflineSaved(false);
+      } else {
+        await cache.add(pagePath);
+        for (const u of pdfUrls) {
+          try {
+            await cache.add(u);
+          } catch {
+            // Skip external or unavailable PDFs cleanly
+          }
+        }
+        setOfflineSaved(true);
+      }
+    } finally {
+      setSavingOffline(false);
+    }
+  }
 
   function handleJumpToPdfPage(page: number, volumeNumber?: number | null) {
     if (volumeNumber) {
@@ -139,6 +182,31 @@ export function BookStudyWorkspace({
           <Sparkles className="w-4 h-4" />
           <span>التشجيرات والملخصات</span>
           <span className="text-xs opacity-85">({supplements.length})</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={savingOffline}
+          onClick={toggleSaveOffline}
+          title="حفظ صفحة الدراسة وملفات PDF على جهازك للتصفح بدون إنترنت"
+          className={`mr-auto px-4 py-2.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60 ${
+            offlineSaved
+              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+          }`}
+        >
+          {offlineSaved ? (
+            <CheckCircle2 className="w-4 h-4" />
+          ) : (
+            <CloudDownload className="w-4 h-4 text-[var(--gold)]" />
+          )}
+          <span>
+            {savingOffline
+              ? "جاري الحفظ..."
+              : offlineSaved
+              ? "محفوظ بدون إنترنت"
+              : "حفظ بدون إنترنت"}
+          </span>
         </button>
       </div>
 
