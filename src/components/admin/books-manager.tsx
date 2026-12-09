@@ -71,13 +71,13 @@ export function BooksManager({ initialBooks }: { initialBooks: AdminBookRow[] })
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-[var(--gold)] absolute right-4 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[var(--gold)] absolute start-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="search"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="تصفية الكتب بالعنوان أو المؤلف أو العلم أو المرحلة..."
-          className="w-full riwaq-pill rounded-2xl pr-11 pl-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+          className="w-full min-w-0 riwaq-pill rounded-2xl ps-11 pe-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
         />
       </div>
 

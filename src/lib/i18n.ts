@@ -232,7 +232,7 @@ export const MESSAGES = {
       heroTitleSuffix: "للمناهج والكتب الحوزوية",
       heroDesc:
         "شجرة منهجية مرنة للمستويات والمراحل الحوزوية والعلوم والتخصصات، مع القراءة المباشرة لملفات PDF ووضع الدراسة والاختبارات.",
-      searchPlaceholder: "ابحث عن كتاب أو مؤلف (مثلاً: المنطق، الحلقات، المظفر)...",
+      searchPlaceholder: "ابحث عن كتاب أو مؤلف (المنطق، الآجرومية)...",
       statBooks: "كتاباً منهجياً",
       statNodes: "عقدة ومرحلة",
       statSciences: "علماً وتخصصاً",
@@ -280,7 +280,7 @@ export const MESSAGES = {
     },
     search: {
       pageTitle: "البحث والتصفية",
-      placeholder: "بحث في الكتب والمؤلفين (يدعم العربية والفارسية والإنجليزية)...",
+      placeholder: "ابحث عن كتاب أو مؤلف...",
       executeSearch: "تنفيذ البحث",
       filterBadge: "تصفية",
       clearFilters: "مسح الفلاتر",
@@ -550,7 +550,7 @@ export const MESSAGES = {
       heroTitleSuffix: "برای متون و دروس حوزوی",
       heroDesc:
         "درخت درسی منعطف برای سطوح و پایه‌های حوزوی و علوم دینی، همراه با خوانش مستقیم PDF، حالت مطالعه تعاملی و آزمون‌ها.",
-      searchPlaceholder: "جستجوی کتاب یا مؤلف (مثلاً: المنطق، آجرومیه، مظفر)...",
+      searchPlaceholder: "جستجوی کتاب یا مؤلف (المنطق، آجرومیه)...",
       statBooks: "کتاب درسی",
       statNodes: "سطح و پایه",
       statSciences: "علم و گرایش",
@@ -598,7 +598,7 @@ export const MESSAGES = {
     },
     search: {
       pageTitle: "جستجو و فیلتر",
-      placeholder: "جستجو در کتاب‌ها و مؤلفان (پشتیبانی از فارسی، عربی و انگلیسی)...",
+      placeholder: "جستجوی کتاب یا مؤلف...",
       executeSearch: "اجرای جستجو",
       filterBadge: "فیلتر",
       clearFilters: "پاک کردن فیلترها",
@@ -868,7 +868,7 @@ export const MESSAGES = {
       heroTitleSuffix: "Hawza Curricula & Study Platform",
       heroDesc:
         "A flexible hierarchical tree for seminary levels, stages, and Islamic sciences—complete with direct PDF reading, Study Mode, and interactive exams.",
-      searchPlaceholder: "Search books or authors (e.g., Logic, Al-Tuhfa, Al-Sadr)...",
+      searchPlaceholder: "Search books or authors (Logic, Al-Tuhfa)...",
       statBooks: "Curricular Books",
       statNodes: "Tree Nodes & Stages",
       statSciences: "Sciences",
@@ -916,7 +916,7 @@ export const MESSAGES = {
     },
     search: {
       pageTitle: "Search & Filter",
-      placeholder: "Search books and authors (Arabic, Persian & English supported)...",
+      placeholder: "Search books or authors...",
       executeSearch: "Run search",
       filterBadge: "Filter",
       clearFilters: "Clear filters",

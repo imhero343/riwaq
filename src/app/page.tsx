@@ -107,18 +107,18 @@ export default async function HomePage() {
 
               <form action="/search" method="GET" className="pt-2">
                 <div
-                  className="rounded-2xl p-1.5 flex items-center gap-2 shadow-lg max-w-xl"
+                  className="w-full rounded-2xl p-1.5 flex items-center gap-1.5 sm:gap-2 shadow-lg max-w-xl overflow-hidden"
                   style={{ backgroundColor: "var(--gold-bar)" }}
                 >
                   <input
                     type="search"
                     name="q"
                     placeholder={t.home.searchPlaceholder}
-                    className="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/85 focus:outline-none"
+                    className="block flex-1 min-w-0 w-full appearance-none bg-transparent px-3 sm:px-4 py-2.5 text-base sm:text-sm leading-normal text-start text-white placeholder:text-white/85 focus:outline-none text-ellipsis"
                   />
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition cursor-pointer shrink-0 inline-flex items-center gap-1.5 hover:opacity-95"
+                    className="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition cursor-pointer shrink-0 inline-flex items-center gap-1.5 hover:opacity-95"
                     style={{ backgroundColor: "var(--navy)" }}
                   >
                     <Search className="w-4 h-4" />

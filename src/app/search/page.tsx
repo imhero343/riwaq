@@ -119,10 +119,10 @@ export default async function SearchPage({
   const hasFilters = Boolean(queryText || nodeSlug || scienceSlug || onlyPdf);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 overflow-x-clip">
       <form action="/search" method="GET" className="space-y-4">
         <div
-          className="rounded-3xl p-2 flex items-center gap-2 shadow-sm"
+          className="w-full rounded-3xl p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 shadow-sm overflow-hidden"
           style={{ backgroundColor: "var(--gold-bar)" }}
         >
           <input
@@ -130,14 +130,14 @@ export default async function SearchPage({
             name="q"
             defaultValue={queryText}
             placeholder={t.search.placeholder}
-            className="flex-1 bg-transparent px-4 py-3 text-base text-white placeholder:text-white/85 focus:outline-none"
+            className="block flex-1 min-w-0 w-full appearance-none bg-transparent px-3 sm:px-4 py-2.5 sm:py-3 text-base leading-normal text-start text-white placeholder:text-white/85 focus:outline-none text-ellipsis"
           />
           <button
             type="submit"
             aria-label={t.search.executeSearch}
-            className="w-12 h-12 rounded-2xl flex items-center justify-center text-white cursor-pointer hover:bg-black/15 transition shrink-0"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-white cursor-pointer hover:bg-black/15 transition shrink-0"
           >
-            <SearchIcon className="w-6 h-6" />
+            <SearchIcon className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -169,7 +169,7 @@ export default async function SearchPage({
             <select
               name="node"
               defaultValue={nodeSlug}
-              className="riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+              className="w-full min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
             >
               <option value="">{t.search.allNodesOption}</option>
               {treeOptions.map((opt) => (
@@ -182,7 +182,7 @@ export default async function SearchPage({
             <select
               name="science"
               defaultValue={scienceSlug}
-              className="riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
+              className="w-full min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-sm text-[var(--text-main)] focus:outline-none focus:border-[var(--gold)]"
             >
               <option value="">{t.search.allSciencesOption}</option>
               {allSciences.map((sc) => (
@@ -192,8 +192,8 @@ export default async function SearchPage({
               ))}
             </select>
 
-            <div className="flex items-center gap-2">
-              <label className="flex-1 riwaq-pill rounded-2xl px-4 py-3 text-xs font-medium text-[var(--text-main)] flex items-center gap-2 cursor-pointer">
+            <div className="flex items-center gap-2 min-w-0">
+              <label className="flex-1 min-w-0 riwaq-pill rounded-2xl px-4 py-3 text-xs font-medium text-[var(--text-main)] flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   name="pdf"
@@ -250,7 +250,7 @@ export default async function SearchPage({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center justify-between text-xs text-[var(--text-muted)] px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] px-1">
           <span>
             {t.search.resultsCountLabel}{" "}
             <strong className="text-[var(--text-main)]">{results.length}</strong>{" "}
