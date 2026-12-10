@@ -1,0 +1,635 @@
+{
+  "al-masail-al-muntakhaba": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-masail-al-muntakhaba.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "العبادات والمعاملات (الطبعة المنقحة)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-masail-al-muntakhaba-v1.pdf",
+        "pdfSizeBytes": 4903160,
+        "pageCount": 544
+      }
+    ]
+  },
+  "aqaid-al-imamiyya": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/aqaid-al-imamiyya.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/aqaid-al-imamiyya-v1.pdf",
+        "pdfSizeBytes": 2546231,
+        "pageCount": 132
+      }
+    ]
+  },
+  "sharh-ibn-aqil": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/sharh-ibn-aqil.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharh-ibn-aqil-v1.pdf",
+        "pdfSizeBytes": 11918501,
+        "pageCount": 297
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharh-ibn-aqil-v2.pdf",
+        "pdfSizeBytes": 12007196,
+        "pageCount": 297
+      }
+    ]
+  },
+  "al-mantiq-al-muzaffar": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-mantiq-al-muzaffar.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (الأجزاء 1–3)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-mantiq-al-muzaffar-v1.pdf",
+        "pdfSizeBytes": 6725249,
+        "pageCount": 688
+      }
+    ]
+  },
+  "sharh-qatr-al-nada": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/sharh-qatr-al-nada.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (تحقيق محيي الدين عبد الحميد)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharh-qatr-al-nada-v1.pdf",
+        "pdfSizeBytes": 9145300,
+        "pageCount": 655
+      }
+    ]
+  },
+  "mukhtasar-al-maani": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/mukhtasar-al-maani.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mukhtasar-al-maani-v1.pdf",
+        "pdfSizeBytes": 15257652,
+        "pageCount": 563
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mukhtasar-al-maani-v2.pdf",
+        "pdfSizeBytes": 9178666,
+        "pageCount": 353
+      }
+    ]
+  },
+  "halaqa-1-al-sadr": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/halaqa-1-al-sadr.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الحلقة الأولى كاملة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/halaqa-1-al-sadr-v1.pdf",
+        "pdfSizeBytes": 565030,
+        "pageCount": 161
+      }
+    ]
+  },
+  "halaqa-2-al-sadr": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/halaqa-2-al-sadr.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الحلقة الثانية كاملة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/halaqa-2-al-sadr-v1.pdf",
+        "pdfSizeBytes": 952767,
+        "pageCount": 301
+      }
+    ]
+  },
+  "al-rawda-al-bahiyya-al-lumaa": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-rawda-al-bahiyya-al-lumaa.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول — الطهارة والصلاة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v1.pdf",
+        "pdfSizeBytes": 9487710,
+        "pageCount": 604
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني — الزكاة والصوم والاعتكاف والحج",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v2.pdf",
+        "pdfSizeBytes": 6248194,
+        "pageCount": 424
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث — المتاجر والدين والرهن",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v3.pdf",
+        "pdfSizeBytes": 8094670,
+        "pageCount": 556
+      },
+      {
+        "volumeNumber": 4,
+        "title": "الجزء الرابع — الإجارة والوكالة والشفعة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v4.pdf",
+        "pdfSizeBytes": 5834681,
+        "pageCount": 460
+      },
+      {
+        "volumeNumber": 5,
+        "title": "الجزء الخامس — النكاح",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v5.pdf",
+        "pdfSizeBytes": 7313395,
+        "pageCount": 488
+      },
+      {
+        "volumeNumber": 6,
+        "title": "الجزء السادس — الطلاق والأيمان والنذور",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v6.pdf",
+        "pdfSizeBytes": 6267322,
+        "pageCount": 444
+      },
+      {
+        "volumeNumber": 7,
+        "title": "الجزء السابع — الصيد والأطعمة والغصب واللقطة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v7.pdf",
+        "pdfSizeBytes": 5438517,
+        "pageCount": 384
+      },
+      {
+        "volumeNumber": 8,
+        "title": "الجزء الثامن — الفرائض والمواريث",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v8.pdf",
+        "pdfSizeBytes": 3882883,
+        "pageCount": 272
+      },
+      {
+        "volumeNumber": 9,
+        "title": "الجزء التاسع — القضاء والشهادات والحدود",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v9.pdf",
+        "pdfSizeBytes": 5324997,
+        "pageCount": 368
+      },
+      {
+        "volumeNumber": 10,
+        "title": "الجزء العاشر — القصاص والديات",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-rawda-al-bahiyya-al-lumaa-v10.pdf",
+        "pdfSizeBytes": 5541375,
+        "pageCount": 410
+      }
+    ]
+  },
+  "halaqa-3-al-sadr": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/halaqa-3-al-sadr.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "القسم الأول — الأدلة المحرزة",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/halaqa-3-al-sadr-v1.pdf",
+        "pdfSizeBytes": 7227988,
+        "pageCount": 413
+      },
+      {
+        "volumeNumber": 2,
+        "title": "القسم الثاني — الأصول العملية والتعارض",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/halaqa-3-al-sadr-v2.pdf",
+        "pdfSizeBytes": 7799462,
+        "pageCount": 418
+      }
+    ]
+  },
+  "jami-al-muqaddimat": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/jami-al-muqaddimat.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول — الصرف",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/jami-al-muqaddimat-v1.pdf",
+        "pdfSizeBytes": 10952490,
+        "pageCount": 610
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني — النحو والعوامل",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/jami-al-muqaddimat-v2.pdf",
+        "pdfSizeBytes": 10846008,
+        "pageCount": 608
+      }
+    ]
+  },
+  "bidayat-al-hikma": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/bidayat-al-hikma.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/bidayat-al-hikma-v1.pdf",
+        "pdfSizeBytes": 6541280,
+        "pageCount": 244
+      }
+    ]
+  },
+  "kitab-al-makasib": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/kitab-al-makasib.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول — المكاسب المحرمة (1)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v1.pdf",
+        "pdfSizeBytes": 4083511,
+        "pageCount": 236
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني — المكاسب المحرمة (2)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v2.pdf",
+        "pdfSizeBytes": 3078742,
+        "pageCount": 131
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث — كتاب البيع (1)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v3.pdf",
+        "pdfSizeBytes": 5227053,
+        "pageCount": 346
+      },
+      {
+        "volumeNumber": 4,
+        "title": "الجزء الرابع — كتاب البيع (2)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v4.pdf",
+        "pdfSizeBytes": 4139757,
+        "pageCount": 214
+      },
+      {
+        "volumeNumber": 5,
+        "title": "الجزء الخامس — كتاب الخيارات (1)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v5.pdf",
+        "pdfSizeBytes": 10981546,
+        "pageCount": 272
+      },
+      {
+        "volumeNumber": 6,
+        "title": "الجزء السادس — كتاب الخيارات (2)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kitab-al-makasib-v6.pdf",
+        "pdfSizeBytes": 7820319,
+        "pageCount": 204
+      }
+    ]
+  },
+  "faraid-al-usul-rasail": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/faraid-al-usul-rasail.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول — القطع والظن",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/faraid-al-usul-rasail-v1.pdf",
+        "pdfSizeBytes": 24627769,
+        "pageCount": 647
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني — البراءة والاشتغال",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/faraid-al-usul-rasail-v2.pdf",
+        "pdfSizeBytes": 18064394,
+        "pageCount": 505
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث — الاستصحاب",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/faraid-al-usul-rasail-v3.pdf",
+        "pdfSizeBytes": 16382048,
+        "pageCount": 440
+      },
+      {
+        "volumeNumber": 4,
+        "title": "الجزء الرابع — التعادل والتراجيح",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/faraid-al-usul-rasail-v4.pdf",
+        "pdfSizeBytes": 11181467,
+        "pageCount": 353
+      }
+    ]
+  },
+  "kifayat-al-usul": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/kifayat-al-usul.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (محققاً)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kifayat-al-usul-v1.pdf",
+        "pdfSizeBytes": 902454,
+        "pageCount": 489
+      }
+    ]
+  },
+  "khulasat-al-mantiq": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/khulasat-al-mantiq.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/khulasat-al-mantiq-v1.pdf",
+        "pdfSizeBytes": 3545435,
+        "pageCount": 255
+      }
+    ]
+  },
+  "al-bayan-fi-tafsir-al-quran": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-bayan-fi-tafsir-al-quran.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-bayan-fi-tafsir-al-quran-v1.pdf",
+        "pdfSizeBytes": 12683578,
+        "pageCount": 557
+      }
+    ]
+  },
+  "al-balagha-al-wadiha": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-balagha-al-wadiha.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-balagha-al-wadiha-v1.pdf",
+        "pdfSizeBytes": 4978772,
+        "pageCount": 283
+      }
+    ]
+  },
+  "al-hidaya-fi-al-nahw": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-hidaya-fi-al-nahw.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-hidaya-fi-al-nahw-v1.pdf",
+        "pdfSizeBytes": 3168214,
+        "pageCount": 301
+      }
+    ]
+  },
+  "al-bahja-al-mardiyya": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-bahja-al-mardiyya.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (شرح السيوطي على الألفية)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-bahja-al-mardiyya-v1.pdf",
+        "pdfSizeBytes": 10506336,
+        "pageCount": 552
+      }
+    ]
+  },
+  "jawahir-al-balagha": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/jawahir-al-balagha.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/jawahir-al-balagha-v1.pdf",
+        "pdfSizeBytes": 8546045,
+        "pageCount": 289
+      }
+    ]
+  },
+  "sharai-al-islam": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/sharai-al-islam.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "المجلد الأول (ج1–ج2)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharai-al-islam-v1.pdf",
+        "pdfSizeBytes": 27655553,
+        "pageCount": 600
+      },
+      {
+        "volumeNumber": 2,
+        "title": "المجلد الثاني (ج3–ج4)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharai-al-islam-v2.pdf",
+        "pdfSizeBytes": 24944590,
+        "pageCount": 544
+      }
+    ]
+  },
+  "tabsirat-al-mutaallimin": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/tabsirat-al-mutaallimin.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/tabsirat-al-mutaallimin-v1.pdf",
+        "pdfSizeBytes": 5460904,
+        "pageCount": 286
+      }
+    ]
+  },
+  "durus-fiqh-istidlali-irawani": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/durus-fiqh-istidlali-irawani.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول — العبادات",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/durus-fiqh-istidlali-irawani-v1.pdf",
+        "pdfSizeBytes": 14313275,
+        "pageCount": 552
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني — العقود والإيقاعات",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/durus-fiqh-istidlali-irawani-v2.pdf",
+        "pdfSizeBytes": 13854909,
+        "pageCount": 591
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث — الأحكام",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/durus-fiqh-istidlali-irawani-v3.pdf",
+        "pdfSizeBytes": 10182660,
+        "pageCount": 359
+      }
+    ]
+  },
+  "al-urwa-al-wuthqa": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-urwa-al-wuthqa.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-urwa-al-wuthqa-v1.pdf",
+        "pdfSizeBytes": 23721568,
+        "pageCount": 784
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-urwa-al-wuthqa-v2.pdf",
+        "pdfSizeBytes": 22587579,
+        "pageCount": 744
+      }
+    ]
+  },
+  "mughni-al-labib": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/mughni-al-labib.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (تحقيق محيي الدين عبد الحميد)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mughni-al-labib-v1.pdf",
+        "pdfSizeBytes": 21878985,
+        "pageCount": 874
+      }
+    ]
+  },
+  "maalim-al-din-usul": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/maalim-al-din-usul.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/maalim-al-din-usul-v1.pdf",
+        "pdfSizeBytes": 9042744,
+        "pageCount": 354
+      }
+    ]
+  },
+  "al-bab-al-hadi-ashar": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-bab-al-hadi-ashar.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً مع شرح النافع يوم الحشر",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-bab-al-hadi-ashar-v1.pdf",
+        "pdfSizeBytes": 8750310,
+        "pageCount": 309
+      }
+    ]
+  },
+  "al-mujaz-fi-usul-al-fiqh": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-mujaz-fi-usul-al-fiqh.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-mujaz-fi-usul-al-fiqh-v1.pdf",
+        "pdfSizeBytes": 8154907,
+        "pageCount": 249
+      }
+    ]
+  },
+  "usul-al-fiqh-al-muzaffar": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/usul-al-fiqh-al-muzaffar.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (الأجزاء 1–4)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/usul-al-fiqh-al-muzaffar-v1.pdf",
+        "pdfSizeBytes": 12340472,
+        "pageCount": 561
+      }
+    ]
+  },
+  "sharh-al-nizam": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/sharh-al-nizam.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً (شرح النظام على شافية ابن الحاجب)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/sharh-al-nizam-v1.pdf",
+        "pdfSizeBytes": 42865968,
+        "pageCount": 222
+      }
+    ]
+  },
+  "qawaid-rijaliyya-irawani": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/qawaid-rijaliyya-irawani.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/qawaid-rijaliyya-irawani-v1.pdf",
+        "pdfSizeBytes": 6752096,
+        "pageCount": 347
+      }
+    ]
+  },
+  "kashf-al-murad": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/kashf-al-murad.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/kashf-al-murad-v1.pdf",
+        "pdfSizeBytes": 16557546,
+        "pageCount": 466
+      }
+    ]
+  },
+  "nihayat-al-hikma": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/nihayat-al-hikma.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/nihayat-al-hikma-v1.pdf",
+        "pdfSizeBytes": 6892501,
+        "pageCount": 321
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/nihayat-al-hikma-v2.pdf",
+        "pdfSizeBytes": 5236170,
+        "pageCount": 265
+      }
+    ]
+  },
+  "al-tamhid-fi-ulum-al-quran": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-tamhid-fi-ulum-al-quran.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-tamhid-fi-ulum-al-quran-v1.pdf",
+        "pdfSizeBytes": 9578455,
+        "pageCount": 212
+      }
+    ]
+  },
+  "munyat-al-murid": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/munyat-al-murid.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/munyat-al-murid-v1.pdf",
+        "pdfSizeBytes": 9480962,
+        "pageCount": 185
+      }
+    ]
+  },
+  "jami-al-saadat": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/jami-al-saadat.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/jami-al-saadat-v1.pdf",
+        "pdfSizeBytes": 14259626,
+        "pageCount": 527
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/jami-al-saadat-v2.pdf",
+        "pdfSizeBytes": 15766540,
+        "pageCount": 559
+      }
+    ]
+  }
+}

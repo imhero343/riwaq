@@ -1,0 +1,834 @@
+import "dotenv/config";
+import fs from "fs/promises";
+import path from "path";
+import { and, eq } from "drizzle-orm";
+import { db, pool } from "../src/db";
+import {
+  books,
+  bookVolumes,
+  curriculumNodes,
+  nodeBooks,
+  sciences,
+  type BookTranslationMap,
+  type NodeTranslationMap,
+  type ScienceTranslationMap,
+} from "../src/db/schema";
+import { normalizeArabic } from "../src/lib/arabic";
+
+interface ManifestBookEntry {
+  coverUrl: string | null;
+  volumes: Array<{
+    volumeNumber: number;
+    title: string;
+    pdfUrl: string;
+    pdfSizeBytes: number;
+    pageCount: number;
+  }>;
+}
+
+const EXTRA_SCIENCES: Array<{
+  slug: string;
+  name: string;
+  description: string;
+  sortOrder: number;
+  translations: ScienceTranslationMap;
+}> = [
+  {
+    slug: "akhlaq",
+    name: "الأخلاق والآداب",
+    description: "تهذيب النفس وآداب طلب العلم والسير والسلوك الحوزوي.",
+    sortOrder: 11,
+    translations: {
+      fa: {
+        name: "اخلاق و آداب",
+        description: "تهذیب نفس، آداب طلبگی و سلوک علمی و معنوی.",
+      },
+      en: {
+        name: "Islamic Ethics & Scholarly Conduct",
+        description:
+          "Self-purification, spiritual refinement, and classical etiquette of seeking knowledge.",
+      },
+    },
+  },
+];
+
+const EXTRA_BOOKS: Array<{
+  slug: string;
+  title: string;
+  author: string;
+  investigator?: string;
+  description: string;
+  scienceSlug: string;
+  isFeatured?: boolean;
+  translations: BookTranslationMap;
+}> = [
+  {
+    slug: "khulasat-al-mantiq",
+    title: "خلاصة المنطق",
+    author: "الشيخ عبد الهادي الفضلي",
+    description:
+      "مدخل ميسّر ومنظّم إلى علم المنطق يمهّد لطالب المقدمات قبل الشروع في منطق المظفر.",
+    scienceSlug: "mantiq",
+    translations: {
+      fa: {
+        title: "خلاصة المنطق",
+        author: "شیخ عبدالهادی فضلی",
+        description: "درآمدی روان و منظم به علم منطق برای مرحله مقدمات پیش از منطق مظفر.",
+      },
+      en: {
+        title: "Khulasat al-Mantiq (Concise Islamic Logic)",
+        author: "Sheikh Abd al-Hadi al-Fadli",
+        description:
+          "Clear introductory handbook in formal logic preparing seminary beginners for al-Muzaffar's Al-Mantiq.",
+      },
+    },
+  },
+  {
+    slug: "al-balagha-al-wadiha",
+    title: "البلاغة الواضحة",
+    author: "علي الجارم ومصطفى أمين",
+    description:
+      "متن تأسيسي ميسّر في علوم البيان والمعاني والبديع مع أمثلة وتمرينات تطبيقية.",
+    scienceSlug: "balagha",
+    translations: {
+      fa: {
+        title: "البلاغة الواضحة",
+        author: "علی الجارم و مصطفی امین",
+        description: "متن آموزشی روان در علم بیان، معانی و بدیع همراه با مثال و تمرین.",
+      },
+      en: {
+        title: "Al-Balaghah al-Wadihah (Clear Arabic Rhetoric)",
+        author: "Ali al-Jarim & Mustafa Amin",
+        description:
+          "Accessible introductory textbook on Arabic rhetoric covering figurative speech, semantics, and literary style.",
+      },
+    },
+  },
+  {
+    slug: "jawahir-al-balagha",
+    title: "جواهر البلاغة في المعاني والبيان والبديع",
+    author: "السيد أحمد الهاشمي",
+    description:
+      "مرجع منهجي متوسط جامع لقواعد البلاغة العربية وشواهدها القرآنية والأدبية.",
+    scienceSlug: "balagha",
+    translations: {
+      fa: {
+        title: "جواهر البلاغة در معانی، بیان و بدیع",
+        author: "سید احمد هاشمی",
+        description: "کتاب درسی جامع میانی در قواعد بلاغت عربی همراه با شواهد قرآنی و ادبی.",
+      },
+      en: {
+        title: "Jawahir al-Balaghah (Gems of Arabic Rhetoric)",
+        author: "Sayyid Ahmad al-Hashimi",
+        description:
+          "Comprehensive intermediate manual of Arabic rhetoric rich with Quranic and classical poetic examples.",
+      },
+    },
+  },
+  {
+    slug: "al-hidaya-fi-al-nahw",
+    title: "الهداية في النحو",
+    author: "سراج الدين الأوشي",
+    description:
+      "متن نحوي حوزوي عريق يُدرّس في المقدمات ضمن رسائل جامع المقدمات.",
+    scienceSlug: "nahw",
+    translations: {
+      fa: {
+        title: "الهداية في النحو",
+        author: "سراج‌الدین اوشی",
+        description: "متن کهن و پرکاربرد نحو حوزوی در دوره مقدمات.",
+      },
+      en: {
+        title: "Al-Hidayah fi al-Nahw",
+        author: "Siraj al-Din al-Ushi",
+        description:
+          "Classic introductory seminary syntax primer traditionally studied within Jami' al-Muqaddimat.",
+      },
+    },
+  },
+  {
+    slug: "al-bahja-al-mardiyya",
+    title: "البهجة المرضية في شرح الألفية (السيوطي)",
+    author: "جلال الدين السيوطي",
+    description:
+      "الشرح الحوزوي المعتمد على ألفية ابن مالك في حوزة قم المقدسة وبعض مدارس النجف.",
+    scienceSlug: "nahw",
+    translations: {
+      fa: {
+        title: "البهجة المرضية في شرح الألفية (سیوطی)",
+        author: "جلال‌الدین سیوطی",
+        description: "شرح حوزوی معتمد بر الفیه ابن مالک در پایه‌های مقدمات حوزه علمیه قم.",
+      },
+      en: {
+        title: "Al-Bahjah al-Mardiyyah (Al-Suyuti on Alfiyyah)",
+        author: "Jalal al-Din al-Suyuti",
+        description:
+          "Renowned concise commentary on Ibn Malik's Alfiyyah widely taught across Qom and Najaf.",
+      },
+    },
+  },
+  {
+    slug: "mughni-al-labib",
+    title: "مغني اللبيب عن كتب الأعاريب",
+    author: "ابن هشام الأنصاري",
+    investigator: "محمد محيي الدين عبد الحميد",
+    description:
+      "قمة التأليف النحوي المتقدم في معاني الحروف والجمل وأسرار الإعراب.",
+    scienceSlug: "nahw",
+    translations: {
+      fa: {
+        title: "مغنی اللبیب عن کتب الاعاریب",
+        author: "ابن هشام انصاری",
+        description: "اوج تألیفات پیشرفته نحو عربی در معانی حروف، جمله‌ها و ظرافت‌های اعراب.",
+      },
+      en: {
+        title: "Mughni al-Labib 'an Kutub al-A'arib",
+        author: "Ibn Hisham al-Ansari",
+        description:
+          "Masterwork of advanced Arabic grammar analyzing particles, clauses, and subtle syntactic principles.",
+      },
+    },
+  },
+  {
+    slug: "sharh-al-nizam",
+    title: "شرح النظام على شافية ابن الحاجب",
+    author: "نظام الدين الحسن النيسابوري",
+    description:
+      "الشرح المتقدم المعتمد في علم الصرف على متن الشافية لابن الحاجب.",
+    scienceSlug: "sarf",
+    translations: {
+      fa: {
+        title: "شرح النظام بر شافیه ابن حاجب",
+        author: "نظام‌الدین حسن نیشابوری",
+        description: "شرح پیشرفته و معتمد علم صرف بر متن شافیه ابن حاجب.",
+      },
+      en: {
+        title: "Sharh al-Nizam on al-Shafiyah",
+        author: "Nizam al-Din al-Nisaburi",
+        description:
+          "Advanced classical commentary on Ibn al-Hajib's al-Shafiyah in Arabic morphology.",
+      },
+    },
+  },
+  {
+    slug: "sharai-al-islam",
+    title: "شرائع الإسلام في مسائل الحلال والحرام",
+    author: "المحقق نجم الدين جعفر الحلي",
+    description:
+      "أشهر المتون الفقهية الجامعة في الفقه الإمامي؛ مقسّم إلى العبادات والعقود والإيقاعات والأحكام.",
+    scienceSlug: "fiqh",
+    isFeatured: true,
+    translations: {
+      fa: {
+        title: "شرائع الاسلام فی مسائل الحلال و الحرام",
+        author: "محقق حلی",
+        description: "مشهورترین متن جامع فقه امامیه در چهار بخش عبادات، عقود، ایقاعات و احکام.",
+      },
+      en: {
+        title: "Shara'i al-Islam fi Masa'il al-Halal wa al-Haram",
+        author: "Al-Muhaqqiq al-Hilli",
+        description:
+          "Landmark foundational code of Shi'i jurisprudence organizing worship, contracts, unilateral acts, and rulings.",
+      },
+    },
+  },
+  {
+    slug: "tabsirat-al-mutaallimin",
+    title: "تبصرة المتعلمين في أحكام الدين",
+    author: "العلامة الحسن بن يوسف الحلي",
+    description:
+      "متن فقهي موجز ومتين للمبتدئين يجمع أمهات المسائل الفقهية بعبارة رشيقة.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: {
+        title: "تبصرة المتعلمین فی احکام الدین",
+        author: "علامه حلی",
+        description: "متن فقهی موجز و استوار برای طلاب مقدمات در بیان امهات مسائل فقهی.",
+      },
+      en: {
+        title: "Tabsirat al-Muta'allimin fi Ahkam al-Din",
+        author: "Allamah al-Hilli",
+        description:
+          "Concise foundational juristic handbook introducing seminary students to core legal chapters.",
+      },
+    },
+  },
+  {
+    slug: "durus-fiqh-istidlali-irawani",
+    title: "دروس تمهيدية في الفقه الاستدلالي",
+    author: "الشيخ باقر الإيرواني",
+    description:
+      "مدخل حديث وواضح للفقه الاستدلالي على المذهب الجعفري في العبادات والعقود والإيقاعات والأحكام.",
+    scienceSlug: "fiqh",
+    isFeatured: true,
+    translations: {
+      fa: {
+        title: "دروس تمهیدیة فی الفقه الاستدلالی",
+        author: "شیخ باقر ایروانی",
+        description: "درآمدی نوین و روشن به فقه استدلالی در سه جلد عبادات، عقود و احکام.",
+      },
+      en: {
+        title: "Introductory Lessons in Analytical Jurisprudence",
+        author: "Sheikh Baqir al-Irawani",
+        description:
+          "Modern three-volume textbook introducing analytical juristic reasoning across worship, contracts, and rulings.",
+      },
+    },
+  },
+  {
+    slug: "al-urwa-al-wuthqa",
+    title: "العروة الوثقى",
+    author: "السيد محمد كاظم الطباطبائي اليزدي",
+    description:
+      "المتن الفقهي المحوري لبحوث الخارج في الحوزة العلمية المعاصرة في فروع العبادات والمعاملات.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: {
+        title: "العروة الوثقی",
+        author: "سید محمدکاظم طباطبایی یزدی",
+        description: "متن محوری درس خارج فقه در حوزه‌های علمیه معاصر.",
+      },
+      en: {
+        title: "Al-Urwah al-Wuthqa",
+        author: "Sayyid Muhammad Kazim al-Yazdi",
+        description:
+          "The central advanced juristic text upon which modern Bahth al-Kharij lectures are delivered.",
+      },
+    },
+  },
+  {
+    slug: "maalim-al-din-usul",
+    title: "معالم الدين وملاذ المجتهدين (المعالم)",
+    author: "الشيخ حسن بن الشهيد الثاني",
+    description:
+      "المتن الأصولي التراثي الأول الذي تدرّج عليه أجيال طلبة الحوزة في علم أصول الفقه.",
+    scienceSlug: "usul",
+    translations: {
+      fa: {
+        title: "معالم الدین و ملاذ المجتهدین (معالم الاصول)",
+        author: "شیخ حسن بن شهید ثانی",
+        description: "متن کهن و پایه‌ای علم اصول فقه در نظام سنتی حوزه علمیه.",
+      },
+      en: {
+        title: "Ma'alim al-Din wa Maladh al-Mujtahidin (Al-Ma'alim)",
+        author: "Sheikh Hasan ibn al-Shahid al-Thani",
+        description:
+          "Classic traditional introductory textbook of Usul al-Fiqh studied for centuries in the Hawza.",
+      },
+    },
+  },
+  {
+    slug: "al-mujaz-fi-usul-al-fiqh",
+    title: "الموجز في أصول الفقه",
+    author: "الشيخ جعفر السبحاني",
+    description:
+      "متن أصولي معاصر مختصر ومنظّم لمرحلة التمهيد والمقدمات في علم الأصول.",
+    scienceSlug: "usul",
+    translations: {
+      fa: {
+        title: "الموجز فی اصول الفقه",
+        author: "آیت‌الله جعفر سبحانی",
+        description: "متن معاصر، کوتاه و منظم برای آموزش مقدماتی علم اصول فقه.",
+      },
+      en: {
+        title: "Al-Mujaz fi Usul al-Fiqh (Concise Principles of Jurisprudence)",
+        author: "Ayatollah Ja'far Subhani",
+        description:
+          "Clear, structured modern primer in the principles of Islamic jurisprudence.",
+      },
+    },
+  },
+  {
+    slug: "usul-al-fiqh-al-muzaffar",
+    title: "أصول الفقه",
+    author: "الشيخ محمد رضا المظفر",
+    description:
+      "الكتاب المنهجي الأبرز في السطوح الوسطى بأسلوب حديث متقن يغطي مباحث الألفاظ والملازمات العقلية والحجة والأصول العملية.",
+    scienceSlug: "usul",
+    isFeatured: true,
+    translations: {
+      fa: {
+        title: "اصول الفقه (شیخ مظفر)",
+        author: "شیخ محمدرضا مظفر",
+        description: "کتاب درسی محوری سطوح میانی در مباحث الفاظ، ملازمات عقلیه، حجت و اصول عملیه.",
+      },
+      en: {
+        title: "Usul al-Fiqh (Principles of Jurisprudence)",
+        author: "Sheikh Muhammad Rida al-Muzaffar",
+        description:
+          "Premier intermediate seminary textbook covering verbal proofs, rational corollaries, authority, and procedural principles.",
+      },
+    },
+  },
+  {
+    slug: "al-bab-al-hadi-ashar",
+    title: "الباب الحادي عشر (مع شرح النافع يوم الحشر)",
+    author: "العلامة الحلي / الفاضل المقداد السيوري",
+    description:
+      "أشهر متن كلامي موجز في أصول الدين مع شرحه المعتمد «النافع يوم الحشر».",
+    scienceSlug: "aqaid",
+    translations: {
+      fa: {
+        title: "الباب الحادی عشر (همراه با شرح النافع یوم الحشر)",
+        author: "علامه حلی / فاضل مقداد سیوری",
+        description: "مشهورترین متن کلامی موجز در اصول دین همراه با شرح معتبر آن.",
+      },
+      en: {
+        title: "Al-Bab al-Hadi Ashar (with al-Nafi' Yawm al-Hashr)",
+        author: "Allamah al-Hilli & al-Fadil al-Miqdad",
+        description:
+          "Classic concise Shi'i theological creed accompanied by its renowned seminary commentary.",
+      },
+    },
+  },
+  {
+    slug: "kashf-al-murad",
+    title: "كشف المراد في شرح تجريد الاعتقاد",
+    author: "العلامة الحلي (على متن المحقق الطوسي)",
+    description:
+      "المرجع الكلامي الاستدلالي العالي في العقائد والفلسفة الكلامية للسطوح.",
+    scienceSlug: "aqaid",
+    translations: {
+      fa: {
+        title: "کشف المراد فی شرح تجرید الاعتقاد",
+        author: "علامه حلی (بر متن خواجه نصیرالدین طوسی)",
+        description: "مرجع استدلالی بلندپایه علم کلام در سطوح حوزوی.",
+      },
+      en: {
+        title: "Kashf al-Murad fi Sharh Tajrid al-I'tiqad",
+        author: "Allamah al-Hilli (on al-Tusi's Tajrid)",
+        description:
+          "Authoritative analytical theology commentary on Nasir al-Din al-Tusi's Tajrid al-I'tiqad.",
+      },
+    },
+  },
+  {
+    slug: "nihayat-al-hikma",
+    title: "نهاية الحكمة",
+    author: "العلامة السيد محمد حسين الطباطبائي",
+    description:
+      "المستوى العالي في الفلسفة الإسلامية وفق الحكمة المتعالية بعد إتمام بداية الحكمة.",
+    scienceSlug: "falsafa",
+    translations: {
+      fa: {
+        title: "نهایة الحکمه",
+        author: "علامه سید محمدحسین طباطبایی",
+        description: "دوره پیشرفته فلسفه اسلامی بر پایه حکمت متعالیه پس از بدایة الحکمه.",
+      },
+      en: {
+        title: "Nihayat al-Hikmah (The Ultimate in Islamic Metaphysics)",
+        author: "Allamah Sayyid Muhammad Husayn Tabataba'i",
+        description:
+          "Advanced seminary manual of Transcendent Philosophy following Bidayat al-Hikmah.",
+      },
+    },
+  },
+  {
+    slug: "al-tamhid-fi-ulum-al-quran",
+    title: "التمهيد في علوم القرآن",
+    author: "الشيخ محمد هادي معرفة",
+    description:
+      "كتاب منهجي شامل في علوم القرآن والوحي والجمع والنسخ والمحكم والمتشابه.",
+    scienceSlug: "tafsir",
+    translations: {
+      fa: {
+        title: "التمهید فی علوم القرآن",
+        author: "آیت‌الله محمدهادی معرفت",
+        description: "کتاب درسی جامع در علوم قرآن، وحی، جمع قرآن، نسخ و محکم و متشابه.",
+      },
+      en: {
+        title: "Al-Tamhid fi Ulum al-Quran (Introduction to Quranic Sciences)",
+        author: "Ayatollah Muhammad Hadi Ma'rifat",
+        description:
+          "Comprehensive seminary handbook on Quranic sciences, revelation, compilation, and hermeneutics.",
+      },
+    },
+  },
+  {
+    slug: "qawaid-rijaliyya-irawani",
+    title: "دروس تمهيدية في القواعد الرجالية",
+    author: "الشيخ باقر الإيرواني",
+    description:
+      "متن منهجي حديث يبسّط قواعد علم الرجال وتوثيق الأسانيد ونقد الرواة لطلبة السطوح.",
+    scienceSlug: "hadith-rijal",
+    translations: {
+      fa: {
+        title: "دروس تمهیدیة فی القواعد الرجالیة",
+        author: "شیخ باقر ایروانی",
+        description: "متن آموزشی روان در قواعد علم رجال، توثیق اسناد و شناخت راویان.",
+      },
+      en: {
+        title: "Introductory Lessons in Rijal Methodology",
+        author: "Sheikh Baqir al-Irawani",
+        description:
+          "Structured contemporary textbook simplifying narrator criticism and authentication of hadith chains.",
+      },
+    },
+  },
+  {
+    slug: "munyat-al-murid",
+    title: "منية المريد في أدب المفيد والمستفيد",
+    author: "الشهيد الثاني زين الدين العاملي",
+    description:
+      "أشهر كتاب حوزوي في آداب المعلم والمتعلم وفضيلة العلم وشروط التحصيل الروحي والمعرفي.",
+    scienceSlug: "akhlaq",
+    translations: {
+      fa: {
+        title: "منیة المرید فی ادب المفید و المستفید",
+        author: "شهید ثانی زین‌الدین عاملی",
+        description: "مشهورترین کتاب حوزوی در آداب استاد و شاگرد و شرایط معنوی طلب علم.",
+      },
+      en: {
+        title: "Munyat al-Murid (Etiquette of Teaching and Learning)",
+        author: "Al-Shahid al-Thani",
+        description:
+          "Classic Hawza treatise on the spiritual ethics and scholarly discipline of teachers and students.",
+      },
+    },
+  },
+  {
+    slug: "jami-al-saadat",
+    title: "جامع السعادات",
+    author: "المولى محمد مهدي النراقي",
+    description:
+      "موسوعة حوزوية عريقة في علم الأخلاق العملي وتزكية النفس وعلاج الرذائل وتحصيل الفضائل.",
+    scienceSlug: "akhlaq",
+    translations: {
+      fa: {
+        title: "جامع السعادات",
+        author: "ملا محمدمهدی نراقی",
+        description: "دائرةالمعارف ارزشمند اخلاق عملی، تزکیه نفس و درمان رذایل اخلاقی.",
+      },
+      en: {
+        title: "Jami' al-Sa'adat (The Collector of Felicities)",
+        author: "Mulla Muhammad Mahdi al-Naraqi",
+        description:
+          "Classic comprehensive work of Islamic practical ethics, virtue theory, and spiritual refinement.",
+      },
+    },
+  },
+];
+
+// Additional Qom Payah nodes (Payah 4–10 + Bahth Kharij) to complete Qom's full 10-year system
+const QOM_EXTRA_NODES: Array<{
+  parentSlug: string;
+  slug: string;
+  name: string;
+  nodeType: string;
+  description: string;
+  sortOrder: number;
+  translations: NodeTranslationMap;
+}> = [
+  {
+    parentSlug: "qom-sutuh-1",
+    slug: "qom-paya-4",
+    name: "الباية الرابعة",
+    nodeType: "مرحلة",
+    description: "بداية السطوح المتوسطة: البلاغة، الألفية، وأول شرح اللمعة.",
+    sortOrder: 1,
+    translations: {
+      fa: { name: "پایه چهارم", nodeType: "پایه", description: "آغاز سطوح میانی: بلاغت، سیوطی/ابن عقیل و آغاز شرح لمعه." },
+      en: { name: "Payah 4", nodeType: "Stage", description: "Entry to Intermediate Sutuh: Rhetoric, Alfiyyah, and initial al-Lum'ah." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-1",
+    slug: "qom-paya-5",
+    name: "الباية الخامسة",
+    nodeType: "مرحلة",
+    description: "أصول الفقه للمظفر وشرح اللمعة الدمشقية ومغني اللبيب.",
+    sortOrder: 2,
+    translations: {
+      fa: { name: "پایه پنجم", nodeType: "پایه", description: "اصول فقه مظفر، شرح لمعه و مغنی اللبیب." },
+      en: { name: "Payah 5", nodeType: "Stage", description: "Usul al-Fiqh (al-Muzaffar), Sharh al-Lum'ah, and Mughni al-Labib." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-1",
+    slug: "qom-paya-6",
+    name: "الباية السادسة",
+    nodeType: "مرحلة",
+    description: "إتمام شرح اللمعة، أصول الفقه، وبداية الحكمة.",
+    sortOrder: 3,
+    translations: {
+      fa: { name: "پایه ششم", nodeType: "پایه", description: "اتمام شرح لمعه، اصول فقه و بدایة الحکمه." },
+      en: { name: "Payah 6", nodeType: "Stage", description: "Completion of al-Lum'ah, Usul al-Fiqh, and Bidayat al-Hikmah." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-2",
+    slug: "qom-paya-7",
+    name: "الباية السابعة",
+    nodeType: "مرحلة",
+    description: "بداية السطوح العالية: فرائد الأصول (الرسائل) والمكاسب المحرمة.",
+    sortOrder: 1,
+    translations: {
+      fa: { name: "پایه هفتم", nodeType: "پایه", description: "آغاز سطوح عالی: فرائد الاصول (رسائل) و مکاسب محرمه." },
+      en: { name: "Payah 7", nodeType: "Stage", description: "Entry to Higher Sutuh: Fara'id al-Usul and prohibited transactions in Makasib." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-2",
+    slug: "qom-paya-8",
+    name: "الباية الثامنة",
+    nodeType: "مرحلة",
+    description: "إتمام الرسائل، كتاب البيع من المكاسب، ونهاية الحكمة.",
+    sortOrder: 2,
+    translations: {
+      fa: { name: "پایه هشتم", nodeType: "پایه", description: "اتمام رسائل، کتاب البیع مکاسب و نهایة الحکمه." },
+      en: { name: "Payah 8", nodeType: "Stage", description: "Completion of Rasa'il, Book of Sales in Makasib, and Nihayat al-Hikmah." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-2",
+    slug: "qom-paya-9",
+    name: "الباية التاسعة",
+    nodeType: "مرحلة",
+    description: "كفاية الأصول (القسم الأول)، كتاب الخيارات من المكاسب، وعلم الرجال.",
+    sortOrder: 3,
+    translations: {
+      fa: { name: "پایه نهم", nodeType: "پایه", description: "کفایة الاصول (بخش اول)، خیارات مکاسب و قواعد رجالی." },
+      en: { name: "Payah 9", nodeType: "Stage", description: "Kifayat al-Usul (Part 1), Options in Makasib, and Rijal methodology." },
+    },
+  },
+  {
+    parentSlug: "qom-sutuh-2",
+    slug: "qom-paya-10",
+    name: "الباية العاشرة",
+    nodeType: "مرحلة",
+    description: "إتمام كفاية الأصول والمكاسب وعلوم القرآن والتفسير تمهيداً للبحث الخارج.",
+    sortOrder: 4,
+    translations: {
+      fa: { name: "پایه دهم", nodeType: "پایه", description: "اتمام کفایة الاصول، مکاسب و علوم قرآن در آستانه درس خارج." },
+      en: { name: "Payah 10", nodeType: "Stage", description: "Culmination of Higher Sutuh: Kifayat al-Usul, Makasib, and Quranic sciences." },
+    },
+  },
+  {
+    parentSlug: "hawza-qom",
+    slug: "qom-bahth-kharij",
+    name: "البحث الخارج",
+    nodeType: "مستوى",
+    description: "التحقيق الاجتهادي العالي في الفقه (العروة الوثقى) والأصول والتفسير.",
+    sortOrder: 3,
+    translations: {
+      fa: { name: "درس خارج", nodeType: "سطح", description: "تحقیق اجتهادی پیشرفته در فقه (العروة الوثقی)، اصول و تفسیر." },
+      en: { name: "Bahth al-Kharij", nodeType: "Level", description: "Independent scholarly research in Fiqh (al-Urwah al-Wuthqa), Usul, and Tafsir." },
+    },
+  },
+];
+
+// Additional book-to-node links across Najaf and Qom trees
+const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: string }> = [
+  // Najaf Muqaddimat
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "al-hidaya-fi-al-nahw", term: "نحو" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "khulasat-al-mantiq", term: "منطق تمهيدي" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "tabsirat-al-mutaallimin", term: "فقه" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "munyat-al-murid", term: "أخلاق وآداب" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "al-balagha-al-wadiha", term: "بلاغة" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "al-bab-al-hadi-ashar", term: "عقائد" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "sharai-al-islam", term: "فقه" },
+  { nodeSlug: "najaf-muqaddimat-3", bookSlug: "al-bahja-al-mardiyya", term: "نحو (السيوطي)" },
+  { nodeSlug: "najaf-muqaddimat-3", bookSlug: "jawahir-al-balagha", term: "بلاغة" },
+  { nodeSlug: "najaf-muqaddimat-3", bookSlug: "sharh-al-nizam", term: "صرف متقدم" },
+  { nodeSlug: "najaf-muqaddimat-4", bookSlug: "maalim-al-din-usul", term: "أصول (المسار التقليدي)" },
+  { nodeSlug: "najaf-muqaddimat-4", bookSlug: "al-mujaz-fi-usul-al-fiqh", term: "أصول" },
+  // Najaf Sutuh Wusta
+  { nodeSlug: "najaf-sutuh-wusta-1", bookSlug: "durus-fiqh-istidlali-irawani", term: "فقه استدلالي" },
+  { nodeSlug: "najaf-sutuh-wusta-1", bookSlug: "usul-al-fiqh-al-muzaffar", term: "أصول المظفر" },
+  { nodeSlug: "najaf-sutuh-wusta-1", bookSlug: "mughni-al-labib", term: "نحو متقدم" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "kashf-al-murad", term: "كلام وعقائد" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "al-tamhid-fi-ulum-al-quran", term: "علوم قرآن" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "qawaid-rijaliyya-irawani", term: "علم الرجال" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "jami-al-saadat", term: "أخلاق" },
+  // Najaf Sutuh Ulya & Bahth Kharij
+  { nodeSlug: "najaf-sutuh-ulya-2", bookSlug: "nihayat-al-hikma", term: "فلسفة" },
+  { nodeSlug: "najaf-bahth-kharij", bookSlug: "al-urwa-al-wuthqa", term: "فقه خارج" },
+  // Qom Payah 1-10 + Kharij
+  { nodeSlug: "qom-paya-1", bookSlug: "al-tuhfa-al-saniyya", term: "نحو" },
+  { nodeSlug: "qom-paya-1", bookSlug: "al-hidaya-fi-al-nahw", term: "نحو" },
+  { nodeSlug: "qom-paya-1", bookSlug: "khulasat-al-mantiq", term: "منطق" },
+  { nodeSlug: "qom-paya-1", bookSlug: "munyat-al-murid", term: "أخلاق" },
+  { nodeSlug: "qom-paya-2", bookSlug: "tabsirat-al-mutaallimin", term: "فقه" },
+  { nodeSlug: "qom-paya-2", bookSlug: "al-bab-al-hadi-ashar", term: "عقائد" },
+  { nodeSlug: "qom-paya-3", bookSlug: "al-bahja-al-mardiyya", term: "نحو (السيوطي)" },
+  { nodeSlug: "qom-paya-3", bookSlug: "al-balagha-al-wadiha", term: "بلاغة" },
+  { nodeSlug: "qom-paya-3", bookSlug: "al-mujaz-fi-usul-al-fiqh", term: "أصول" },
+  { nodeSlug: "qom-paya-4", bookSlug: "jawahir-al-balagha", term: "بلاغة" },
+  { nodeSlug: "qom-paya-4", bookSlug: "mukhtasar-al-maani", term: "بلاغة" },
+  { nodeSlug: "qom-paya-4", bookSlug: "al-rawda-al-bahiyya-al-lumaa", term: "شرح اللمعة" },
+  { nodeSlug: "qom-paya-4", bookSlug: "durus-fiqh-istidlali-irawani", term: "فقه" },
+  { nodeSlug: "qom-paya-5", bookSlug: "usul-al-fiqh-al-muzaffar", term: "أصول الفقه" },
+  { nodeSlug: "qom-paya-5", bookSlug: "mughni-al-labib", term: "نحو" },
+  { nodeSlug: "qom-paya-5", bookSlug: "sharai-al-islam", term: "فقه" },
+  { nodeSlug: "qom-paya-6", bookSlug: "halaqa-2-al-sadr", term: "أصول" },
+  { nodeSlug: "qom-paya-6", bookSlug: "bidayat-al-hikma", term: "فلسفة" },
+  { nodeSlug: "qom-paya-6", bookSlug: "kashf-al-murad", term: "كلام" },
+  { nodeSlug: "qom-paya-7", bookSlug: "faraid-al-usul-rasail", term: "الرسائل" },
+  { nodeSlug: "qom-paya-7", bookSlug: "kitab-al-makasib", term: "المكاسب" },
+  { nodeSlug: "qom-paya-7", bookSlug: "halaqa-3-al-sadr", term: "أصول" },
+  { nodeSlug: "qom-paya-8", bookSlug: "nihayat-al-hikma", term: "فلسفة" },
+  { nodeSlug: "qom-paya-8", bookSlug: "jami-al-saadat", term: "أخلاق" },
+  { nodeSlug: "qom-paya-9", bookSlug: "kifayat-al-usul", term: "كفاية الأصول" },
+  { nodeSlug: "qom-paya-9", bookSlug: "qawaid-rijaliyya-irawani", term: "علم الرجال" },
+  { nodeSlug: "qom-paya-10", bookSlug: "al-tamhid-fi-ulum-al-quran", term: "علوم القرآن" },
+  { nodeSlug: "qom-paya-10", bookSlug: "al-bayan-fi-tafsir-al-quran", term: "تفسير" },
+  { nodeSlug: "qom-bahth-kharij", bookSlug: "al-urwa-al-wuthqa", term: "فقه خارج" },
+];
+
+async function syncCatalog() {
+  // 1. Upsert extra sciences (e.g. akhlaq)
+  for (const sc of EXTRA_SCIENCES) {
+    await db
+      .insert(sciences)
+      .values(sc)
+      .onConflictDoNothing({ target: sciences.slug });
+  }
+  const allSciences = await db.select().from(sciences);
+  const scienceIdBySlug = new Map(allSciences.map((s) => [s.slug, s.id]));
+
+  // 2. Insert all new canonical books idempotently
+  let booksInserted = 0;
+  for (const b of EXTRA_BOOKS) {
+    const existing = await db
+      .select({ id: books.id })
+      .from(books)
+      .where(eq(books.slug, b.slug))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(books).values({
+        slug: b.slug,
+        title: b.title,
+        author: b.author,
+        investigator: b.investigator ?? null,
+        description: b.description,
+        scienceId: scienceIdBySlug.get(b.scienceSlug) ?? null,
+        translations: b.translations,
+        normalizedTitle: normalizeArabic(b.title),
+        normalizedAuthor: normalizeArabic(b.author),
+        isPublished: true,
+        isFeatured: Boolean(b.isFeatured),
+      });
+      booksInserted++;
+    }
+  }
+
+  // 3. Complete Qom Payah 4–10 & Bahth Kharij nodes idempotently
+  const initialNodes = await db.select().from(curriculumNodes);
+  const nodeIdBySlug = new Map(initialNodes.map((n) => [n.slug, n.id]));
+  let nodesInserted = 0;
+  for (const n of QOM_EXTRA_NODES) {
+    if (nodeIdBySlug.has(n.slug)) continue;
+    const parentId = nodeIdBySlug.get(n.parentSlug);
+    if (!parentId) continue;
+    const [inserted] = await db
+      .insert(curriculumNodes)
+      .values({
+        parentId,
+        slug: n.slug,
+        name: n.name,
+        nodeType: n.nodeType,
+        description: n.description,
+        translations: n.translations,
+        sortOrder: n.sortOrder,
+      })
+      .returning({ id: curriculumNodes.id });
+    nodeIdBySlug.set(n.slug, inserted.id);
+    nodesInserted++;
+  }
+
+  // 4. Link books to their Najaf & Qom stages idempotently
+  const allBooks = await db.select().from(books);
+  const bookBySlug = new Map(allBooks.map((b) => [b.slug, b]));
+  for (const lnk of EXTRA_NODE_BOOK_LINKS) {
+    const nodeId = nodeIdBySlug.get(lnk.nodeSlug);
+    const book = bookBySlug.get(lnk.bookSlug);
+    if (!nodeId || !book) continue;
+    await db
+      .insert(nodeBooks)
+      .values({
+        nodeId,
+        bookId: book.id,
+        term: lnk.term ?? null,
+        sortOrder: 50,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 5. Sync real verified PDFs & covers from data/hawza-pdf-manifest.json
+  const manifestPath = path.resolve(process.cwd(), "data/hawza-pdf-manifest.json");
+  let manifest: Record<string, ManifestBookEntry> = {};
+  try {
+    manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  } catch {
+    console.log("No hawza-pdf-manifest.json yet — skipping PDF volume sync.");
+    return;
+  }
+
+  let coversUpdated = 0;
+  let booksWithPdfsUpdated = 0;
+
+  for (const [slug, entry] of Object.entries(manifest)) {
+    if (slug === "al-tuhfa-al-saniyya") continue; // Preserve bundled Al-Tuhfa untouched
+    const book = bookBySlug.get(slug);
+    if (!book) continue;
+
+    // Update cover if missing or not yet pointing to a real uploaded cover
+    if (entry.coverUrl && !book.coverPath) {
+      await db
+        .update(books)
+        .set({ coverPath: entry.coverUrl, updatedAt: new Date() })
+        .where(eq(books.id, book.id));
+      coversUpdated++;
+    }
+
+    // Check existing volumes: replace ONLY if none point to vercel-blob yet
+    // (preserves any custom admin uploads while upgrading empty or sample placeholder volumes)
+    const existingVols = await db
+      .select()
+      .from(bookVolumes)
+      .where(eq(bookVolumes.bookId, book.id));
+
+    const alreadyHasRealBlobPdfs = existingVols.some(
+      (v) => v.storageProvider === "vercel-blob" && Boolean(v.pdfPath)
+    );
+    const hasCustomAdminUpload = existingVols.some(
+      (v) =>
+        Boolean(v.pdfPath) &&
+        !v.pdfPath!.includes("/sample-") &&
+        v.storageProvider !== "vercel-blob"
+    );
+
+    if (!alreadyHasRealBlobPdfs && !hasCustomAdminUpload && entry.volumes.length > 0) {
+      await db.delete(bookVolumes).where(eq(bookVolumes.bookId, book.id));
+      for (let i = 0; i < entry.volumes.length; i++) {
+        const v = entry.volumes[i];
+        await db.insert(bookVolumes).values({
+          bookId: book.id,
+          volumeNumber: v.volumeNumber,
+          title: v.title,
+          pdfPath: v.pdfUrl,
+          pdfSizeBytes: v.pdfSizeBytes,
+          pageCount: v.pageCount,
+          storageProvider: "vercel-blob",
+          sortOrder: i + 1,
+        });
+      }
+      booksWithPdfsUpdated++;
+    }
+  }
+
+  // Also ensure any existing volume pointing to sample placeholders is gone if updated
+  const finalBooksCount = (await db.select({ id: books.id }).from(books)).length;
+  console.log(
+    `Catalog synced cleanly: +${booksInserted} new books (total ${finalBooksCount}), +${nodesInserted} Qom tree nodes, ${coversUpdated} covers, ${booksWithPdfsUpdated} books upgraded with verified Vercel Blob PDFs.`
+  );
+}
+
+syncCatalog()
+  .catch((err) => {
+    console.error("Sync catalog error:", err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await pool.end();
+  });

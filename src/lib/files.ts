@@ -20,5 +20,8 @@ export function getDownloadHref(
       : "";
     return `${fileUrl}?download=1${nameParam}`;
   }
+  if (fileUrl.includes(".public.blob.vercel-storage.com/")) {
+    return `${fileUrl}${fileUrl.includes("?") ? "&" : "?"}download=1`;
+  }
   return fileUrl;
 }
