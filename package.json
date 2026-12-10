@@ -12,10 +12,12 @@
     "db:ensure": "tsx scripts/ensure-schema.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:sync-catalog": "tsx scripts/sync-hawza-catalog.ts",
+    "db:sync-study": "tsx scripts/sync-study-packages.ts",
+    "study:validate": "tsx scripts/validate-study-package.ts",
     "db:seed-translations": "tsx scripts/seed-translations.ts",
     "db:import-tuhfa": "tsx scripts/import-tuhfa.ts",
-    "db:bootstrap": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/sync-hawza-catalog.ts && tsx scripts/import-tuhfa.ts && tsx scripts/seed-translations.ts",
-    "vercel-build": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/sync-hawza-catalog.ts && tsx scripts/import-tuhfa.ts --if-empty && tsx scripts/seed-translations.ts && next build"
+    "db:bootstrap": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/sync-hawza-catalog.ts && tsx scripts/import-tuhfa.ts && tsx scripts/sync-study-packages.ts && tsx scripts/seed-translations.ts",
+    "vercel-build": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/sync-hawza-catalog.ts && tsx scripts/import-tuhfa.ts --if-empty && tsx scripts/sync-study-packages.ts && tsx scripts/seed-translations.ts && next build"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

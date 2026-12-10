@@ -93,7 +93,7 @@ export async function importStudyPackageToBook(
       .values({
         bookId,
         language: targetLang,
-        volumeNumber: pkg.volume_number ?? null,
+        volumeNumber: ch.volume_number ?? pkg.volume_number ?? null,
         title: ch.title.trim(),
         summary: ch.summary?.trim() || null,
         pageStart: ch.page_start ?? null,

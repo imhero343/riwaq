@@ -74,6 +74,7 @@ const topicInputSchema = z.object({
 
 const chapterInputSchema = z.object({
   order: z.number().int().optional(),
+  volume_number: z.number().int().positive().optional().nullable(),
   title: z.string().min(2, "عنوان الفصل مطلوب"),
   summary: z.string().optional().nullable(),
   page_start: z.number().int().positive().optional().nullable(),

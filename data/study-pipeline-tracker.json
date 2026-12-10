@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-10T19:31:02+03:00",
+  "summary": {
+    "totalBooks": 38,
+    "completedBooks": 6,
+    "remainingBooks": 32
+  },
+  "books": [
+    {
+      "wave": 0,
+      "order": 0,
+      "slug": "al-tuhfa-al-saniyya",
+      "title": "التحفة السنية بشرح المقدمة الآجرومية",
+      "volumes": 1,
+      "pages": 183,
+      "mode": "bundled",
+      "status": "deployed_live",
+      "chapters": 9,
+      "topics": 42,
+      "questions": 188
+    },
+    {
+      "wave": 1,
+      "order": 1,
+      "slug": "aqaid-al-imamiyya",
+      "title": "عقائد الإمامية",
+      "volumes": 1,
+      "pages": 132,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 6,
+      "topics": 26,
+      "questions": 144,
+      "byType": {
+        "mcq": 38,
+        "true_false": 36,
+        "fill_blank": 35,
+        "short_answer": 35
+      },
+      "sha256": "000278003c9cc62f"
+    },
+    {
+      "wave": 1,
+      "order": 2,
+      "slug": "halaqa-1-al-sadr",
+      "title": "دروس في علم الأصول — الحلقة الأولى",
+      "volumes": 1,
+      "pages": 161,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 26,
+      "questions": 148,
+      "byType": {
+        "mcq": 39,
+        "true_false": 37,
+        "fill_blank": 36,
+        "short_answer": 36
+      },
+      "sha256": "33f10cccf9340453"
+    },
+    {
+      "wave": 1,
+      "order": 3,
+      "slug": "munyat-al-murid",
+      "title": "منية المريد في أدب المفيد والمستفيد",
+      "volumes": 1,
+      "pages": 185,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 6,
+      "topics": 19,
+      "questions": 116,
+      "byType": {
+        "mcq": 31,
+        "true_false": 29,
+        "fill_blank": 28,
+        "short_answer": 28
+      },
+      "sha256": "672a28a1e0b7c9f0"
+    },
+    {
+      "wave": 1,
+      "order": 4,
+      "slug": "khulasat-al-mantiq",
+      "title": "خلاصة المنطق",
+      "volumes": 1,
+      "pages": 255,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 24,
+      "questions": 140,
+      "byType": {
+        "mcq": 37,
+        "true_false": 35,
+        "fill_blank": 34,
+        "short_answer": 34
+      },
+      "sha256": "fa25e1a0a58d543a"
+    },
+    {
+      "wave": 1,
+      "order": 5,
+      "slug": "tabsirat-al-mutaallimin",
+      "title": "تبصرة المتعلمين في أحكام الدين",
+      "volumes": 1,
+      "pages": 286,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 30,
+      "questions": 168,
+      "byType": {
+        "mcq": 42,
+        "true_false": 42,
+        "fill_blank": 42,
+        "short_answer": 42
+      },
+      "sha256": "96cdd8a8128bb323"
+    },
+    {
+      "wave": 2,
+      "order": 6,
+      "slug": "sharh-al-nizam",
+      "title": "شرح النظام على شافية ابن الحاجب",
+      "volumes": 1,
+      "pages": 222,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 2,
+      "order": 7,
+      "slug": "al-balagha-al-wadiha",
+      "title": "البلاغة الواضحة",
+      "volumes": 1,
+      "pages": 283,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 2,
+      "order": 8,
+      "slug": "jawahir-al-balagha",
+      "title": "جواهر البلاغة في المعاني والبيان والبديع",
+      "volumes": 1,
+      "pages": 289,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 2,
+      "order": 9,
+      "slug": "al-hidaya-fi-al-nahw",
+      "title": "الهداية في النحو",
+      "volumes": 1,
+      "pages": 301,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 2,
+      "order": 10,
+      "slug": "al-bab-al-hadi-ashar",
+      "title": "الباب الحادي عشر (مع شرح النافع يوم الحشر)",
+      "volumes": 1,
+      "pages": 309,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 3,
+      "order": 11,
+      "slug": "al-mantiq-al-muzaffar",
+      "title": "المنطق (الشيخ المظفر)",
+      "volumes": 1,
+      "pages": 688,
+      "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 3,
+      "order": 12,
+      "slug": "al-masail-al-muntakhaba",
+      "title": "المسائل المنتخبة",
+      "volumes": 1,
+      "pages": 544,
+      "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 3,
+      "order": 13,
+      "slug": "al-mujaz-fi-usul-al-fiqh",
+      "title": "الموجز في أصول الفقه",
+      "volumes": 1,
+      "pages": 249,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 3,
+      "order": 14,
+      "slug": "maalim-al-din-usul",
+      "title": "معالم الدين وملاذ المجتهدين (المعالم)",
+      "volumes": 1,
+      "pages": 354,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 3,
+      "order": 15,
+      "slug": "halaqa-2-al-sadr",
+      "title": "دروس في علم الأصول — الحلقة الثانية",
+      "volumes": 1,
+      "pages": 301,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 16,
+      "slug": "al-tamhid-fi-ulum-al-quran",
+      "title": "التمهيد في علوم القرآن",
+      "volumes": 1,
+      "pages": 212,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 17,
+      "slug": "bidayat-al-hikma",
+      "title": "بداية الحكمة",
+      "volumes": 1,
+      "pages": 244,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 18,
+      "slug": "qawaid-rijaliyya-irawani",
+      "title": "دروس تمهيدية في القواعد الرجالية",
+      "volumes": 1,
+      "pages": 347,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 19,
+      "slug": "al-bahja-al-mardiyya",
+      "title": "البهجة المرضية في شرح الألفية (السيوطي)",
+      "volumes": 1,
+      "pages": 552,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 20,
+      "slug": "sharh-ibn-aqil",
+      "title": "شرح ابن عقيل على ألفية ابن مالك",
+      "volumes": 2,
+      "pages": 594,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 4,
+      "order": 21,
+      "slug": "sharh-qatr-al-nada",
+      "title": "شرح قطر الندى وبل الصدى",
+      "volumes": 1,
+      "pages": 655,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 22,
+      "slug": "kashf-al-murad",
+      "title": "كشف المراد في شرح تجريد الاعتقاد",
+      "volumes": 1,
+      "pages": 466,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 23,
+      "slug": "usul-al-fiqh-al-muzaffar",
+      "title": "أصول الفقه (الشيخ المظفر)",
+      "volumes": 1,
+      "pages": 561,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 24,
+      "slug": "nihayat-al-hikma",
+      "title": "نهاية الحكمة",
+      "volumes": 2,
+      "pages": 586,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 25,
+      "slug": "halaqa-3-al-sadr",
+      "title": "دروس في علم الأصول — الحلقة الثالثة",
+      "volumes": 2,
+      "pages": 831,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 26,
+      "slug": "mughni-al-labib",
+      "title": "مغني اللبيب عن كتب الأعاريب",
+      "volumes": 1,
+      "pages": 874,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 5,
+      "order": 27,
+      "slug": "mukhtasar-al-maani",
+      "title": "مختصر المعاني",
+      "volumes": 2,
+      "pages": 916,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 6,
+      "order": 28,
+      "slug": "al-bayan-fi-tafsir-al-quran",
+      "title": "البيان في تفسير القرآن",
+      "volumes": 1,
+      "pages": 557,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 6,
+      "order": 29,
+      "slug": "jami-al-saadat",
+      "title": "جامع السعادات",
+      "volumes": 2,
+      "pages": 1086,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 6,
+      "order": 30,
+      "slug": "sharai-al-islam",
+      "title": "شرائع الإسلام في مسائل الحلال والحرام",
+      "volumes": 2,
+      "pages": 1144,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 6,
+      "order": 31,
+      "slug": "jami-al-muqaddimat",
+      "title": "جامع المقدمات",
+      "volumes": 2,
+      "pages": 1218,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 6,
+      "order": 32,
+      "slug": "durus-fiqh-istidlali-irawani",
+      "title": "دروس تمهيدية في الفقه الاستدلالي",
+      "volumes": 3,
+      "pages": 1502,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 7,
+      "order": 33,
+      "slug": "kifayat-al-usul",
+      "title": "كفاية الأصول",
+      "volumes": 1,
+      "pages": 489,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 7,
+      "order": 34,
+      "slug": "kitab-al-makasib",
+      "title": "كتاب المكاسب",
+      "volumes": 6,
+      "pages": 1403,
+      "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 7,
+      "order": 35,
+      "slug": "al-urwa-al-wuthqa",
+      "title": "العروة الوثقى",
+      "volumes": 2,
+      "pages": 1528,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 7,
+      "order": 36,
+      "slug": "faraid-al-usul-rasail",
+      "title": "فرائد الأصول (الرسائل)",
+      "volumes": 4,
+      "pages": 1945,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 7,
+      "order": 37,
+      "slug": "al-rawda-al-bahiyya-al-lumaa",
+      "title": "الروضة البهية في شرح اللمعة الدمشقية",
+      "volumes": 10,
+      "pages": 4410,
+      "mode": "apple-ocr",
+      "status": "pending"
+    }
+  ]
+}
