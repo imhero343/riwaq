@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T19:31:02+03:00",
+  "updatedAt": "2026-12-11T18:38:11+03:00",
   "summary": {
     "totalBooks": 38,
-    "completedBooks": 6,
-    "remainingBooks": 32
+    "completedBooks": 11,
+    "remainingBooks": 27
   },
   "books": [
     {
@@ -128,7 +128,17 @@
       "volumes": 1,
       "pages": 222,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 22,
+      "questions": 132,
+      "byType": {
+        "mcq": 33,
+        "true_false": 33,
+        "fill_blank": 33,
+        "short_answer": 33
+      },
+      "sha256": "100a5aae02f82a01"
     },
     {
       "wave": 2,
@@ -138,7 +148,17 @@
       "volumes": 1,
       "pages": 283,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 6,
+      "topics": 21,
+      "questions": 124,
+      "byType": {
+        "mcq": 31,
+        "true_false": 31,
+        "fill_blank": 31,
+        "short_answer": 31
+      },
+      "sha256": "a8b190335e8e4158"
     },
     {
       "wave": 2,
@@ -148,7 +168,17 @@
       "volumes": 1,
       "pages": 289,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 6,
+      "topics": 18,
+      "questions": 112,
+      "byType": {
+        "mcq": 28,
+        "true_false": 28,
+        "fill_blank": 28,
+        "short_answer": 28
+      },
+      "sha256": "1d2753c1e909f672"
     },
     {
       "wave": 2,
@@ -158,7 +188,17 @@
       "volumes": 1,
       "pages": 301,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 6,
+      "topics": 20,
+      "questions": 120,
+      "byType": {
+        "mcq": 30,
+        "true_false": 30,
+        "fill_blank": 30,
+        "short_answer": 30
+      },
+      "sha256": "4d11226eee9b8ba1"
     },
     {
       "wave": 2,
@@ -168,7 +208,17 @@
       "volumes": 1,
       "pages": 309,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 19,
+      "questions": 120,
+      "byType": {
+        "mcq": 30,
+        "true_false": 30,
+        "fill_blank": 30,
+        "short_answer": 30
+      },
+      "sha256": "519ccee9760aa5ef"
     },
     {
       "wave": 3,
