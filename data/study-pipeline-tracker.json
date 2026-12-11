@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T18:38:11+03:00",
+  "updatedAt": "2026-12-11T23:21:44+03:00",
   "summary": {
     "totalBooks": 38,
-    "completedBooks": 11,
-    "remainingBooks": 27
+    "completedBooks": 16,
+    "remainingBooks": 22
   },
   "books": [
     {
@@ -227,8 +227,18 @@
       "title": "المنطق (الشيخ المظفر)",
       "volumes": 1,
       "pages": 688,
-      "mode": "pymupdf-text",
-      "status": "pending"
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 27,
+      "questions": 152,
+      "byType": {
+        "mcq": 39,
+        "true_false": 38,
+        "fill_blank": 38,
+        "short_answer": 37
+      },
+      "sha256": "01957cdce575db08"
     },
     {
       "wave": 3,
@@ -237,8 +247,18 @@
       "title": "المسائل المنتخبة",
       "volumes": 1,
       "pages": 544,
-      "mode": "pymupdf-text",
-      "status": "pending"
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 28,
+      "questions": 156,
+      "byType": {
+        "mcq": 40,
+        "true_false": 39,
+        "fill_blank": 39,
+        "short_answer": 38
+      },
+      "sha256": "3d3467b1ac5e94a9"
     },
     {
       "wave": 3,
@@ -248,7 +268,17 @@
       "volumes": 1,
       "pages": 249,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 22,
+      "questions": 128,
+      "byType": {
+        "mcq": 33,
+        "true_false": 32,
+        "fill_blank": 32,
+        "short_answer": 31
+      },
+      "sha256": "87b6ff807d7d355d"
     },
     {
       "wave": 3,
@@ -258,7 +288,17 @@
       "volumes": 1,
       "pages": 354,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 20,
+      "questions": 120,
+      "byType": {
+        "mcq": 31,
+        "true_false": 30,
+        "fill_blank": 30,
+        "short_answer": 29
+      },
+      "sha256": "6dc0f68a566850ec"
     },
     {
       "wave": 3,
@@ -268,7 +308,17 @@
       "volumes": 1,
       "pages": 301,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 22,
+      "questions": 128,
+      "byType": {
+        "mcq": 33,
+        "true_false": 32,
+        "fill_blank": 32,
+        "short_answer": 31
+      },
+      "sha256": "fa52528f37f0ff42"
     },
     {
       "wave": 4,

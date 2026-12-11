@@ -50,13 +50,26 @@ def has_arabic_text_layer(doc: pymupdf.Document) -> bool:
     n = len(doc)
     samples = sorted(set(min(n - 1, int(n * f)) for f in (0.15, 0.35, 0.55, 0.75, 0.9)))
     total_ar = 0
+    total_non_ws = 0
+    total_garbled = 0
+    stop_hits = 0
+    common_words = ("في", "من", "على", "إلى", "الى", "عن", "أو", "او", "أن", "ان", "التي", "الذي", "هذا", "هذه", "الله")
     for idx in samples:
         txt = doc[idx].get_text("text") or ""
-        total_ar += sum(1 for c in txt if "\u0600" <= c <= "\u06FF")
-    return (total_ar / max(1, len(samples))) >= 80
+        total_ar += sum(1 for c in txt if "\u0621" <= c <= "\u064A")
+        total_non_ws += sum(1 for c in txt if not c.isspace())
+        total_garbled += sum(1 for c in txt if ("\u0100" <= c <= "\u036F") or ("\u0660" <= c <= "\u0669" and False))
+        tokens = set(txt.split())
+        stop_hits += sum(1 for w in common_words if w in tokens)
+    if (total_ar / max(1, len(samples))) < 80:
+        return False
+    # Reject legacy custom-encoded Arabic PDFs where real Unicode words don't appear
+    if stop_hits < 8 or (total_garbled / max(1, total_non_ws)) > 0.03:
+        return False
+    return True
 
 
-def extract_volume(entry: dict, force: bool, dpi: int):
+def extract_volume(entry: dict, force: bool, dpi: int, force_ocr: bool = False):
     slug = entry["slug"]
     vol_num = entry["volumeNumber"]
     pdf_path = entry["localPdf"]
@@ -75,7 +88,7 @@ def extract_volume(entry: dict, force: bool, dpi: int):
         {"level": lvl, "title": title.strip(), "page": pg}
         for lvl, title, pg in doc.get_toc()
     ]
-    is_text = has_arabic_text_layer(doc)
+    is_text = (not force_ocr) and has_arabic_text_layer(doc)
 
     if is_text:
         print(f"[TEXT] Extracting {slug} v{vol_num} ({page_count}p) via PyMuPDF...")
@@ -130,6 +143,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("slugs", nargs="+", help="Book slug(s) to extract")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--force-ocr", action="store_true")
     parser.add_argument("--dpi", type=int, default=180)
     args = parser.parse_args()
 
@@ -147,7 +161,7 @@ def main():
             print(f"ERROR: slug '{slug}' not found in {VERIFIED_LOCAL}", file=sys.stderr)
             sys.exit(1)
         for v in vols:
-            extract_volume(v, force=args.force, dpi=args.dpi)
+            extract_volume(v, force=args.force, dpi=args.dpi, force_ocr=args.force_ocr)
 
 
 if __name__ == "__main__":
