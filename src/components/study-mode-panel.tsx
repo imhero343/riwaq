@@ -90,6 +90,7 @@ const FONT_SIZE_KEY = "riwaq-study-font-size";
 
 export function StudyModePanel({
   bookId,
+  bookSlug = null,
   bookTitle,
   studyOverview,
   chapters,
@@ -104,6 +105,7 @@ export function StudyModePanel({
   onJumpToPdfPage,
 }: {
   bookId: number;
+  bookSlug?: string | null;
   bookTitle: string;
   studyOverview: string | null;
   chapters: StudyChapterView[];
@@ -1128,6 +1130,9 @@ export function StudyModePanel({
                       video={activeVideo}
                       teacherName={activeTeacher.name}
                       teacherTitle={activeTeacher.title}
+                      bookTitle={bookTitle}
+                      bookSlug={bookSlug}
+                      topicTitle={selectedTopic.title}
                       siblingSegments={siblingSegments}
                       onSelectSegment={(seg) => {
                         if (seg.topicId && seg.topicId !== selectedTopic.id) {
@@ -1265,6 +1270,9 @@ export function StudyModePanel({
                       audio={activeAudio}
                       teacherName={activeAudioTeacher.name}
                       teacherTitle={activeAudioTeacher.title}
+                      bookTitle={bookTitle}
+                      bookSlug={bookSlug}
+                      topicTitle={selectedTopic.title}
                       siblingSegments={siblingAudioSegments}
                       onSelectSegment={(seg) => {
                         if (seg.topicId && seg.topicId !== selectedTopic.id) {

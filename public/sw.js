@@ -1,9 +1,11 @@
 const STATIC_CACHE = "riwaq-static-v1";
 const PAGES_CACHE = "riwaq-pages-v1";
 const OFFLINE_BOOKS_CACHE = "riwaq-offline-books-v1";
+const OFFLINE_MEDIA_CACHE = "riwaq-offline-media-v1";
 
 const PRECACHE_URLS = [
   "/offline",
+  "/downloads",
   "/icon.svg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -14,13 +16,22 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_URLS.map((u) => cache.add(u).catch(() => null))
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
-  const allowed = new Set([STATIC_CACHE, PAGES_CACHE, OFFLINE_BOOKS_CACHE]);
+  const allowed = new Set([
+    STATIC_CACHE,
+    PAGES_CACHE,
+    OFFLINE_BOOKS_CACHE,
+    OFFLINE_MEDIA_CACHE,
+  ]);
   event.waitUntil(
     caches
       .keys()
@@ -49,10 +60,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle Range requests cleanly: try network first, fallback to full cached PDF if saved offline
+  // Handle Range requests cleanly: try network first, fallback to cached PDF/media if saved offline
   if (request.headers.has("range")) {
     event.respondWith(
       fetch(request).catch(async () => {
+        const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+        const cachedMedia = await mediaCache.match(url.pathname);
+        if (cachedMedia) return cachedMedia;
+
         const offlineCache = await caches.open(OFFLINE_BOOKS_CACHE);
         const cached = await offlineCache.match(url.pathname);
         if (cached) return cached;

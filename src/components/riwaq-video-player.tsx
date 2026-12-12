@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -20,11 +21,17 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { getFileUrl } from "@/lib/files";
+import {
+  getOfflineMediaBlobUrl,
+  OFFLINE_MEDIA_CHANGED_EVENT,
+} from "@/lib/offline-media";
 import {
   formatSeconds,
   getYouTubeThumbnail,
   type LessonVideoView,
 } from "@/lib/video";
+import { MediaDownloadBar } from "./media-download-bar";
 
 /* Minimal TypeScript declarations for YouTube IFrame Player API */
 interface YTPlayerInstance {
@@ -142,18 +149,26 @@ export function RiwaqVideoPlayer({
   video,
   teacherName,
   teacherTitle,
+  bookTitle,
+  bookSlug,
+  topicTitle,
   siblingSegments = [],
   onSelectSegment,
   onNextTopic,
   hasNextTopic = false,
+  hideDownloadBar = false,
 }: {
   video: LessonVideoView;
   teacherName?: string;
   teacherTitle?: string | null;
+  bookTitle?: string | null;
+  bookSlug?: string | null;
+  topicTitle?: string | null;
   siblingSegments?: SiblingSegmentItem[];
   onSelectSegment?: (seg: SiblingSegmentItem) => void;
   onNextTopic?: () => void;
   hasNextTopic?: boolean;
+  hideDownloadBar?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ytHostRef = useRef<HTMLDivElement>(null);
@@ -161,6 +176,59 @@ export function RiwaqVideoPlayer({
   const loadedYoutubeIdRef = useRef<string | null>(null);
   const htmlVideoRef = useRef<HTMLVideoElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+
+  // Downloadable direct MP4/WebM URL (either direct upload/link OR optional attached MP4 on a YouTube lesson)
+  const downloadableVideoUrl = useMemo(() => {
+    if (video.sourceType === "direct") {
+      return getFileUrl(video.videoUrl) ?? video.videoUrl;
+    }
+    if (video.downloadFilePath) {
+      return getFileUrl(video.downloadFilePath) ?? video.downloadFilePath;
+    }
+    return null;
+  }, [video.sourceType, video.videoUrl, video.downloadFilePath]);
+
+  // Automatically load from In-App Offline Cache if student saved this video inside the app!
+  const [offlineBlobUrl, setOfflineBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    let currentObjUrl: string | null = null;
+
+    const loadCached = async () => {
+      if (!downloadableVideoUrl) {
+        setOfflineBlobUrl(null);
+        return;
+      }
+      const nextUrl = await getOfflineMediaBlobUrl(downloadableVideoUrl);
+      if (!active) {
+        if (nextUrl) URL.revokeObjectURL(nextUrl);
+        return;
+      }
+      if (currentObjUrl && currentObjUrl !== nextUrl) {
+        URL.revokeObjectURL(currentObjUrl);
+      }
+      currentObjUrl = nextUrl;
+      setOfflineBlobUrl(nextUrl);
+    };
+
+    loadCached();
+    window.addEventListener(OFFLINE_MEDIA_CHANGED_EVENT, loadCached);
+    return () => {
+      active = false;
+      window.removeEventListener(OFFLINE_MEDIA_CHANGED_EVENT, loadCached);
+      if (currentObjUrl) URL.revokeObjectURL(currentObjUrl);
+    };
+  }, [downloadableVideoUrl]);
+
+  const effectiveSourceType: "youtube" | "direct" = offlineBlobUrl
+    ? "direct"
+    : video.sourceType;
+  const resolvedDirectVideoUrl =
+    offlineBlobUrl ?? (getFileUrl(video.videoUrl) ?? video.videoUrl);
+  const effectiveSourceTypeRef = useRef<"youtube" | "direct">(effectiveSourceType);
+  useEffect(() => {
+    effectiveSourceTypeRef.current = effectiveSourceType;
+  }, [effectiveSourceType]);
 
   const isClipped = video.startSeconds > 0 || video.endSeconds !== null;
   const [clipMode, setClipMode] = useState<boolean>(isClipped);
@@ -320,7 +388,7 @@ export function RiwaqVideoPlayer({
       // ignore
     }
 
-    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+    if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
       try {
         const p = ytPlayerRef.current;
         const avail = p.getAvailablePlaybackRates?.() ?? [];
@@ -368,7 +436,7 @@ export function RiwaqVideoPlayer({
       setCurrentTime(clamped);
       lastPolledTimeRef.current = clamped;
 
-      if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+      if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
         try {
           ytPlayerRef.current.seekTo?.(clamped, true);
           if (autoPlayIfEnded) {
@@ -405,7 +473,7 @@ export function RiwaqVideoPlayer({
     userPlayedAtRef.current = Date.now();
     userPausedAtRef.current = 0;
 
-    if (videoRef.current.sourceType === "youtube") {
+    if (effectiveSourceTypeRef.current === "youtube") {
       const p = ytPlayerRef.current;
       if (!p || typeof p.playVideo !== "function") {
         pendingPlayRef.current = true;
@@ -429,7 +497,7 @@ export function RiwaqVideoPlayer({
     setHasStarted(true);
     hasStartedRef.current = true;
 
-    if (videoRef.current.sourceType === "youtube") {
+    if (effectiveSourceTypeRef.current === "youtube") {
       const p = ytPlayerRef.current;
       if (!p || typeof p.playVideo !== "function") {
         pendingPlayRef.current = true;
@@ -500,7 +568,7 @@ export function RiwaqVideoPlayer({
   const seekBySeconds = useCallback(
     (delta: number, showVisualSide?: "left" | "right") => {
       let cur = currentTime;
-      if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+      if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
         try {
           const ytTime = ytPlayerRef.current.getCurrentTime?.();
           if (Number.isFinite(ytTime)) cur = ytTime;
@@ -530,7 +598,7 @@ export function RiwaqVideoPlayer({
 
   // Initialize / update YouTube IFrame Player
   useEffect(() => {
-    if (video.sourceType !== "youtube" || !video.youtubeId) {
+    if (effectiveSourceType !== "youtube" || !video.youtubeId) {
       // Tear down YT if switching to direct video
       if (ytPlayerRef.current) {
         try {
@@ -738,7 +806,7 @@ export function RiwaqVideoPlayer({
       effectAborted = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [video.sourceType, video.youtubeId, video.startSeconds]);
+  }, [effectiveSourceType, video.youtubeId, video.startSeconds]);
 
   // Destroy YouTube player cleanly on component unmount
   useEffect(() => {
@@ -762,7 +830,7 @@ export function RiwaqVideoPlayer({
 
   // Poll YouTube state, time & buffered progress + enforce segment end boundary + save resume time
   useEffect(() => {
-    if (video.sourceType !== "youtube") return;
+    if (effectiveSourceType !== "youtube") return;
     let tickCount = 0;
     const id = setInterval(() => {
       const p = ytPlayerRef.current;
@@ -876,17 +944,17 @@ export function RiwaqVideoPlayer({
     }, 250);
 
     return () => clearInterval(id);
-  }, [video.sourceType]);
+  }, [effectiveSourceType]);
 
   // Direct HTML5 <video> setup on video change
   useEffect(() => {
-    if (video.sourceType !== "direct") return;
+    if (effectiveSourceType !== "direct") return;
     const el = htmlVideoRef.current;
     if (!el) return;
     el.playbackRate = playbackRateRef.current;
     el.volume = volume;
     el.muted = isMuted;
-  }, [video.sourceType, video.videoUrl, volume, isMuted]);
+  }, [effectiveSourceType, resolvedDirectVideoUrl, volume, isMuted]);
 
   // Sync fullscreen state with browser events
   useEffect(() => {
@@ -931,7 +999,7 @@ export function RiwaqVideoPlayer({
     } catch {
       // ignore
     }
-    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+    if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
       try {
         ytPlayerRef.current.setVolume(Math.round(clamped * 100));
         if (muted) ytPlayerRef.current.mute();
@@ -948,7 +1016,7 @@ export function RiwaqVideoPlayer({
   const toggleMute = useCallback(() => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+    if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
       try {
         if (nextMuted) ytPlayerRef.current.mute();
         else {
@@ -1089,7 +1157,7 @@ export function RiwaqVideoPlayer({
         }`}
       >
         {/* Underlying Media Engine (Pointer-events disabled so Riwaq overlay handles ALL clicks/double-taps!) */}
-        {video.sourceType === "youtube" ? (
+        {effectiveSourceType === "youtube" ? (
           <div
             ref={ytHostRef}
             className="absolute inset-0 w-full h-full pointer-events-none"
@@ -1097,7 +1165,7 @@ export function RiwaqVideoPlayer({
         ) : (
           <video
             ref={htmlVideoRef}
-            src={video.videoUrl}
+            src={resolvedDirectVideoUrl}
             playsInline
             preload="metadata"
             className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
@@ -1382,28 +1450,36 @@ export function RiwaqVideoPlayer({
             )}
           </div>
 
-          {isClipped && (
-            <button
-              type="button"
-              onClick={() => {
-                const nextClip = !clipMode;
-                setClipMode(nextClip);
-                setSegmentEnded(false);
-                if (nextClip && currentTime < video.startSeconds) {
-                  seekToAbsolute(video.startSeconds);
-                }
-              }}
-              className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
-                clipMode
-                  ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
-                  : "bg-white/10 border-white/20 text-white/85 hover:bg-white/20"
-              }`}
-              title="التبديل بين المقطع المخصص لهذا الموضوع والفيديو الكامل"
-            >
-              <Scissors className="w-3 h-3" />
-              <span>{clipMode ? "نطاق الموضوع" : "الفيديو الكامل"}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {offlineBlobUrl && (
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 inline-flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" />
+                <span>بدون إنترنت</span>
+              </span>
+            )}
+            {isClipped && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextClip = !clipMode;
+                  setClipMode(nextClip);
+                  setSegmentEnded(false);
+                  if (nextClip && currentTime < video.startSeconds) {
+                    seekToAbsolute(video.startSeconds);
+                  }
+                }}
+                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
+                  clipMode
+                    ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
+                    : "bg-white/10 border-white/20 text-white/85 hover:bg-white/20"
+                }`}
+                title="التبديل بين المقطع المخصص لهذا الموضوع والفيديو الكامل"
+              >
+                <Scissors className="w-3 h-3" />
+                <span>{clipMode ? "نطاق الموضوع" : "الفيديو الكامل"}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Bottom Custom Control Bar (dir="ltr" so timeline & volume progress left-to-right!) */}
@@ -1492,7 +1568,7 @@ export function RiwaqVideoPlayer({
                 })}
               </div>
 
-              {video.sourceType === "youtube" &&
+              {effectiveSourceType === "youtube" &&
                 Math.abs(actualRate - playbackRate) > 0.04 && (
                   <div className="text-[10px] text-amber-200/85 leading-snug">
                     تم تطبيق أقرب سرعة مدعومة من يوتيوب ({actualRate}x).
@@ -1682,6 +1758,31 @@ export function RiwaqVideoPlayer({
           </div>
         </div>
       </div>
+
+      {/* Dual Download Controls: Save Inside App (Offline) + Save to Phone */}
+      {!hideDownloadBar && (
+        <MediaDownloadBar
+          id={`video:${video.id}`}
+          kind="video"
+          itemId={video.id}
+          mediaUrl={downloadableVideoUrl}
+          title={video.title}
+          teacherName={teacherName}
+          teacherTitle={teacherTitle}
+          bookTitle={bookTitle}
+          bookSlug={bookSlug}
+          topicTitle={topicTitle}
+          startSeconds={video.startSeconds}
+          endSeconds={video.endSeconds}
+          durationSeconds={mediaDuration || video.durationSeconds}
+          mimeType="video/mp4"
+          fileSizeBytes={video.downloadFileSizeBytes ?? null}
+          notes={video.notes}
+          youtubeFallbackUrl={
+            video.sourceType === "youtube" ? video.videoUrl : null
+          }
+        />
+      )}
 
       {/* Sibling Video Segments Strip (when ONE video is split into MULTIPLE topics!) */}
       {siblingSegments.length > 1 && (

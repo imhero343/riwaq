@@ -156,6 +156,8 @@ export default async function BookDetailPage({
     sourceType: (v.sourceType === "direct" ? "direct" : "youtube") as VideoSourceType,
     videoUrl: v.videoUrl,
     youtubeId: v.youtubeId,
+    downloadFilePath: v.downloadFilePath,
+    downloadFileSizeBytes: v.downloadFileSizeBytes,
     startSeconds: v.startSeconds,
     endSeconds: v.endSeconds,
     durationSeconds: v.durationSeconds,
@@ -410,6 +412,7 @@ export default async function BookDetailPage({
 
       <BookStudyWorkspace
         bookId={rawBook.id}
+        bookSlug={rawBook.slug}
         bookTitle={book.title}
         bookTelegramUrl={book.telegramUrl}
         studyOverview={book.studyOverview}

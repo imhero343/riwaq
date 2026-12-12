@@ -3,7 +3,12 @@ import path from "path";
 import crypto from "crypto";
 import { put, del } from "@vercel/blob";
 
-export type UploadCategory = "books" | "covers" | "supplements" | "audio";
+export type UploadCategory =
+  | "books"
+  | "covers"
+  | "supplements"
+  | "audio"
+  | "videos";
 
 export interface StoredFile {
   relativePath: string;

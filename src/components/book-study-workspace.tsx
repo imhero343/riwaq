@@ -66,6 +66,7 @@ interface SupplementItem {
 
 export function BookStudyWorkspace({
   bookId,
+  bookSlug = null,
   bookTitle,
   bookTelegramUrl,
   studyOverview,
@@ -79,6 +80,7 @@ export function BookStudyWorkspace({
   lessonAudios = [],
 }: {
   bookId: number;
+  bookSlug?: string | null;
   bookTitle: string;
   bookTelegramUrl: string | null;
   studyOverview: string | null;
@@ -439,6 +441,7 @@ export function BookStudyWorkspace({
       {activeTab === "study" && (
         <StudyModePanel
           bookId={bookId}
+          bookSlug={bookSlug}
           bookTitle={bookTitle}
           studyOverview={studyOverview}
           chapters={studyChapters}
@@ -600,6 +603,13 @@ export function BookStudyWorkspace({
                     }
                     teacherTitle={
                       teacherMap.get(activeTabVideo.teacherId)?.title
+                    }
+                    bookTitle={bookTitle}
+                    bookSlug={bookSlug}
+                    topicTitle={
+                      activeTabVideo.topicId
+                        ? topicMap.get(activeTabVideo.topicId)?.title ?? null
+                        : null
                     }
                     siblingSegments={tabSiblingSegments}
                     onSelectSegment={(seg) => setSelectedVideoId(seg.videoId)}
@@ -812,6 +822,13 @@ export function BookStudyWorkspace({
                     }
                     teacherTitle={
                       teacherMap.get(activeTabAudio.teacherId)?.title
+                    }
+                    bookTitle={bookTitle}
+                    bookSlug={bookSlug}
+                    topicTitle={
+                      activeTabAudio.topicId
+                        ? topicMap.get(activeTabAudio.topicId)?.title ?? null
+                        : null
                     }
                     siblingSegments={tabSiblingAudioSegments}
                     onSelectSegment={(seg) => setSelectedAudioId(seg.audioId)}

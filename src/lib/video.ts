@@ -172,6 +172,27 @@ export interface BookTeacherView {
   sortOrder: number;
 }
 
+export const ALLOWED_VIDEO_EXTENSIONS = new Set([
+  ".mp4",
+  ".webm",
+  ".mov",
+  ".m4v",
+]);
+
+export const ALLOWED_VIDEO_MIME_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-m4v",
+  "application/octet-stream",
+];
+
+export function isAllowedVideoFilename(filename: string): boolean {
+  const idx = filename.lastIndexOf(".");
+  if (idx < 0) return false;
+  return ALLOWED_VIDEO_EXTENSIONS.has(filename.slice(idx).toLowerCase());
+}
+
 export interface LessonVideoView {
   id: number;
   bookId: number;
@@ -182,6 +203,8 @@ export interface LessonVideoView {
   sourceType: VideoSourceType;
   videoUrl: string;
   youtubeId: string | null;
+  downloadFilePath?: string | null;
+  downloadFileSizeBytes?: number | null;
   startSeconds: number;
   endSeconds: number | null;
   durationSeconds: number | null;

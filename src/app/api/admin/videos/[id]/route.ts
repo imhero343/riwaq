@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { bookTeachers, lessonVideos, studyTopics } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { detectVideoSource } from "@/lib/video";
+import { storage } from "@/lib/storage";
 
 const updateVideoSchema = z.object({
   teacherId: z.number().int().positive().optional(),
@@ -12,6 +13,8 @@ const updateVideoSchema = z.object({
   topicId: z.number().int().positive().optional().nullable(),
   title: z.string().trim().min(1).optional(),
   videoUrl: z.string().trim().min(5).optional(),
+  downloadFilePath: z.string().trim().optional().nullable(),
+  downloadFileSizeBytes: z.number().int().nonnegative().optional().nullable(),
   startSeconds: z.number().int().min(0).optional(),
   endSeconds: z.number().int().min(1).optional().nullable(),
   durationSeconds: z.number().int().min(1).optional().nullable(),
@@ -68,6 +71,12 @@ export async function PATCH(
     if (d.startSeconds !== undefined) updates.startSeconds = d.startSeconds;
     if (d.endSeconds !== undefined) updates.endSeconds = d.endSeconds;
     if (d.durationSeconds !== undefined) updates.durationSeconds = d.durationSeconds;
+    if (d.downloadFilePath !== undefined) {
+      updates.downloadFilePath = d.downloadFilePath || null;
+    }
+    if (d.downloadFileSizeBytes !== undefined) {
+      updates.downloadFileSizeBytes = d.downloadFileSizeBytes;
+    }
 
     if (d.teacherId !== undefined) {
       const [tRow] = await db
@@ -151,6 +160,38 @@ export async function DELETE(
 
   if (!deleted) {
     return NextResponse.json({ error: "الفيديو غير موجود" }, { status: 404 });
+  }
+
+  // Safely clean up any uploaded site/Blob video file if no sibling segments still use it
+  const candidatePaths = [
+    ...new Set(
+      [deleted.downloadFilePath, deleted.sourceType === "direct" ? deleted.videoUrl : null]
+        .filter((p): p is string => Boolean(p))
+        .filter(
+          (p) =>
+            p.startsWith("videos/") ||
+            p.includes(".public.blob.vercel-storage.com/")
+        )
+    ),
+  ];
+
+  for (const fp of candidatePaths) {
+    const remaining = await db
+      .select({ id: lessonVideos.id })
+      .from(lessonVideos)
+      .where(
+        and(
+          ne(lessonVideos.id, videoId),
+          or(
+            eq(lessonVideos.downloadFilePath, fp),
+            eq(lessonVideos.videoUrl, fp)
+          )
+        )
+      )
+      .limit(1);
+    if (remaining.length === 0) {
+      await storage.delete(fp);
+    }
   }
 
   return NextResponse.json({ ok: true, id: videoId });

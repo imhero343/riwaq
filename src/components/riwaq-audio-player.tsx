@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Download,
   FastForward,
   Gauge,
   Headphones,
@@ -20,13 +20,18 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { getDownloadHref, getFileUrl } from "@/lib/files";
+import { getFileUrl } from "@/lib/files";
 import { formatSeconds } from "@/lib/video";
 import {
-  formatAudioFileSize,
   type LessonAudioView,
   type SiblingAudioSegmentItem,
 } from "@/lib/audio";
+import {
+  getOfflineMediaBlobUrl,
+  OFFLINE_MEDIA_CHANGED_EVENT,
+  saveMediaToPhone,
+} from "@/lib/offline-media";
+import { MediaDownloadBar } from "./media-download-bar";
 
 const AUDIO_SPEED_STORAGE_KEY = "riwaq-audio-playback-rate";
 const AUDIO_VOLUME_STORAGE_KEY = "riwaq-audio-volume";
@@ -36,18 +41,26 @@ export function RiwaqAudioPlayer({
   audio,
   teacherName,
   teacherTitle,
+  bookTitle,
+  bookSlug,
+  topicTitle,
   siblingSegments = [],
   onSelectSegment,
   onNextTopic,
   hasNextTopic = false,
+  hideDownloadBar = false,
 }: {
   audio: LessonAudioView;
   teacherName?: string;
   teacherTitle?: string | null;
+  bookTitle?: string | null;
+  bookSlug?: string | null;
+  topicTitle?: string | null;
   siblingSegments?: SiblingAudioSegmentItem[];
   onSelectSegment?: (seg: SiblingAudioSegmentItem) => void;
   onNextTopic?: () => void;
   hasNextTopic?: boolean;
+  hideDownloadBar?: boolean;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -112,10 +125,35 @@ export function RiwaqAudioPlayer({
     [audio.filePath]
   );
 
-  const downloadHref = useMemo(
-    () => getDownloadHref(resolvedSrc, `${audio.title}.mp3`),
-    [resolvedSrc, audio.title]
-  );
+  // Automatically play from local In-App Cache Storage if this audio was saved offline!
+  const [offlineBlobUrl, setOfflineBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    let currentObjUrl: string | null = null;
+
+    const loadCached = async () => {
+      const nextUrl = await getOfflineMediaBlobUrl(resolvedSrc);
+      if (!active) {
+        if (nextUrl) URL.revokeObjectURL(nextUrl);
+        return;
+      }
+      if (currentObjUrl && currentObjUrl !== nextUrl) {
+        URL.revokeObjectURL(currentObjUrl);
+      }
+      currentObjUrl = nextUrl;
+      setOfflineBlobUrl(nextUrl);
+    };
+
+    loadCached();
+    window.addEventListener(OFFLINE_MEDIA_CHANGED_EVENT, loadCached);
+    return () => {
+      active = false;
+      window.removeEventListener(OFFLINE_MEDIA_CHANGED_EVENT, loadCached);
+      if (currentObjUrl) URL.revokeObjectURL(currentObjUrl);
+    };
+  }, [resolvedSrc]);
+
+  const effectiveAudioSrc = offlineBlobUrl ?? resolvedSrc;
 
   // Load persisted speed & volume on mount
   useEffect(() => {
@@ -440,7 +478,6 @@ export function RiwaqAudioPlayer({
   };
 
   const speedPct = ((playbackRate - 0.5) / 1.5) * 100;
-  const fileSizeLabel = formatAudioFileSize(audio.fileSizeBytes);
 
   return (
     <div className="space-y-2.5">
@@ -453,7 +490,7 @@ export function RiwaqAudioPlayer({
         {/* Hidden Native HTML5 Audio Engine */}
         <audio
           ref={audioRef}
-          src={resolvedSrc}
+          src={effectiveAudioSrc}
           preload="metadata"
           onLoadedMetadata={(e) => {
             const el = e.currentTarget;
@@ -579,20 +616,15 @@ export function RiwaqAudioPlayer({
               </button>
             )}
 
-            <a
-              href={downloadHref}
-              download
-              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-white/90 inline-flex items-center gap-1 transition"
-              title="تحميل الملف الصوتي للاستماع بدون إنترنت"
-            >
-              <Download className="w-3 h-3 text-[#E3C582]" />
-              <span className="hidden sm:inline">تحميل</span>
-              {fileSizeLabel && (
-                <span className="text-[10px] font-mono opacity-75" dir="ltr">
-                  ({fileSizeLabel})
-                </span>
-              )}
-            </a>
+            {offlineBlobUrl && (
+              <span
+                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 inline-flex items-center gap-1"
+                title="يعمل الآن من الذاكرة المحلية داخل التطبيق بدون إنترنت"
+              >
+                <CheckCircle2 className="w-3 h-3" />
+                <span>بدون إنترنت</span>
+              </span>
+            )}
           </div>
         </div>
 
@@ -773,14 +805,14 @@ export function RiwaqAudioPlayer({
               <div className="text-xs sm:text-sm font-bold text-amber-300">
                 {loadError}
               </div>
-              <a
-                href={downloadHref}
-                download
-                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white"
+              <button
+                type="button"
+                onClick={() => saveMediaToPhone(resolvedSrc, audio.title, "audio")}
+                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer"
                 style={{ backgroundColor: "var(--gold)" }}
               >
-                تحميل الملف الصوتي مباشرة
-              </a>
+                تنزيل الملف الصوتي داخل الهاتف
+              </button>
             </div>
           )}
         </div>
@@ -1025,6 +1057,28 @@ export function RiwaqAudioPlayer({
           </div>
         </div>
       </div>
+
+      {/* Dual Download Controls: Save Inside App (Offline) + Save to Phone */}
+      {!hideDownloadBar && (
+        <MediaDownloadBar
+          id={`audio:${audio.id}`}
+          kind="audio"
+          itemId={audio.id}
+          mediaUrl={resolvedSrc}
+          title={audio.title}
+          teacherName={teacherName}
+          teacherTitle={teacherTitle}
+          bookTitle={bookTitle}
+          bookSlug={bookSlug}
+          topicTitle={topicTitle}
+          startSeconds={audio.startSeconds}
+          endSeconds={audio.endSeconds}
+          durationSeconds={mediaDuration || audio.durationSeconds}
+          mimeType={audio.mimeType}
+          fileSizeBytes={audio.fileSizeBytes}
+          notes={audio.notes}
+        />
+      )}
 
       {/* Sibling Split-Audio Segments Strip */}
       {siblingSegments.length > 1 && (

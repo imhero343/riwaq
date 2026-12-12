@@ -66,6 +66,8 @@ async function ensureSchema() {
       "sort_order" integer DEFAULT 0 NOT NULL,
       "created_at" timestamp DEFAULT now() NOT NULL
     )`,
+    `ALTER TABLE "lesson_videos" ADD COLUMN IF NOT EXISTS "download_file_path" text`,
+    `ALTER TABLE "lesson_videos" ADD COLUMN IF NOT EXISTS "download_file_size_bytes" bigint`,
     `CREATE INDEX IF NOT EXISTS "lesson_videos_book_idx" ON "lesson_videos" ("book_id")`,
     `CREATE INDEX IF NOT EXISTS "lesson_videos_teacher_idx" ON "lesson_videos" ("teacher_id")`,
     `CREATE INDEX IF NOT EXISTS "lesson_videos_chapter_idx" ON "lesson_videos" ("chapter_id")`,

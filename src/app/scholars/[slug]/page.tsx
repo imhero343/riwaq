@@ -196,6 +196,8 @@ export default async function ScholarProfilePage({
           : "youtube") as VideoSourceType,
         videoUrl: v.videoUrl,
         youtubeId: v.youtubeId,
+        downloadFilePath: v.downloadFilePath,
+        downloadFileSizeBytes: v.downloadFileSizeBytes,
         startSeconds: v.startSeconds,
         endSeconds: v.endSeconds,
         durationSeconds: v.durationSeconds,

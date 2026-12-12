@@ -7,6 +7,7 @@ const ALLOWED_CATEGORIES = new Set<UploadCategory>([
   "covers",
   "supplements",
   "audio",
+  "videos",
 ]);
 
 const MAX_SIZE_BYTES = 500 * 1024 * 1024; // 500MB

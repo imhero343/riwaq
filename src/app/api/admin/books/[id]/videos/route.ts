@@ -30,6 +30,8 @@ const createVideosPayloadSchema = z
     teacherId: z.number().int().positive().optional().nullable(),
     scholarId: z.number().int().positive().optional().nullable(),
     videoUrl: z.string().trim().min(5, "يرجى إدخال رابط فيديو صحيح"),
+    downloadFilePath: z.string().trim().optional().nullable(),
+    downloadFileSizeBytes: z.number().int().nonnegative().optional().nullable(),
     segments: z.array(segmentSchema).min(1, "يرجى إضافة مقطع واحد على الأقل"),
   })
   .refine((d) => Boolean(d.teacherId || d.scholarId), {
@@ -89,6 +91,8 @@ export async function POST(
           teacherId: body?.teacherId,
           scholarId: body?.scholarId,
           videoUrl: body?.videoUrl,
+          downloadFilePath: body?.downloadFilePath ?? null,
+          downloadFileSizeBytes: body?.downloadFileSizeBytes ?? null,
           segments: [
             {
               title: body?.title,
@@ -111,7 +115,14 @@ export async function POST(
       );
     }
 
-    const { teacherId, scholarId, videoUrl, segments } = parsed.data;
+    const {
+      teacherId,
+      scholarId,
+      videoUrl,
+      downloadFilePath,
+      downloadFileSizeBytes,
+      segments,
+    } = parsed.data;
 
     // Resolve teacher on this book — or auto-link a scholar from «المؤلفون والأساتذة»!
     let resolvedTeacher: typeof bookTeachers.$inferSelect | null = null;
@@ -258,6 +269,10 @@ export async function POST(
         sourceType: detected.sourceType,
         videoUrl: detected.normalizedUrl,
         youtubeId: detected.youtubeId,
+        downloadFilePath:
+          downloadFilePath ||
+          (detected.sourceType === "direct" ? detected.normalizedUrl : null),
+        downloadFileSizeBytes: downloadFileSizeBytes ?? null,
         startSeconds: startSec,
         endSeconds: endSec,
         durationSeconds:

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  FolderDown,
   GitBranch,
   Home,
   Menu,
@@ -18,11 +19,23 @@ import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { useI18n } from "./i18n-provider";
 import { cn } from "@/lib/utils";
+import {
+  listOfflineMedia,
+  OFFLINE_MEDIA_CHANGED_EVENT,
+} from "@/lib/offline-media";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [downloadsCount, setDownloadsCount] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setDownloadsCount(listOfflineMedia().length);
+    sync();
+    window.addEventListener(OFFLINE_MEDIA_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(OFFLINE_MEDIA_CHANGED_EVENT, sync);
+  }, []);
 
   if (pathname.startsWith("/admin")) {
     return <>{children}</>;
@@ -33,6 +46,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { href: "/tree", label: t.nav.tree, icon: GitBranch },
     { href: "/sciences", label: t.nav.sciences, icon: BookOpen },
     { href: "/scholars", label: "المؤلفون والأساتذة", icon: Users },
+    { href: "/downloads", label: "التنزيلات", icon: FolderDown },
     { href: "/search", label: t.nav.search, icon: Search },
   ];
 
@@ -68,6 +82,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <span>{item.label}</span>
+                  {item.href === "/downloads" && downloadsCount > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                        active
+                          ? "bg-white/25 text-white"
+                          : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                      }`}
+                    >
+                      {downloadsCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -121,6 +146,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link href="/scholars" className="hover:text-white transition">
                     المؤلفون والأساتذة
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/downloads" className="hover:text-white transition">
+                    تنزيلاتي (بدون إنترنت)
                   </Link>
                 </li>
                 <li>

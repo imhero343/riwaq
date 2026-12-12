@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { getCurrentAdmin } from "@/lib/auth";
 import { ALLOWED_AUDIO_MIME_TYPES } from "@/lib/audio";
+import { ALLOWED_VIDEO_MIME_TYPES } from "@/lib/video";
 
 export async function GET() {
   const admin = await getCurrentAdmin();
@@ -33,18 +34,24 @@ export async function POST(request: NextRequest) {
         if (!admin) {
           throw new Error("غير مصرح برفع الملفات");
         }
-        if (!pathname.startsWith("audio/")) {
-          throw new Error("مسار رفع الصوت غير صالح");
+        const isAudio = pathname.startsWith("audio/");
+        const isVideo = pathname.startsWith("videos/");
+        if (!isAudio && !isVideo) {
+          throw new Error("مسار رفع الملف غير صالح");
         }
 
         return {
-          allowedContentTypes: ALLOWED_AUDIO_MIME_TYPES,
-          maximumSizeInBytes: 300 * 1024 * 1024, // 300 MB direct-to-CDN audio support
+          allowedContentTypes: isVideo
+            ? ALLOWED_VIDEO_MIME_TYPES
+            : ALLOWED_AUDIO_MIME_TYPES,
+          maximumSizeInBytes: isVideo
+            ? 500 * 1024 * 1024 // 500 MB direct-to-CDN video support
+            : 300 * 1024 * 1024, // 300 MB direct-to-CDN audio support
           addRandomSuffix: true,
         };
       },
       onUploadCompleted: async () => {
-        // Client saves the returned blob.url directly via /api/admin/books/[id]/audios
+        // Client saves the returned blob.url directly via book videos/audios API
       },
     });
 
@@ -52,7 +59,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error("Blob client upload token error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "فشل تهيئة رفع الملف الصوتي" },
+      { error: err instanceof Error ? err.message : "فشل تهيئة رفع الملف" },
       { status: 400 }
     );
   }

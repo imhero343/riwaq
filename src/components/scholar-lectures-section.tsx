@@ -202,6 +202,9 @@ export function ScholarLecturesSection({
               video={currentVideo}
               teacherName={scholarName}
               teacherTitle={currentCourse.courseTitle}
+              bookTitle={currentCourse.bookTitle}
+              bookSlug={currentCourse.bookSlug}
+              topicTitle={currentVideo.topicTitle}
             />
           </div>
 
@@ -253,6 +256,9 @@ export function ScholarLecturesSection({
               audio={currentAudio}
               teacherName={scholarName}
               teacherTitle={currentCourse.courseTitle}
+              bookTitle={currentCourse.bookTitle}
+              bookSlug={currentCourse.bookSlug}
+              topicTitle={currentAudio.topicTitle}
               siblingSegments={currentCourse.audios
                 .filter((a) => a.filePath === currentAudio.filePath)
                 .sort((a, b) => a.startSeconds - b.startSeconds)

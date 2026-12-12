@@ -167,6 +167,8 @@ export default async function AdminEditBookPage({
     sourceType: (v.sourceType === "direct" ? "direct" : "youtube") as VideoSourceType,
     videoUrl: v.videoUrl,
     youtubeId: v.youtubeId,
+    downloadFilePath: v.downloadFilePath,
+    downloadFileSizeBytes: v.downloadFileSizeBytes,
     startSeconds: v.startSeconds,
     endSeconds: v.endSeconds,
     durationSeconds: v.durationSeconds,

@@ -350,6 +350,8 @@ export const lessonVideos = pgTable(
     sourceType: text("source_type").notNull().default("youtube"), // 'youtube' | 'direct'
     videoUrl: text("video_url").notNull(),
     youtubeId: text("youtube_id"),
+    downloadFilePath: text("download_file_path"),
+    downloadFileSizeBytes: bigint("download_file_size_bytes", { mode: "number" }),
     startSeconds: integer("start_seconds").notNull().default(0),
     endSeconds: integer("end_seconds"),
     durationSeconds: integer("duration_seconds"),
