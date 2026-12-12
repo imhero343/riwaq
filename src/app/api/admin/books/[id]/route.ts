@@ -26,6 +26,7 @@ const updateBookSchema = z.object({
   description: z.string().optional().nullable(),
   coverPath: z.string().optional().nullable(),
   scienceId: z.number().int().positive().optional().nullable(),
+  authorScholarId: z.number().int().positive().optional().nullable(),
   nodeIds: z.array(z.number().int().positive()).optional(),
   telegramUrl: z.string().optional().nullable(),
   translations: z
@@ -76,6 +77,8 @@ export async function PATCH(
     if (d.description !== undefined) updates.description = d.description?.trim() || null;
     if (d.coverPath !== undefined) updates.coverPath = d.coverPath || null;
     if (d.scienceId !== undefined) updates.scienceId = d.scienceId ?? null;
+    if (d.authorScholarId !== undefined)
+      updates.authorScholarId = d.authorScholarId ?? null;
     if (d.telegramUrl !== undefined) updates.telegramUrl = d.telegramUrl?.trim() || null;
     if (d.translations !== undefined) updates.translations = d.translations;
     if (d.isPublished !== undefined) updates.isPublished = d.isPublished;

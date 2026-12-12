@@ -10,6 +10,7 @@ import {
   Menu,
   Search,
   Settings,
+  Users,
   X,
 } from "lucide-react";
 import { RiwaqLogo } from "./riwaq-logo";
@@ -31,6 +32,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { href: "/", label: t.nav.home, icon: Home },
     { href: "/tree", label: t.nav.tree, icon: GitBranch },
     { href: "/sciences", label: t.nav.sciences, icon: BookOpen },
+    { href: "/scholars", label: "المؤلفون والأساتذة", icon: Users },
     { href: "/search", label: t.nav.search, icon: Search },
   ];
 
@@ -114,6 +116,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link href="/sciences" className="hover:text-white transition">
                     {t.footer.sciencesLink}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/scholars" className="hover:text-white transition">
+                    المؤلفون والأساتذة
                   </Link>
                 </li>
                 <li>

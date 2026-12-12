@@ -64,6 +64,7 @@ export default async function BookDetailPage({
       where: eq(books.slug, decodeURIComponent(slug)),
       with: {
         science: true,
+        authorScholar: true,
         volumes: true,
         supplements: true,
         nodeBooks: true,
@@ -303,9 +304,17 @@ export default async function BookDetailPage({
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] mt-1.5">
                 <span className="inline-flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold)]" />
-                  <span>
-                    {t.book.authorLabel} {book.author}
-                  </span>
+                  <span>{t.book.authorLabel}</span>
+                  {rawBook.authorScholar ? (
+                    <Link
+                      href={`/scholars/${rawBook.authorScholar.slug}`}
+                      className="font-semibold text-[var(--text-main)] hover:text-[var(--gold-dark)] underline decoration-[var(--gold)]/50 underline-offset-4 transition"
+                    >
+                      {book.author}
+                    </Link>
+                  ) : (
+                    <span>{book.author}</span>
+                  )}
                 </span>
                 {book.investigator && (
                   <span>

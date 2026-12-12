@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
-import { BookOpen, GitBranch, Search, Sparkles } from "lucide-react";
+import { BookOpen, GitBranch, Search, Sparkles, Users } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
   curriculumNodes,
   nodeBooks,
+  scholars,
   sciences,
   studyTopics,
 } from "@/db/schema";
+import { getFileUrl } from "@/lib/files";
+import { normalizeScholarRole, SCHOLAR_ROLE_LABELS } from "@/lib/scholars";
 import { buildHierarchyTree, getNodeAncestors } from "@/lib/tree";
 import { getServerLocale } from "@/lib/i18n-server";
 import {
@@ -25,7 +28,7 @@ import { ContinueStudyingStrip } from "@/components/continue-studying-strip";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [locale, rawNodes, allLinks, rawSciences, rawBooks, topicRows] =
+  const [locale, rawNodes, allLinks, rawSciences, rawBooks, topicRows, featuredScholars] =
     await Promise.all([
       getServerLocale(),
       db
@@ -52,6 +55,11 @@ export default async function HomePage() {
       db
         .select({ bookId: studyTopics.bookId, language: studyTopics.language })
         .from(studyTopics),
+      db
+        .select()
+        .from(scholars)
+        .orderBy(desc(scholars.isFeatured), asc(scholars.sortOrder), asc(scholars.id))
+        .limit(8),
     ]);
 
   const t = MESSAGES[locale];
@@ -378,6 +386,61 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* 4. Featured Scholars (Authors & Teachers) */}
+        {featuredScholars.length > 0 && (
+          <section className="riwaq-card p-4 sm:p-6 space-y-5">
+            <SectionHeader
+              title="المؤلفون والأساتذة"
+              subtitle="أعلام المتون الحوزوية وأساتذة التدريس المرئي في المنصة"
+              href="/scholars"
+              icon={<Users className="w-5 h-5" />}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {featuredScholars.map((sc) => {
+                const avatar = getFileUrl(sc.avatarPath);
+                const role = normalizeScholarRole(sc.role);
+                const initials = sc.name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join("");
+                return (
+                  <Link
+                    key={sc.id}
+                    href={`/scholars/${sc.slug}`}
+                    className="group riwaq-pill rounded-2xl p-3.5 flex items-center gap-3 hover:border-[var(--gold)] transition"
+                  >
+                    {avatar ? (
+                      <img
+                        src={avatar}
+                        alt={sc.name}
+                        className="w-11 h-11 rounded-xl object-cover border border-[var(--border-soft)] shrink-0"
+                      />
+                    ) : (
+                      <div
+                        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-classical text-sm font-bold text-[#F0D9A3]"
+                        style={{ backgroundColor: "var(--navy)" }}
+                      >
+                        {initials}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--gold-dark)] truncate">
+                        {sc.name}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)] truncate">
+                        {sc.hawza || sc.title || SCHOLAR_ROLE_LABELS[role]}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   curriculumNodes,
   lessonVideos,
   quizQuestions,
+  scholars,
   sciences,
   studyChapters,
   studyTopics,
@@ -45,6 +46,7 @@ export default async function AdminEditBookPage({
     questionsRows,
     teachersRows,
     videosRows,
+    scholarsDirectoryRows,
   ] = await Promise.all([
     db.query.books.findFirst({
       where: eq(books.id, bookId),
@@ -96,6 +98,15 @@ export default async function AdminEditBookPage({
         asc(lessonVideos.startSeconds),
         asc(lessonVideos.id)
       ),
+    db
+      .select({
+        id: scholars.id,
+        name: scholars.name,
+        title: scholars.title,
+        role: scholars.role,
+      })
+      .from(scholars)
+      .orderBy(asc(scholars.sortOrder), asc(scholars.id)),
   ]);
 
   if (!book) notFound();
@@ -171,6 +182,7 @@ export default async function AdminEditBookPage({
         bookTitle={book.title}
         chapters={adminChapterOptions}
         topics={adminTopicOptions}
+        scholarsDirectory={scholarsDirectoryRows}
         initialTeachers={initialTeachers}
         initialVideos={initialVideos}
       />

@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { books, bookTeachers } from "@/db/schema";
+import { books, bookTeachers, scholars } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
+import { normalizeArabic } from "@/lib/arabic";
+import { slugifyScholarName } from "@/lib/scholars";
 
 const createTeacherSchema = z.object({
+  scholarId: z.number().int().positive().optional().nullable(),
   name: z.string().trim().min(2, "يرجى إدخال اسم الأستاذ (حرفين على الأقل)"),
   title: z.string().trim().optional().nullable(),
   bio: z.string().trim().optional().nullable(),
@@ -75,10 +78,74 @@ export async function POST(
         .where(eq(bookTeachers.bookId, bookId))
     ).length;
 
+    // Resolve or auto-create unified scholar profile so teacher immediately appears in /scholars!
+    let resolvedScholarId: number | null = d.scholarId ?? null;
+    if (resolvedScholarId) {
+      const [sc] = await db
+        .select({ id: scholars.id, role: scholars.role })
+        .from(scholars)
+        .where(eq(scholars.id, resolvedScholarId))
+        .limit(1);
+      if (!sc) {
+        resolvedScholarId = null;
+      } else if (sc.role === "author") {
+        await db
+          .update(scholars)
+          .set({ role: "both", updatedAt: new Date() })
+          .where(eq(scholars.id, sc.id));
+      }
+    }
+
+    if (!resolvedScholarId) {
+      const norm = normalizeArabic(d.name);
+      const [matched] = await db
+        .select({ id: scholars.id, role: scholars.role })
+        .from(scholars)
+        .where(eq(scholars.normalizedName, norm))
+        .limit(1);
+
+      if (matched) {
+        resolvedScholarId = matched.id;
+        if (matched.role === "author") {
+          await db
+            .update(scholars)
+            .set({ role: "both", updatedAt: new Date() })
+            .where(eq(scholars.id, matched.id));
+        }
+      } else {
+        const baseSlug = slugifyScholarName(d.name);
+        let finalSlug = baseSlug;
+        let suffix = 2;
+        while (true) {
+          const [hit] = await db
+            .select({ id: scholars.id })
+            .from(scholars)
+            .where(eq(scholars.slug, finalSlug))
+            .limit(1);
+          if (!hit) break;
+          finalSlug = `${baseSlug}-${suffix++}`;
+        }
+        const [newScholar] = await db
+          .insert(scholars)
+          .values({
+            slug: finalSlug,
+            name: d.name,
+            role: "teacher",
+            title: d.title || null,
+            bio: d.bio || null,
+            youtubeUrl: d.playlistUrl || null,
+            normalizedName: norm,
+          })
+          .returning({ id: scholars.id });
+        resolvedScholarId = newScholar?.id ?? null;
+      }
+    }
+
     const [teacher] = await db
       .insert(bookTeachers)
       .values({
         bookId,
+        scholarId: resolvedScholarId,
         name: d.name,
         title: d.title || null,
         bio: d.bio || null,

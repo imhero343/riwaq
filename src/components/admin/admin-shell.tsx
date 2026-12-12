@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
+  Users,
 } from "lucide-react";
 import { RiwaqLogo } from "@/components/riwaq-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -32,6 +33,7 @@ export function AdminShell({
     { href: "/admin", label: t.admin.navOverview, icon: LayoutDashboard, exact: true },
     { href: "/admin/tree", label: t.admin.navTree, icon: GitBranch, exact: false },
     { href: "/admin/books", label: t.admin.navBooks, icon: BookOpen, exact: false },
+    { href: "/admin/scholars", label: "المؤلفون والأساتذة", icon: Users, exact: false },
     { href: "/admin/taxonomy", label: t.admin.navSciences, icon: Layers, exact: false },
   ];
 

@@ -40,6 +40,13 @@ export interface AdminChapterOption {
   title: string;
 }
 
+export interface AdminScholarOption {
+  id: number;
+  name: string;
+  title: string | null;
+  role: string;
+}
+
 interface SplitRowDraft {
   key: string;
   targetValue: string; // "" | "topic:123" | "chapter:45"
@@ -65,6 +72,7 @@ export function BookVideosManager({
   bookTitle,
   chapters,
   topics,
+  scholarsDirectory = [],
   initialTeachers,
   initialVideos,
 }: {
@@ -72,6 +80,7 @@ export function BookVideosManager({
   bookTitle: string;
   chapters: AdminChapterOption[];
   topics: AdminTopicOption[];
+  scholarsDirectory?: AdminScholarOption[];
   initialTeachers: BookTeacherView[];
   initialVideos: LessonVideoView[];
 }) {
@@ -79,6 +88,7 @@ export function BookVideosManager({
   const [videos, setVideos] = useState<LessonVideoView[]>(initialVideos);
 
   // Teacher Add Form
+  const [pickedScholarId, setPickedScholarId] = useState<string>("");
   const [teacherName, setTeacherName] = useState("");
   const [teacherTitle, setTeacherTitle] = useState("");
   const [teacherPlaylist, setTeacherPlaylist] = useState("");
@@ -194,6 +204,7 @@ export function BookVideosManager({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          scholarId: pickedScholarId ? Number(pickedScholarId) : null,
           name: teacherName.trim(),
           title: teacherTitle.trim() || null,
           playlistUrl: teacherPlaylist.trim() || null,
@@ -205,6 +216,7 @@ export function BookVideosManager({
       const created: BookTeacherView = json.teacher;
       setTeachers((prev) => [...prev, created]);
       if (!selectedTeacherId) setSelectedTeacherId(String(created.id));
+      setPickedScholarId("");
       setTeacherName("");
       setTeacherTitle("");
       setTeacherPlaylist("");
@@ -663,42 +675,76 @@ export function BookVideosManager({
         )}
 
         {/* Add Teacher Form */}
-        <form
-          onSubmit={handleAddTeacher}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2"
-        >
-          <input
-            type="text"
-            value={teacherName}
-            onChange={(e) => setTeacherName(e.target.value)}
-            placeholder="اسم الأستاذ (مثلاً: الشيخ باقر الإيرواني) *"
-            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
-            required
-          />
-          <input
-            type="text"
-            value={teacherTitle}
-            onChange={(e) => setTeacherTitle(e.target.value)}
-            placeholder="الصفة / الحوزة (مثلاً: دروس النجف الأشرف)"
-            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
-          />
-          <input
-            type="url"
-            value={teacherPlaylist}
-            onChange={(e) => setTeacherPlaylist(e.target.value)}
-            placeholder="رابط قائمة التشغيل (اختياري)"
-            dir="ltr"
-            className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
-          />
-          <button
-            type="submit"
-            disabled={savingTeacher}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 disabled:opacity-50"
-            style={{ backgroundColor: "var(--navy)" }}
-          >
-            <UserPlus className="w-4 h-4 text-[#E3C582]" />
-            <span>{savingTeacher ? "جاري الإضافة..." : "إضافة أستاذ للكتاب"}</span>
-          </button>
+        <form onSubmit={handleAddTeacher} className="space-y-2.5 pt-2">
+          {scholarsDirectory.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={pickedScholarId}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setPickedScholarId(val);
+                  if (val) {
+                    const sc = scholarsDirectory.find(
+                      (s) => String(s.id) === val
+                    );
+                    if (sc) {
+                      setTeacherName(sc.name);
+                      if (sc.title) setTeacherTitle(sc.title);
+                    }
+                  }
+                }}
+                className="w-full sm:w-80 riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
+              >
+                <option value="">
+                  — اختر أستاذاً من دليل الأعلام (أو اكتب اسماً جديداً أدناه) —
+                </option>
+                {scholarsDirectory.map((sc) => (
+                  <option key={sc.id} value={sc.id}>
+                    {sc.name}
+                    {sc.title ? ` — ${sc.title}` : ""}
+                  </option>
+                ))}
+              </select>
+              <span className="text-[11px] text-[var(--text-muted)]">
+                أي أستاذ جديد يُضاف هنا يُنشأ له ملف تلقائياً في قسم «المؤلفون والأساتذة»
+              </span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <input
+              type="text"
+              value={teacherName}
+              onChange={(e) => setTeacherName(e.target.value)}
+              placeholder="اسم الأستاذ (مثلاً: الشيخ باقر الإيرواني) *"
+              className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
+              required
+            />
+            <input
+              type="text"
+              value={teacherTitle}
+              onChange={(e) => setTeacherTitle(e.target.value)}
+              placeholder="الصفة / الحوزة (مثلاً: دروس النجف الأشرف)"
+              className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
+            />
+            <input
+              type="url"
+              value={teacherPlaylist}
+              onChange={(e) => setTeacherPlaylist(e.target.value)}
+              placeholder="رابط قائمة التشغيل (اختياري)"
+              dir="ltr"
+              className="riwaq-pill-soft rounded-xl px-3 py-2 text-xs text-[var(--text-main)]"
+            />
+            <button
+              type="submit"
+              disabled={savingTeacher}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 disabled:opacity-50"
+              style={{ backgroundColor: "var(--navy)" }}
+            >
+              <UserPlus className="w-4 h-4 text-[#E3C582]" />
+              <span>{savingTeacher ? "جاري الإضافة..." : "إضافة أستاذ للكتاب"}</span>
+            </button>
+          </div>
         </form>
       </div>
 

@@ -107,6 +107,9 @@ export const books = pgTable(
     scienceId: integer("science_id").references(() => sciences.id, {
       onDelete: "set null",
     }),
+    authorScholarId: integer("author_scholar_id").references(() => scholars.id, {
+      onDelete: "set null",
+    }),
     telegramUrl: text("telegram_url"),
     studyOverview: text("study_overview"),
     translations: jsonb("translations")
@@ -276,6 +279,33 @@ export const quizQuestions = pgTable(
   ]
 );
 
+/* Scholars Directory (Authors & Teaching Lecturers) */
+export const scholars = pgTable(
+  "scholars",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    role: text("role").notNull().default("author"), // 'author' | 'teacher' | 'both'
+    title: text("title"),
+    era: text("era"),
+    hawza: text("hawza"),
+    bio: text("bio"),
+    avatarPath: text("avatar_path"),
+    youtubeUrl: text("youtube_url"),
+    websiteUrl: text("website_url"),
+    normalizedName: text("normalized_name").notNull(),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("scholars_role_idx").on(table.role),
+    index("scholars_norm_name_idx").on(table.normalizedName),
+  ]
+);
+
 /* Teaching Video Lectures & Multi-Teacher System */
 export const bookTeachers = pgTable(
   "book_teachers",
@@ -284,6 +314,9 @@ export const bookTeachers = pgTable(
     bookId: integer("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
+    scholarId: integer("scholar_id").references(() => scholars.id, {
+      onDelete: "set null",
+    }),
     name: text("name").notNull(),
     title: text("title"),
     bio: text("bio"),
@@ -291,7 +324,10 @@ export const bookTeachers = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [index("book_teachers_book_idx").on(table.bookId)]
+  (table) => [
+    index("book_teachers_book_idx").on(table.bookId),
+    index("book_teachers_scholar_idx").on(table.scholarId),
+  ]
 );
 
 export const lessonVideos = pgTable(
@@ -351,6 +387,10 @@ export const booksRelations = relations(books, ({ one, many }) => ({
   science: one(sciences, {
     fields: [books.scienceId],
     references: [sciences.id],
+  }),
+  authorScholar: one(scholars, {
+    fields: [books.authorScholarId],
+    references: [scholars.id],
   }),
   volumes: many(bookVolumes),
   supplements: many(supplements),
@@ -426,10 +466,19 @@ export const quizQuestionsRelations = relations(quizQuestions, ({ one }) => ({
   }),
 }));
 
+export const scholarsRelations = relations(scholars, ({ many }) => ({
+  authoredBooks: many(books),
+  teachingAssignments: many(bookTeachers),
+}));
+
 export const bookTeachersRelations = relations(bookTeachers, ({ one, many }) => ({
   book: one(books, {
     fields: [bookTeachers.bookId],
     references: [books.id],
+  }),
+  scholar: one(scholars, {
+    fields: [bookTeachers.scholarId],
+    references: [scholars.id],
   }),
   videos: many(lessonVideos),
 }));
@@ -462,5 +511,6 @@ export type Supplement = typeof supplements.$inferSelect;
 export type StudyChapter = typeof studyChapters.$inferSelect;
 export type StudyTopic = typeof studyTopics.$inferSelect;
 export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type Scholar = typeof scholars.$inferSelect;
 export type BookTeacher = typeof bookTeachers.$inferSelect;
 export type LessonVideo = typeof lessonVideos.$inferSelect;
