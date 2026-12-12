@@ -155,18 +155,27 @@ export function RiwaqAudioPlayer({
 
   const effectiveAudioSrc = offlineBlobUrl ?? resolvedSrc;
 
-  // Load persisted speed & volume on mount
+  // Load persisted speed & volume on mount (always start audible — never restore 0/muted!)
   useEffect(() => {
     try {
-      const savedSpeed = Number(localStorage.getItem(AUDIO_SPEED_STORAGE_KEY));
-      if (Number.isFinite(savedSpeed) && savedSpeed >= 0.5 && savedSpeed <= 2) {
-        setPlaybackRate(savedSpeed);
-        if (audioRef.current) audioRef.current.playbackRate = savedSpeed;
+      const rawSpeed = localStorage.getItem(AUDIO_SPEED_STORAGE_KEY);
+      if (rawSpeed !== null && rawSpeed !== "") {
+        const savedSpeed = Number(rawSpeed);
+        if (Number.isFinite(savedSpeed) && savedSpeed >= 0.5 && savedSpeed <= 2) {
+          setPlaybackRate(savedSpeed);
+          if (audioRef.current) audioRef.current.playbackRate = savedSpeed;
+        }
       }
-      const savedVol = Number(localStorage.getItem(AUDIO_VOLUME_STORAGE_KEY));
-      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
-        setVolume(savedVol);
-        if (audioRef.current) audioRef.current.volume = savedVol;
+      const rawVol = localStorage.getItem(AUDIO_VOLUME_STORAGE_KEY);
+      if (rawVol !== null && rawVol !== "") {
+        const savedVol = Number(rawVol);
+        if (Number.isFinite(savedVol) && savedVol > 0 && savedVol <= 1) {
+          setVolume(savedVol);
+          if (audioRef.current) {
+            audioRef.current.volume = savedVol;
+            audioRef.current.muted = false;
+          }
+        }
       }
     } catch {
       // ignore storage errors
@@ -303,6 +312,10 @@ export function RiwaqAudioPlayer({
     }
 
     if (el.paused) {
+      if (!isMuted) {
+        el.muted = false;
+        el.volume = volume > 0 ? volume : 1;
+      }
       if (
         clipModeRef.current &&
         el.currentTime < audioDataRef.current.startSeconds - 0.5
@@ -314,7 +327,7 @@ export function RiwaqAudioPlayer({
     } else {
       el.pause();
     }
-  }, [segmentEnded]);
+  }, [segmentEnded, isMuted, volume]);
 
   const resumeFullAudio = useCallback(() => {
     setClipMode(false);
@@ -351,10 +364,12 @@ export function RiwaqAudioPlayer({
     setVolume(clamped);
     const muted = clamped === 0;
     setIsMuted(muted);
-    try {
-      localStorage.setItem(AUDIO_VOLUME_STORAGE_KEY, String(clamped));
-    } catch {
-      // ignore
+    if (clamped > 0) {
+      try {
+        localStorage.setItem(AUDIO_VOLUME_STORAGE_KEY, String(clamped));
+      } catch {
+        // ignore
+      }
     }
     if (audioRef.current) {
       audioRef.current.volume = clamped;

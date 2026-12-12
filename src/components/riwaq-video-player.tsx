@@ -308,17 +308,24 @@ export function RiwaqVideoPlayer({
     isMutedRef.current = isMuted;
   }, [isMuted]);
 
-  // Load persisted speed & volume on mount
+  // Load persisted speed & volume on mount (always start audible — never restore 0/muted!)
   useEffect(() => {
     try {
-      const savedSpeed = Number(localStorage.getItem(SPEED_STORAGE_KEY));
-      if (Number.isFinite(savedSpeed) && savedSpeed >= 0.5 && savedSpeed <= 2) {
-        setPlaybackRate(savedSpeed);
-        setActualRate(savedSpeed);
+      const rawSpeed = localStorage.getItem(SPEED_STORAGE_KEY);
+      if (rawSpeed !== null && rawSpeed !== "") {
+        const savedSpeed = Number(rawSpeed);
+        if (Number.isFinite(savedSpeed) && savedSpeed >= 0.5 && savedSpeed <= 2) {
+          setPlaybackRate(savedSpeed);
+          setActualRate(savedSpeed);
+        }
       }
-      const savedVol = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
-      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
-        setVolume(savedVol);
+      const rawVol = localStorage.getItem(VOLUME_STORAGE_KEY);
+      if (rawVol !== null && rawVol !== "") {
+        const savedVol = Number(rawVol);
+        if (Number.isFinite(savedVol) && savedVol > 0 && savedVol <= 1) {
+          setVolume(savedVol);
+          volumeRef.current = savedVol;
+        }
       }
     } catch {
       // ignore storage errors
@@ -542,6 +549,11 @@ export function RiwaqVideoPlayer({
           setIsPlaying(true);
           isPlayingRef.current = true;
           setIsBuffering(true);
+          if (!isMutedRef.current) {
+            const targetVol = volumeRef.current > 0 ? volumeRef.current : 1;
+            p.unMute?.();
+            p.setVolume?.(Math.round(targetVol * 100));
+          }
           p.playVideo();
         }
       } catch {
@@ -550,6 +562,11 @@ export function RiwaqVideoPlayer({
     } else {
       const el = htmlVideoRef.current;
       if (!el) return;
+      if (!isMutedRef.current) {
+        const targetVol = volumeRef.current > 0 ? volumeRef.current : 1;
+        el.muted = false;
+        el.volume = targetVol;
+      }
       if (segmentEndedRef.current) {
         setSegmentEnded(false);
         segmentEndedRef.current = false;
@@ -717,6 +734,7 @@ export function RiwaqVideoPlayer({
             fs: 0,
             cc_load_policy: 0,
             enablejsapi: 1,
+            mute: 0,
             start: startAt,
             origin: window.location.origin,
           },
@@ -726,8 +744,10 @@ export function RiwaqVideoPlayer({
               const dur = ev.target.getDuration?.() ?? 0;
               if (dur > 0) setMediaDuration(dur);
               try {
-                ev.target.setVolume(Math.round(volumeRef.current * 100));
+                const initVol = volumeRef.current > 0 ? volumeRef.current : 1;
+                ev.target.setVolume(Math.round(initVol * 100));
                 if (isMutedRef.current) ev.target.mute();
+                else ev.target.unMute();
                 applyPlaybackRate(playbackRateRef.current);
                 if (pendingPlayRef.current) {
                   pendingPlayRef.current = false;
@@ -992,12 +1012,16 @@ export function RiwaqVideoPlayer({
   const handleVolumeChange = useCallback((nextVol: number) => {
     const clamped = Math.max(0, Math.min(1, nextVol));
     setVolume(clamped);
+    volumeRef.current = clamped;
     const muted = clamped === 0;
     setIsMuted(muted);
-    try {
-      localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
-    } catch {
-      // ignore
+    isMutedRef.current = muted;
+    if (clamped > 0) {
+      try {
+        localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
+      } catch {
+        // ignore
+      }
     }
     if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
       try {
