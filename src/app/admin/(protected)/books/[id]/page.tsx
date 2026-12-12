@@ -5,6 +5,7 @@ import {
   books,
   bookTeachers,
   curriculumNodes,
+  lessonAudios,
   lessonVideos,
   quizQuestions,
   scholars,
@@ -15,16 +16,17 @@ import {
 import { buildHierarchyTree, flattenTreeForSelect } from "@/lib/tree";
 import { isLocale, type Locale } from "@/lib/i18n";
 import type { BookTeacherView, LessonVideoView, VideoSourceType } from "@/lib/video";
+import type { LessonAudioView } from "@/lib/audio";
 import { BookEditor } from "@/components/admin/book-editor";
 import {
   StudyImportPanel,
   type AdminStudyChapterRow,
 } from "@/components/admin/study-import-panel";
-import {
-  BookVideosManager,
-  type AdminChapterOption,
-  type AdminTopicOption,
+import type {
+  AdminChapterOption,
+  AdminTopicOption,
 } from "@/components/admin/book-videos-manager";
+import { BookMediaTabs } from "@/components/admin/book-media-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +48,7 @@ export default async function AdminEditBookPage({
     questionsRows,
     teachersRows,
     videosRows,
+    audiosRows,
     scholarsDirectoryRows,
   ] = await Promise.all([
     db.query.books.findFirst({
@@ -97,6 +100,15 @@ export default async function AdminEditBookPage({
         asc(lessonVideos.sortOrder),
         asc(lessonVideos.startSeconds),
         asc(lessonVideos.id)
+      ),
+    db
+      .select()
+      .from(lessonAudios)
+      .where(eq(lessonAudios.bookId, bookId))
+      .orderBy(
+        asc(lessonAudios.sortOrder),
+        asc(lessonAudios.startSeconds),
+        asc(lessonAudios.id)
       ),
     db
       .select({
@@ -162,6 +174,23 @@ export default async function AdminEditBookPage({
     sortOrder: v.sortOrder,
   }));
 
+  const initialAudios: LessonAudioView[] = audiosRows.map((a) => ({
+    id: a.id,
+    bookId: a.bookId,
+    teacherId: a.teacherId,
+    chapterId: a.chapterId,
+    topicId: a.topicId,
+    title: a.title,
+    filePath: a.filePath,
+    fileSizeBytes: a.fileSizeBytes,
+    mimeType: a.mimeType,
+    startSeconds: a.startSeconds,
+    endSeconds: a.endSeconds,
+    durationSeconds: a.durationSeconds,
+    notes: a.notes,
+    sortOrder: a.sortOrder,
+  }));
+
   const bookLevelQuestionsByLang: Record<Locale, number> = {
     ar: questionsRows.filter((q) => q.scope === "book" && q.language === "ar").length,
     fa: questionsRows.filter((q) => q.scope === "book" && q.language === "fa").length,
@@ -179,7 +208,7 @@ export default async function AdminEditBookPage({
         sciences={allSciences}
       />
 
-      <BookVideosManager
+      <BookMediaTabs
         bookId={book.id}
         bookTitle={book.title}
         chapters={adminChapterOptions}
@@ -187,6 +216,7 @@ export default async function AdminEditBookPage({
         scholarsDirectory={scholarsDirectoryRows}
         initialTeachers={initialTeachers}
         initialVideos={initialVideos}
+        initialAudios={initialAudios}
       />
 
       <StudyImportPanel

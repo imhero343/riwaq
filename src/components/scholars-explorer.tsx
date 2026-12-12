@@ -6,6 +6,7 @@ import {
   BookOpen,
   Calendar,
   GraduationCap,
+  Headphones,
   MapPin,
   Search,
   Sparkles,
@@ -308,12 +309,19 @@ export function ScholarsExplorer({
                     {sc.videosCount > 0 && (
                       <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
                         <Video className="w-3.5 h-3.5" />
-                        <span>{sc.videosCount} درس مرئي</span>
+                        <span>{sc.videosCount} مرئي</span>
+                      </span>
+                    )}
+                    {(sc.audiosCount ?? 0) > 0 && (
+                      <span className="inline-flex items-center gap-1 text-[var(--gold-dark)]">
+                        <Headphones className="w-3.5 h-3.5" />
+                        <span>{sc.audiosCount} صوتي</span>
                       </span>
                     )}
                     {sc.authoredBooksCount === 0 &&
                       sc.taughtBooksCount === 0 &&
-                      sc.videosCount === 0 && (
+                      sc.videosCount === 0 &&
+                      (sc.audiosCount ?? 0) === 0 && (
                         <span className="text-[var(--text-muted)]">ملف تعريفي</span>
                       )}
                   </div>

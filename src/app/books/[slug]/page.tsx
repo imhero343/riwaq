@@ -8,12 +8,14 @@ import {
   books,
   bookTeachers,
   curriculumNodes,
+  lessonAudios,
   lessonVideos,
   quizQuestions,
   studyChapters,
   studyTopics,
 } from "@/db/schema";
 import type { BookTeacherView, LessonVideoView, VideoSourceType } from "@/lib/video";
+import type { LessonAudioView } from "@/lib/audio";
 import { getFileUrl } from "@/lib/files";
 import { getNodeAncestors } from "@/lib/tree";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -92,6 +94,7 @@ export default async function BookDetailPage({
     allQuestionsRows,
     teachersRows,
     videosRows,
+    audiosRows,
   ] = await Promise.all([
     db
       .select()
@@ -122,6 +125,15 @@ export default async function BookDetailPage({
         asc(lessonVideos.startSeconds),
         asc(lessonVideos.id)
       ),
+    db
+      .select()
+      .from(lessonAudios)
+      .where(eq(lessonAudios.bookId, rawBook.id))
+      .orderBy(
+        asc(lessonAudios.sortOrder),
+        asc(lessonAudios.startSeconds),
+        asc(lessonAudios.id)
+      ),
   ]);
 
   const teachersView: BookTeacherView[] = teachersRows.map((tr) => ({
@@ -149,6 +161,23 @@ export default async function BookDetailPage({
     durationSeconds: v.durationSeconds,
     notes: v.notes,
     sortOrder: v.sortOrder,
+  }));
+
+  const lessonAudiosView: LessonAudioView[] = audiosRows.map((a) => ({
+    id: a.id,
+    bookId: a.bookId,
+    teacherId: a.teacherId,
+    chapterId: a.chapterId,
+    topicId: a.topicId,
+    title: a.title,
+    filePath: a.filePath,
+    fileSizeBytes: a.fileSizeBytes,
+    mimeType: a.mimeType,
+    startSeconds: a.startSeconds,
+    endSeconds: a.endSeconds,
+    durationSeconds: a.durationSeconds,
+    notes: a.notes,
+    sortOrder: a.sortOrder,
   }));
 
   // Pick study content matching user's active locale if imported; otherwise fall back to Arabic (or first available)
@@ -391,6 +420,7 @@ export default async function BookDetailPage({
         studyLanguage={activeStudyLanguage}
         teachers={teachersView}
         lessonVideos={lessonVideosView}
+        lessonAudios={lessonAudiosView}
       />
     </div>
   );

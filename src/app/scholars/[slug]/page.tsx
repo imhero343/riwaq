@@ -16,6 +16,7 @@ import { db } from "@/db";
 import {
   books,
   bookTeachers,
+  lessonAudios,
   lessonVideos,
   scholars,
   studyTopics,
@@ -133,25 +134,35 @@ export default async function ScholarProfilePage({
     };
   });
 
-  // Load videos for this scholar's teaching assignments
+  // Load videos & uploaded audios for this scholar's teaching assignments
   const teacherRowIds = teachingRows.map((tr) => tr.teacherRowId);
-  const videosRaw =
+  const [videosRaw, audiosRaw] =
     teacherRowIds.length > 0
-      ? await db
-          .select()
-          .from(lessonVideos)
-          .where(inArray(lessonVideos.teacherId, teacherRowIds))
-          .orderBy(
-            asc(lessonVideos.sortOrder),
-            asc(lessonVideos.startSeconds),
-            asc(lessonVideos.id)
-          )
-      : [];
+      ? await Promise.all([
+          db
+            .select()
+            .from(lessonVideos)
+            .where(inArray(lessonVideos.teacherId, teacherRowIds))
+            .orderBy(
+              asc(lessonVideos.sortOrder),
+              asc(lessonVideos.startSeconds),
+              asc(lessonVideos.id)
+            ),
+          db
+            .select()
+            .from(lessonAudios)
+            .where(inArray(lessonAudios.teacherId, teacherRowIds))
+            .orderBy(
+              asc(lessonAudios.sortOrder),
+              asc(lessonAudios.startSeconds),
+              asc(lessonAudios.id)
+            ),
+        ])
+      : [[], []];
 
   const linkedTopicIds = [
     ...new Set(
-      videosRaw
-        .map((v) => v.topicId)
+      [...videosRaw.map((v) => v.topicId), ...audiosRaw.map((a) => a.topicId)]
         .filter((id): id is number => id !== null)
     ),
   ];
@@ -191,6 +202,25 @@ export default async function ScholarProfilePage({
         notes: v.notes,
         sortOrder: v.sortOrder,
         topicTitle: v.topicId ? topicTitleMap.get(v.topicId) ?? null : null,
+      })),
+    audios: audiosRaw
+      .filter((a) => a.teacherId === tr.teacherRowId)
+      .map((a) => ({
+        id: a.id,
+        bookId: a.bookId,
+        teacherId: a.teacherId,
+        chapterId: a.chapterId,
+        topicId: a.topicId,
+        title: a.title,
+        filePath: a.filePath,
+        fileSizeBytes: a.fileSizeBytes,
+        mimeType: a.mimeType,
+        startSeconds: a.startSeconds,
+        endSeconds: a.endSeconds,
+        durationSeconds: a.durationSeconds,
+        notes: a.notes,
+        sortOrder: a.sortOrder,
+        topicTitle: a.topicId ? topicTitleMap.get(a.topicId) ?? null : null,
       })),
   }));
 
@@ -304,7 +334,19 @@ export default async function ScholarProfilePage({
                 <span className="px-3.5 py-1.5 rounded-xl text-xs font-semibold riwaq-pill text-[var(--text-main)] inline-flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5 text-[var(--gold)]" />
                   <span>
-                    يُدرّس {coursesView.length} كتاب ({videosRaw.length} درس مرئي)
+                    يُدرّس {coursesView.length} كتاب
+                    {videosRaw.length > 0 || audiosRaw.length > 0
+                      ? ` (${[
+                          videosRaw.length > 0
+                            ? `${videosRaw.length} مرئي`
+                            : null,
+                          audiosRaw.length > 0
+                            ? `${audiosRaw.length} صوتي`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" • ")})`
+                      : ""}
                   </span>
                 </span>
               )}

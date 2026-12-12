@@ -365,6 +365,43 @@ export const lessonVideos = pgTable(
   ]
 );
 
+/* Uploaded Teaching Audio Lectures (Direct site/CDN storage + Multi-Teacher & Multi-Topic Split) */
+export const lessonAudios = pgTable(
+  "lesson_audios",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    teacherId: integer("teacher_id")
+      .notNull()
+      .references(() => bookTeachers.id, { onDelete: "cascade" }),
+    chapterId: integer("chapter_id").references(() => studyChapters.id, {
+      onDelete: "set null",
+    }),
+    topicId: integer("topic_id").references(() => studyTopics.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    filePath: text("file_path").notNull(),
+    fileSizeBytes: bigint("file_size_bytes", { mode: "number" }),
+    mimeType: text("mime_type"),
+    storageProvider: text("storage_provider").notNull().default("local"), // 'local' | 'vercel-blob'
+    startSeconds: integer("start_seconds").notNull().default(0),
+    endSeconds: integer("end_seconds"),
+    durationSeconds: integer("duration_seconds"),
+    notes: text("notes"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("lesson_audios_book_idx").on(table.bookId),
+    index("lesson_audios_teacher_idx").on(table.teacherId),
+    index("lesson_audios_chapter_idx").on(table.chapterId),
+    index("lesson_audios_topic_idx").on(table.topicId),
+  ]
+);
+
 /* Relations */
 export const curriculumNodesRelations = relations(
   curriculumNodes,
@@ -400,6 +437,7 @@ export const booksRelations = relations(books, ({ one, many }) => ({
   quizQuestions: many(quizQuestions),
   teachers: many(bookTeachers),
   lessonVideos: many(lessonVideos),
+  lessonAudios: many(lessonAudios),
 }));
 
 export const nodeBooksRelations = relations(nodeBooks, ({ one }) => ({
@@ -481,6 +519,7 @@ export const bookTeachersRelations = relations(bookTeachers, ({ one, many }) => 
     references: [scholars.id],
   }),
   videos: many(lessonVideos),
+  audios: many(lessonAudios),
 }));
 
 export const lessonVideosRelations = relations(lessonVideos, ({ one }) => ({
@@ -502,6 +541,25 @@ export const lessonVideosRelations = relations(lessonVideos, ({ one }) => ({
   }),
 }));
 
+export const lessonAudiosRelations = relations(lessonAudios, ({ one }) => ({
+  book: one(books, {
+    fields: [lessonAudios.bookId],
+    references: [books.id],
+  }),
+  teacher: one(bookTeachers, {
+    fields: [lessonAudios.teacherId],
+    references: [bookTeachers.id],
+  }),
+  chapter: one(studyChapters, {
+    fields: [lessonAudios.chapterId],
+    references: [studyChapters.id],
+  }),
+  topic: one(studyTopics, {
+    fields: [lessonAudios.topicId],
+    references: [studyTopics.id],
+  }),
+}));
+
 export type CurriculumNode = typeof curriculumNodes.$inferSelect;
 export type Science = typeof sciences.$inferSelect;
 export type Book = typeof books.$inferSelect;
@@ -514,3 +572,4 @@ export type QuizQuestion = typeof quizQuestions.$inferSelect;
 export type Scholar = typeof scholars.$inferSelect;
 export type BookTeacher = typeof bookTeachers.$inferSelect;
 export type LessonVideo = typeof lessonVideos.$inferSelect;
+export type LessonAudio = typeof lessonAudios.$inferSelect;

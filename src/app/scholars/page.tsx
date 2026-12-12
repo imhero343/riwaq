@@ -3,7 +3,13 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { ArrowRight, BookOpen, GraduationCap, Users } from "lucide-react";
 import { db } from "@/db";
-import { books, bookTeachers, lessonVideos, scholars } from "@/db/schema";
+import {
+  books,
+  bookTeachers,
+  lessonAudios,
+  lessonVideos,
+  scholars,
+} from "@/db/schema";
 import {
   normalizeScholarRole,
   type ScholarCardView,
@@ -19,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ScholarsPage() {
-  const [allScholars, publishedBooks, allBookTeachers, allVideos] =
+  const [allScholars, publishedBooks, allBookTeachers, allVideos, allAudios] =
     await Promise.all([
       db
         .select()
@@ -45,6 +51,12 @@ export default async function ScholarsPage() {
           teacherId: lessonVideos.teacherId,
         })
         .from(lessonVideos),
+      db
+        .select({
+          id: lessonAudios.id,
+          teacherId: lessonAudios.teacherId,
+        })
+        .from(lessonAudios),
     ]);
 
   const authoredCountByScholar = new Map<number, number>();
@@ -65,8 +77,17 @@ export default async function ScholarsPage() {
     );
   }
 
+  const audiosCountByTeacherRow = new Map<number, number>();
+  for (const a of allAudios) {
+    audiosCountByTeacherRow.set(
+      a.teacherId,
+      (audiosCountByTeacherRow.get(a.teacherId) ?? 0) + 1
+    );
+  }
+
   const taughtBooksByScholar = new Map<number, Set<number>>();
   const videosCountByScholar = new Map<number, number>();
+  const audiosCountByScholar = new Map<number, number>();
   for (const bt of allBookTeachers) {
     if (bt.scholarId === null) continue;
     if (!taughtBooksByScholar.has(bt.scholarId)) {
@@ -77,6 +98,11 @@ export default async function ScholarsPage() {
       bt.scholarId,
       (videosCountByScholar.get(bt.scholarId) ?? 0) +
         (videosCountByTeacherRow.get(bt.id) ?? 0)
+    );
+    audiosCountByScholar.set(
+      bt.scholarId,
+      (audiosCountByScholar.get(bt.scholarId) ?? 0) +
+        (audiosCountByTeacherRow.get(bt.id) ?? 0)
     );
   }
 
@@ -97,6 +123,7 @@ export default async function ScholarsPage() {
     authoredBooksCount: authoredCountByScholar.get(sc.id) ?? 0,
     taughtBooksCount: taughtBooksByScholar.get(sc.id)?.size ?? 0,
     videosCount: videosCountByScholar.get(sc.id) ?? 0,
+    audiosCount: audiosCountByScholar.get(sc.id) ?? 0,
   }));
 
   const authorsTotal = cards.filter(

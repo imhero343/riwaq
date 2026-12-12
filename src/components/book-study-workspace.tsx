@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FileText,
   GraduationCap,
+  Headphones,
   Maximize2,
   PlayCircle,
   Send,
@@ -29,6 +30,7 @@ import {
   type BookTeacherView,
   type LessonVideoView,
 } from "@/lib/video";
+import type { LessonAudioView, SiblingAudioSegmentItem } from "@/lib/audio";
 import {
   StudyModePanel,
   type StudyChapterView,
@@ -37,6 +39,7 @@ import {
   RiwaqVideoPlayer,
   type SiblingSegmentItem,
 } from "@/components/riwaq-video-player";
+import { RiwaqAudioPlayer } from "@/components/riwaq-audio-player";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
 import { useI18n } from "./i18n-provider";
 
@@ -73,6 +76,7 @@ export function BookStudyWorkspace({
   studyLanguage = "ar",
   teachers = [],
   lessonVideos = [],
+  lessonAudios = [],
 }: {
   bookId: number;
   bookTitle: string;
@@ -85,6 +89,7 @@ export function BookStudyWorkspace({
   studyLanguage?: Locale;
   teachers?: BookTeacherView[];
   lessonVideos?: LessonVideoView[];
+  lessonAudios?: LessonAudioView[];
 }) {
   const { locale, t } = useI18n();
   const sortedVolumes = [...volumes].sort(
@@ -93,10 +98,11 @@ export function BookStudyWorkspace({
   const firstWithPdf = sortedVolumes.findIndex((v) => Boolean(v.pdfPath));
   const hasStudyContent = studyChapters.length > 0;
   const hasVideos = lessonVideos.length > 0;
+  const hasAudios = lessonAudios.length > 0;
 
   const [activeTab, setActiveTab] = useState<
-    "study" | "videos" | "pdf" | "supplements"
-  >(hasStudyContent ? "study" : hasVideos ? "videos" : "pdf");
+    "study" | "videos" | "audios" | "pdf" | "supplements"
+  >(hasStudyContent ? "study" : hasVideos ? "videos" : hasAudios ? "audios" : "pdf");
   const [selectedVolIdx, setSelectedVolIdx] = useState(
     firstWithPdf >= 0 ? firstWithPdf : 0
   );
@@ -113,6 +119,9 @@ export function BookStudyWorkspace({
   );
   const [selectedVideoId, setSelectedVideoId] = useState<number | null>(
     lessonVideos[0]?.id ?? null
+  );
+  const [selectedAudioId, setSelectedAudioId] = useState<number | null>(
+    lessonAudios[0]?.id ?? null
   );
   const [jumpToStudyTopicId, setJumpToStudyTopicId] = useState<number | null>(
     null
@@ -192,6 +201,68 @@ export function BookStudyWorkspace({
         endSeconds: v.endSeconds,
       }));
   }, [activeTabVideo, lessonVideos, topicMap]);
+
+  // Audios Tab Computations
+  const audioTeachersList = useMemo(() => {
+    const ids = new Set(lessonAudios.map((a) => a.teacherId));
+    return teachers.filter((tr) => ids.has(tr.id));
+  }, [teachers, lessonAudios]);
+
+  const activeAudiosTabTeacher = useMemo(() => {
+    if (audioTeachersList.length === 0) return null;
+    if (preferredTeacherId !== null) {
+      const found = audioTeachersList.find((tr) => tr.id === preferredTeacherId);
+      if (found) return found;
+    }
+    return audioTeachersList[0] ?? null;
+  }, [audioTeachersList, preferredTeacherId]);
+
+  const teacherAudios = useMemo(() => {
+    if (!activeAudiosTabTeacher) return lessonAudios;
+    return lessonAudios.filter((a) => a.teacherId === activeAudiosTabTeacher.id);
+  }, [lessonAudios, activeAudiosTabTeacher]);
+
+  const activeTabAudio = useMemo(() => {
+    if (teacherAudios.length === 0) return lessonAudios[0] ?? null;
+    if (selectedAudioId !== null) {
+      const found = teacherAudios.find((a) => a.id === selectedAudioId);
+      if (found) return found;
+    }
+    return teacherAudios[0] ?? null;
+  }, [teacherAudios, lessonAudios, selectedAudioId]);
+
+  const sameTopicAlternateAudioTeachers = useMemo(() => {
+    if (!activeTabAudio?.topicId) return [];
+    const seen = new Set<number>();
+    const list: Array<{ teacher: BookTeacherView; audio: LessonAudioView }> = [];
+    for (const a of lessonAudios) {
+      if (a.topicId === activeTabAudio.topicId && !seen.has(a.teacherId)) {
+        seen.add(a.teacherId);
+        const tr = teacherMap.get(a.teacherId);
+        if (tr) list.push({ teacher: tr, audio: a });
+      }
+    }
+    return list;
+  }, [activeTabAudio, lessonAudios, teacherMap]);
+
+  const tabSiblingAudioSegments: SiblingAudioSegmentItem[] = useMemo(() => {
+    if (!activeTabAudio) return [];
+    return lessonAudios
+      .filter(
+        (a) =>
+          a.teacherId === activeTabAudio.teacherId &&
+          a.filePath === activeTabAudio.filePath
+      )
+      .sort((a, b) => a.startSeconds - b.startSeconds || a.sortOrder - b.sortOrder)
+      .map((a) => ({
+        audioId: a.id,
+        topicId: a.topicId,
+        title: a.title,
+        topicTitle: a.topicId ? topicMap.get(a.topicId)?.title ?? null : null,
+        startSeconds: a.startSeconds,
+        endSeconds: a.endSeconds,
+      }));
+  }, [activeTabAudio, lessonAudios, topicMap]);
 
   const activeVolume = sortedVolumes[selectedVolIdx] ?? null;
   const activePdfUrl = getFileUrl(activeVolume?.pdfPath);
@@ -292,6 +363,22 @@ export function BookStudyWorkspace({
           </button>
         )}
 
+        {hasAudios && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("audios")}
+            className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
+              activeTab === "audios"
+                ? "bg-[var(--gold)] text-white shadow-xs"
+                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+            }`}
+          >
+            <Headphones className="w-4 h-4 shrink-0" />
+            <span>الدروس الصوتية</span>
+            <span className="text-xs opacity-85">({lessonAudios.length})</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab("pdf")}
@@ -359,6 +446,7 @@ export function BookStudyWorkspace({
           studyLanguage={studyLanguage}
           teachers={teachers}
           lessonVideos={lessonVideos}
+          lessonAudios={lessonAudios}
           externalTopicId={jumpToStudyTopicId}
           preferredTeacherId={preferredTeacherId}
           onPreferredTeacherChange={setPreferredTeacherId}
@@ -566,6 +654,218 @@ export function BookStudyWorkspace({
                             {formatSeconds(v.startSeconds)}
                             {v.endSeconds !== null
                               ? `–${formatSeconds(v.endSeconds)}`
+                              : ""}
+                          </span>
+                        )}
+                      </div>
+                      {tp && (
+                        <div className="text-[10px] opacity-80 truncate ps-5">
+                          {tp.title}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 1.6: Dedicated Uploaded Audio Lectures Tab */}
+      {activeTab === "audios" && hasAudios && (
+        <div className="space-y-4">
+          {/* Audio Teachers Selector Bar */}
+          <div className="riwaq-card p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+                  <Headphones className="w-4 h-4 text-[var(--gold)]" />
+                  <span>الدروس الصوتية لكتاب «{bookTitle}»</span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  اختر الأستاذ للاستماع المباشر عبر مشغّل صوت رِواق أو لتحميل الصوتيات والتنقل بين الأساتذة على نفس الموضوع
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-xs font-semibold riwaq-pill text-[var(--gold-dark)]">
+                {audioTeachersList.length} أستاذ • {lessonAudios.length} درس صوتي
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {audioTeachersList.map((tr) => {
+                const count = lessonAudios.filter(
+                  (a) => a.teacherId === tr.id
+                ).length;
+                const isSelected = activeAudiosTabTeacher?.id === tr.id;
+                return (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    onClick={() => {
+                      setPreferredTeacherId(tr.id);
+                      const firstAud = lessonAudios.find(
+                        (a) => a.teacherId === tr.id
+                      );
+                      setSelectedAudioId(firstAud?.id ?? null);
+                    }}
+                    className={`px-4 py-2 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-2 border ${
+                      isSelected
+                        ? "bg-[var(--navy)] text-white border-[var(--navy)] shadow-xs"
+                        : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                    }`}
+                  >
+                    <UserCheck
+                      className={`w-3.5 h-3.5 ${
+                        isSelected ? "text-[#E3C582]" : "text-[var(--gold)]"
+                      }`}
+                    />
+                    <span>{tr.name}</span>
+                    {tr.title && (
+                      <span className="text-[11px] opacity-75 hidden sm:inline">
+                        — {tr.title}
+                      </span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 dark:bg-white/15">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Active Audio Player Column */}
+            <div className="lg:col-span-8 riwaq-card p-4 sm:p-6 space-y-4">
+              {activeTabAudio ? (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)]">
+                        {activeTabAudio.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                        {activeTabAudio.chapterId &&
+                          chapterMap.get(activeTabAudio.chapterId) && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold-dark)] font-semibold">
+                              {chapterMap.get(activeTabAudio.chapterId)!.title}
+                            </span>
+                          )}
+                        {activeTabAudio.topicId &&
+                          topicMap.get(activeTabAudio.topicId) && (
+                            <span>
+                              الموضوع: {topicMap.get(activeTabAudio.topicId)!.title}
+                            </span>
+                          )}
+                      </div>
+                    </div>
+
+                    {activeTabAudio.topicId && hasStudyContent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJumpToStudyTopicId(activeTabAudio.topicId);
+                          setActiveTab("study");
+                        }}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold riwaq-pill hover:border-[var(--gold)] text-[var(--gold-dark)] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>افتح الشرح المكتوب والأسئلة</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick Switch between Teachers explaining THIS SAME topic by Audio */}
+                  {sameTopicAlternateAudioTeachers.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        تبديل الأستاذ الصوتي على نفس الموضوع:
+                      </span>
+                      {sameTopicAlternateAudioTeachers.map(({ teacher, audio }) => {
+                        const isCur = teacher.id === activeTabAudio.teacherId;
+                        return (
+                          <button
+                            key={teacher.id}
+                            type="button"
+                            onClick={() => {
+                              setPreferredTeacherId(teacher.id);
+                              setSelectedAudioId(audio.id);
+                            }}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition border ${
+                              isCur
+                                ? "bg-[var(--gold)] text-white border-[var(--gold)]"
+                                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                            }`}
+                          >
+                            {teacher.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <RiwaqAudioPlayer
+                    audio={activeTabAudio}
+                    teacherName={
+                      teacherMap.get(activeTabAudio.teacherId)?.name
+                    }
+                    teacherTitle={
+                      teacherMap.get(activeTabAudio.teacherId)?.title
+                    }
+                    siblingSegments={tabSiblingAudioSegments}
+                    onSelectSegment={(seg) => setSelectedAudioId(seg.audioId)}
+                  />
+                </>
+              ) : (
+                <div className="text-center py-10 text-xs text-[var(--text-muted)]">
+                  لا توجد دروس صوتية مضافة لهذا الأستاذ بعد.
+                </div>
+              )}
+            </div>
+
+            {/* Audio Lessons Playlist Sidebar */}
+            <aside className="lg:col-span-4 riwaq-card p-4 space-y-3 lg:sticky lg:top-22">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--gold-dark)]">
+                  صوتيات {activeAudiosTabTeacher?.name ?? "الكتاب"}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {teacherAudios.length} درس
+                </span>
+              </div>
+
+              <div className="space-y-1.5 max-h-[64vh] overflow-y-auto pe-1">
+                {teacherAudios.map((a, idx) => {
+                  const isActive = activeTabAudio?.id === a.id;
+                  const tp = a.topicId ? topicMap.get(a.topicId) : null;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => setSelectedAudioId(a.id)}
+                      className={`w-full text-start rounded-2xl px-3 py-2.5 text-xs transition cursor-pointer border space-y-1 ${
+                        isActive
+                          ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold shadow-xs"
+                          : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <Headphones className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
+                            {idx + 1}. {a.title}
+                          </span>
+                        </span>
+                        {(a.startSeconds > 0 || a.endSeconds !== null) && (
+                          <span
+                            dir="ltr"
+                            className="text-[10px] font-mono opacity-85 shrink-0 inline-flex items-center gap-0.5"
+                          >
+                            <Clock className="w-2.5 h-2.5" />
+                            {formatSeconds(a.startSeconds)}
+                            {a.endSeconds !== null
+                              ? `–${formatSeconds(a.endSeconds)}`
                               : ""}
                           </span>
                         )}

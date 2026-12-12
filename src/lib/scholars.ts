@@ -17,6 +17,7 @@ export interface ScholarCardView {
   authoredBooksCount: number;
   taughtBooksCount: number;
   videosCount: number;
+  audiosCount?: number;
 }
 
 export const SCHOLAR_ROLE_LABELS: Record<ScholarRole, string> = {

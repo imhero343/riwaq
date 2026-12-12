@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -77,6 +77,8 @@ export function BookVideosManager({
   scholarsDirectory = [],
   initialTeachers,
   initialVideos,
+  embedded = false,
+  onTeachersChange,
 }: {
   bookId: number;
   bookTitle: string;
@@ -85,9 +87,25 @@ export function BookVideosManager({
   scholarsDirectory?: AdminScholarOption[];
   initialTeachers: BookTeacherView[];
   initialVideos: LessonVideoView[];
+  embedded?: boolean;
+  onTeachersChange?: (teachers: BookTeacherView[]) => void;
 }) {
   const [teachers, setTeachers] = useState<BookTeacherView[]>(initialTeachers);
   const [videos, setVideos] = useState<LessonVideoView[]>(initialVideos);
+
+  useEffect(() => {
+    setTeachers(initialTeachers);
+  }, [initialTeachers]);
+
+  function updateTeachers(
+    updater: (prev: BookTeacherView[]) => BookTeacherView[]
+  ) {
+    setTeachers((prev) => {
+      const next = updater(prev);
+      onTeachersChange?.(next);
+      return next;
+    });
+  }
 
   // Teacher Add Form
   const [pickedScholarId, setPickedScholarId] = useState<string>("");
@@ -241,7 +259,7 @@ export function BookVideosManager({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "فشل إضافة الأستاذ");
       const created: BookTeacherView = json.teacher;
-      setTeachers((prev) =>
+      updateTeachers((prev) =>
         prev.some((t) => t.id === created.id) ? prev : [...prev, created]
       );
       setSelectedTeacherId(`teacher:${created.id}`);
@@ -279,7 +297,7 @@ export function BookVideosManager({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "فشل ربط الأستاذ بالكتاب");
       const created: BookTeacherView = json.teacher;
-      setTeachers((prev) =>
+      updateTeachers((prev) =>
         prev.some((t) => t.id === created.id) ? prev : [...prev, created]
       );
       setSelectedTeacherId(`teacher:${created.id}`);
@@ -307,7 +325,7 @@ export function BookVideosManager({
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "فشل تحديث الأستاذ");
-      setTeachers((prev) =>
+      updateTeachers((prev) =>
         prev.map((t) => (t.id === id ? json.teacher : t))
       );
       setEditingTeacherId(null);
@@ -321,8 +339,8 @@ export function BookVideosManager({
     const count = videos.filter((v) => v.teacherId === t.id).length;
     const ok = window.confirm(
       count > 0
-        ? `سيؤدي حذف الأستاذ «${t.name}» إلى حذف (${count}) فيديو مرتبط به. هل أنت متأكد؟`
-        : `هل تريد حذف الأستاذ «${t.name}»؟`
+        ? `سيؤدي حذف الأستاذ «${t.name}» إلى حذف (${count}) فيديو وكافة صوتياته المرتبطة به. هل أنت متأكد؟`
+        : `هل تريد حذف الأستاذ «${t.name}» (وكافة دروسه المرتبطة بهذا الكتاب)؟`
     );
     if (!ok) return;
     try {
@@ -333,7 +351,7 @@ export function BookVideosManager({
         const json = await res.json().catch(() => ({}));
         throw new Error(json.error || "فشل حذف الأستاذ");
       }
-      setTeachers((prev) => prev.filter((item) => item.id !== t.id));
+      updateTeachers((prev) => prev.filter((item) => item.id !== t.id));
       setVideos((prev) => prev.filter((v) => v.teacherId !== t.id));
       if (selectedTeacherId === `teacher:${t.id}`) {
         const nextFirst = teachers.find((item) => item.id !== t.id);
@@ -459,7 +477,7 @@ export function BookVideosManager({
 
       if (json.teacher) {
         const resolvedTeacher: BookTeacherView = json.teacher;
-        setTeachers((prev) =>
+        updateTeachers((prev) =>
           prev.some((t) => t.id === resolvedTeacher.id)
             ? prev
             : [...prev, resolvedTeacher]
@@ -594,7 +612,9 @@ export function BookVideosManager({
   }
 
   return (
-    <section className="riwaq-card p-5 sm:p-6 space-y-6">
+    <section
+      className={embedded ? "space-y-6" : "riwaq-card p-5 sm:p-6 space-y-6"}
+    >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-soft)]">
         <div>

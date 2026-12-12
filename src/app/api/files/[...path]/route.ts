@@ -15,8 +15,16 @@ const MIME_MAP: Record<string, string> = {
   ".gif": "image/gif",
   ".mp3": "audio/mpeg",
   ".m4a": "audio/mp4",
+  ".mp4": "audio/mp4",
+  ".aac": "audio/aac",
   ".ogg": "audio/ogg",
+  ".oga": "audio/ogg",
+  ".opus": "audio/opus",
   ".wav": "audio/wav",
+  ".webm": "audio/webm",
+  ".flac": "audio/flac",
+  ".amr": "audio/amr",
+  ".3gp": "audio/3gpp",
 };
 
 async function findExistingFile(relativePath: string): Promise<string | null> {

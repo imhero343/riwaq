@@ -12,6 +12,7 @@ import {
   FileText,
   Globe,
   GraduationCap,
+  Headphones,
   List,
   ListChecks,
   PlayCircle,
@@ -27,6 +28,7 @@ import {
   RiwaqVideoPlayer,
   type SiblingSegmentItem,
 } from "./riwaq-video-player";
+import { RiwaqAudioPlayer } from "./riwaq-audio-player";
 import { useI18n } from "./i18n-provider";
 import { getLocaleDir, LOCALE_META, type Locale } from "@/lib/i18n";
 import {
@@ -34,6 +36,7 @@ import {
   type BookTeacherView,
   type LessonVideoView,
 } from "@/lib/video";
+import type { LessonAudioView, SiblingAudioSegmentItem } from "@/lib/audio";
 
 export interface StudyTopicView {
   id: number;
@@ -94,6 +97,7 @@ export function StudyModePanel({
   studyLanguage = "ar",
   teachers = [],
   lessonVideos = [],
+  lessonAudios = [],
   externalTopicId = null,
   preferredTeacherId = null,
   onPreferredTeacherChange,
@@ -107,6 +111,7 @@ export function StudyModePanel({
   studyLanguage?: Locale;
   teachers?: BookTeacherView[];
   lessonVideos?: LessonVideoView[];
+  lessonAudios?: LessonAudioView[];
   externalTopicId?: number | null;
   preferredTeacherId?: number | null;
   onPreferredTeacherChange?: (teacherId: number) => void;
@@ -140,6 +145,10 @@ export function StudyModePanel({
     null
   );
   const [showVideoBox, setShowVideoBox] = useState(true);
+  const [selectedPartAudioId, setSelectedPartAudioId] = useState<number | null>(
+    null
+  );
+  const [showAudioBox, setShowAudioBox] = useState(true);
 
   const storageKey = `riwaq-study-progress-${bookId}`;
   const lastTopicKey = `riwaq-study-last-topic-${bookId}`;
@@ -291,6 +300,16 @@ export function StudyModePanel({
     return m;
   }, [lessonVideos]);
 
+  const topicAudioCountMap = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const a of lessonAudios) {
+      if (a.topicId !== null) {
+        m.set(a.topicId, (m.get(a.topicId) ?? 0) + 1);
+      }
+    }
+    return m;
+  }, [lessonAudios]);
+
   const teacherMap = useMemo(
     () => new Map(teachers.map((tr) => [tr.id, tr])),
     [teachers]
@@ -376,9 +395,85 @@ export function StudyModePanel({
     }));
   }, [activeVideo, lessonVideos, topicTitleMap]);
 
+  // Audios matching the currently selected topic (or fallback chapter-level audios)
+  const { matchingAudios, isChapterFallbackAudio } = useMemo(() => {
+    if (!selectedTopic) {
+      return { matchingAudios: [] as LessonAudioView[], isChapterFallbackAudio: false };
+    }
+    const direct = lessonAudios.filter((a) => a.topicId === selectedTopic.id);
+    if (direct.length > 0) {
+      return { matchingAudios: direct, isChapterFallbackAudio: false };
+    }
+    if (selectedChapter) {
+      const chLevel = lessonAudios.filter(
+        (a) => a.topicId === null && a.chapterId === selectedChapter.id
+      );
+      if (chLevel.length > 0) {
+        return { matchingAudios: chLevel, isChapterFallbackAudio: true };
+      }
+    }
+    return { matchingAudios: [] as LessonAudioView[], isChapterFallbackAudio: false };
+  }, [lessonAudios, selectedTopic, selectedChapter]);
+
+  const lessonAudioTeachers = useMemo(() => {
+    const seen = new Set<number>();
+    const list: BookTeacherView[] = [];
+    for (const a of matchingAudios) {
+      if (!seen.has(a.teacherId)) {
+        seen.add(a.teacherId);
+        const tr = teacherMap.get(a.teacherId);
+        if (tr) list.push(tr);
+      }
+    }
+    return list;
+  }, [matchingAudios, teacherMap]);
+
+  const activeAudioTeacher = useMemo(() => {
+    if (lessonAudioTeachers.length === 0) return null;
+    if (localTeacherId !== null) {
+      const found = lessonAudioTeachers.find((tr) => tr.id === localTeacherId);
+      if (found) return found;
+    }
+    return lessonAudioTeachers[0] ?? null;
+  }, [lessonAudioTeachers, localTeacherId]);
+
+  const activeTeacherAudioParts = useMemo(() => {
+    if (!activeAudioTeacher) return [];
+    return matchingAudios.filter((a) => a.teacherId === activeAudioTeacher.id);
+  }, [matchingAudios, activeAudioTeacher]);
+
+  const activeAudio = useMemo(() => {
+    if (activeTeacherAudioParts.length === 0) return null;
+    if (selectedPartAudioId !== null) {
+      const found = activeTeacherAudioParts.find((a) => a.id === selectedPartAudioId);
+      if (found) return found;
+    }
+    return activeTeacherAudioParts[0] ?? null;
+  }, [activeTeacherAudioParts, selectedPartAudioId]);
+
+  const siblingAudioSegments: SiblingAudioSegmentItem[] = useMemo(() => {
+    if (!activeAudio) return [];
+    return lessonAudios
+      .filter(
+        (a) =>
+          a.teacherId === activeAudio.teacherId &&
+          a.filePath === activeAudio.filePath
+      )
+      .sort((a, b) => a.startSeconds - b.startSeconds || a.sortOrder - b.sortOrder)
+      .map((a) => ({
+        audioId: a.id,
+        topicId: a.topicId,
+        title: a.title,
+        topicTitle: a.topicId ? topicTitleMap.get(a.topicId) ?? null : null,
+        startSeconds: a.startSeconds,
+        endSeconds: a.endSeconds,
+      }));
+  }, [activeAudio, lessonAudios, topicTitleMap]);
+
   // Reset chosen part when switching topic
   useEffect(() => {
     setSelectedPartVideoId(null);
+    setSelectedPartAudioId(null);
   }, [selectedTopic?.id]);
 
   const filteredChapters = useMemo(() => {
@@ -617,6 +712,16 @@ export function StudyModePanel({
                                       : "text-[var(--gold)]"
                                   }`}
                                   aria-label="يتوفر شرح مرئي"
+                                />
+                              )}
+                              {(topicAudioCountMap.get(tp.id) ?? 0) > 0 && (
+                                <Headphones
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    isSelected
+                                      ? "text-white"
+                                      : "text-[var(--gold)]"
+                                  }`}
+                                  aria-label="يتوفر شرح صوتي"
                                 />
                               )}
                               {tp.pageStart
@@ -1029,6 +1134,143 @@ export function StudyModePanel({
                           selectTopicAndScroll(seg.topicId, false);
                         } else {
                           setSelectedPartVideoId(seg.videoId);
+                        }
+                      }}
+                      hasNextTopic={
+                        selectedTopicIndex >= 0 &&
+                        selectedTopicIndex < allTopics.length - 1
+                      }
+                      onNextTopic={() => {
+                        if (
+                          selectedTopicIndex >= 0 &&
+                          selectedTopicIndex < allTopics.length - 1
+                        ) {
+                          markTopicCompleted(selectedTopic.id);
+                          selectTopicAndScroll(
+                            allTopics[selectedTopicIndex + 1]!.id,
+                            true
+                          );
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* In-Topic Uploaded Audio Lectures (Multi-Teacher + Multi-Topic Split) */}
+              {activeAudio && activeAudioTeacher && (
+                <div className="rounded-3xl p-4 sm:p-5 border border-[var(--gold)]/35 bg-[var(--gold-soft)]/35 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white"
+                        style={{ backgroundColor: "var(--navy)" }}
+                      >
+                        <Headphones className="w-3.5 h-3.5 text-[#E3C582]" />
+                        <span>
+                          {isChapterFallbackAudio
+                            ? "الشرح الصوتي للفصل"
+                            : "الشرح الصوتي للموضوع"}
+                        </span>
+                      </span>
+                      {lessonAudioTeachers.length > 1 && (
+                        <span className="text-[11px] font-semibold text-[var(--gold-dark)]">
+                          يتوفر ({lessonAudioTeachers.length}) أساتذة لهذا الموضوع — اختر الأستاذ:
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAudioBox((s) => !s)}
+                      className="px-3 py-1 rounded-full text-[11px] font-semibold riwaq-pill text-[var(--text-muted)] hover:border-[var(--gold)] cursor-pointer transition"
+                    >
+                      {showAudioBox ? "إخفاء مشغّل الصوت" : "إظهار مشغّل الصوت"}
+                    </button>
+                  </div>
+
+                  {/* Multi-Teacher Audio Switcher */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {lessonAudioTeachers.map((tr) => {
+                      const isActive = tr.id === activeAudioTeacher.id;
+                      return (
+                        <button
+                          key={tr.id}
+                          type="button"
+                          onClick={() => {
+                            chooseTeacher(tr.id);
+                            setSelectedPartAudioId(null);
+                          }}
+                          className={`px-3.5 py-1.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 border ${
+                            isActive
+                              ? "bg-[var(--gold)] text-white border-[var(--gold)] shadow-xs"
+                              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                          }`}
+                        >
+                          <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span>{tr.name}</span>
+                          {tr.title && (
+                            <span
+                              className={`text-[10px] hidden sm:inline ${
+                                isActive ? "text-white/85" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              ({tr.title})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Multiple Audio Parts Switcher */}
+                  {activeTeacherAudioParts.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        المقاطع الصوتية:
+                      </span>
+                      {activeTeacherAudioParts.map((part, pIdx) => {
+                        const isPartActive = part.id === activeAudio.id;
+                        return (
+                          <button
+                            key={part.id}
+                            type="button"
+                            onClick={() => setSelectedPartAudioId(part.id)}
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold transition cursor-pointer border inline-flex items-center gap-1 ${
+                              isPartActive
+                                ? "bg-[var(--navy)] text-white border-[var(--navy)]"
+                                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                            }`}
+                          >
+                            <span>
+                              {pIdx + 1}. {part.title}
+                            </span>
+                            {(part.startSeconds > 0 || part.endSeconds !== null) && (
+                              <span className="text-[10px] opacity-75 font-mono" dir="ltr">
+                                ({formatSeconds(part.startSeconds)}
+                                {part.endSeconds !== null
+                                  ? `–${formatSeconds(part.endSeconds)}`
+                                  : ""}
+                                )
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {showAudioBox && (
+                    <RiwaqAudioPlayer
+                      audio={activeAudio}
+                      teacherName={activeAudioTeacher.name}
+                      teacherTitle={activeAudioTeacher.title}
+                      siblingSegments={siblingAudioSegments}
+                      onSelectSegment={(seg) => {
+                        if (seg.topicId && seg.topicId !== selectedTopic.id) {
+                          selectTopicAndScroll(seg.topicId, false);
+                        } else {
+                          setSelectedPartAudioId(seg.audioId);
                         }
                       }}
                       hasNextTopic={
