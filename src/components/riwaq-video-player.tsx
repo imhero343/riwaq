@@ -165,7 +165,6 @@ export function RiwaqVideoPlayer({
   const isClipped = video.startSeconds > 0 || video.endSeconds !== null;
   const [clipMode, setClipMode] = useState<boolean>(isClipped);
   const [hasStarted, setHasStarted] = useState(false);
-  const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [segmentEnded, setSegmentEnded] = useState(false);
@@ -202,14 +201,29 @@ export function RiwaqVideoPlayer({
   });
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+  const hasStartedRef = useRef(false);
   const isPlayingRef = useRef(false);
+  const segmentEndedRef = useRef(false);
   const clipModeRef = useRef(clipMode);
   const videoRef = useRef(video);
   const playbackRateRef = useRef(playbackRate);
+  const volumeRef = useRef(volume);
+  const isMutedRef = useRef(isMuted);
+  const pendingPlayRef = useRef(false);
+  const userPausedAtRef = useRef(0);
+  const userPlayedAtRef = useRef(0);
+  const lastPolledTimeRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    hasStartedRef.current = hasStarted;
+  }, [hasStarted]);
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
+  useEffect(() => {
+    segmentEndedRef.current = segmentEnded;
+  }, [segmentEnded]);
   useEffect(() => {
     clipModeRef.current = clipMode;
   }, [clipMode]);
@@ -219,6 +233,12 @@ export function RiwaqVideoPlayer({
   useEffect(() => {
     playbackRateRef.current = playbackRate;
   }, [playbackRate]);
+  useEffect(() => {
+    volumeRef.current = volume;
+  }, [volume]);
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
 
   // Load persisted speed & volume on mount
   useEffect(() => {
@@ -244,6 +264,7 @@ export function RiwaqVideoPlayer({
     setSegmentEnded(false);
     setLoadError(null);
     setSpeedOpen(false);
+    lastPolledTimeRef.current = null;
 
     // Check saved resume position within this segment
     let initialPos = video.startSeconds;
@@ -343,18 +364,30 @@ export function RiwaqVideoPlayer({
       const clamped = Math.max(minT, Math.min(maxT, targetSeconds));
 
       setSegmentEnded(false);
+      segmentEndedRef.current = false;
       setCurrentTime(clamped);
+      lastPolledTimeRef.current = clamped;
 
       if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
         try {
-          ytPlayerRef.current.seekTo(clamped, true);
-          if (autoPlayIfEnded) ytPlayerRef.current.playVideo();
+          ytPlayerRef.current.seekTo?.(clamped, true);
+          if (autoPlayIfEnded) {
+            userPlayedAtRef.current = Date.now();
+            userPausedAtRef.current = 0;
+            setHasStarted(true);
+            hasStartedRef.current = true;
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            ytPlayerRef.current.playVideo?.();
+          }
         } catch {
           // ignore
         }
       } else if (htmlVideoRef.current) {
         htmlVideoRef.current.currentTime = clamped;
         if (autoPlayIfEnded) {
+          setHasStarted(true);
+          hasStartedRef.current = true;
           htmlVideoRef.current.play().catch(() => {});
         }
       }
@@ -362,24 +395,85 @@ export function RiwaqVideoPlayer({
     [mediaDuration]
   );
 
-  const togglePlay = useCallback(() => {
-    setSpeedOpen(false);
+  const resumeFullVideo = useCallback(() => {
+    setClipMode(false);
+    clipModeRef.current = false;
+    setSegmentEnded(false);
+    segmentEndedRef.current = false;
     setHasStarted(true);
+    hasStartedRef.current = true;
+    userPlayedAtRef.current = Date.now();
+    userPausedAtRef.current = 0;
 
     if (videoRef.current.sourceType === "youtube") {
       const p = ytPlayerRef.current;
-      if (!p) return;
+      if (!p || typeof p.playVideo !== "function") {
+        pendingPlayRef.current = true;
+        setIsBuffering(true);
+        return;
+      }
+      setIsPlaying(true);
+      isPlayingRef.current = true;
       try {
-        if (segmentEnded) {
+        p.playVideo();
+      } catch {
+        // ignore
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.play().catch(() => {});
+    }
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    setSpeedOpen(false);
+    setHasStarted(true);
+    hasStartedRef.current = true;
+
+    if (videoRef.current.sourceType === "youtube") {
+      const p = ytPlayerRef.current;
+      if (!p || typeof p.playVideo !== "function") {
+        pendingPlayRef.current = true;
+        userPlayedAtRef.current = Date.now();
+        userPausedAtRef.current = 0;
+        setIsPlaying(true);
+        isPlayingRef.current = true;
+        setIsBuffering(true);
+        return;
+      }
+      try {
+        if (segmentEndedRef.current) {
+          const restartAt = clipModeRef.current
+            ? videoRef.current.startSeconds
+            : 0;
           setSegmentEnded(false);
-          p.seekTo(clipModeRef.current ? videoRef.current.startSeconds : 0, true);
+          segmentEndedRef.current = false;
+          userPlayedAtRef.current = Date.now();
+          userPausedAtRef.current = 0;
+          lastPolledTimeRef.current = restartAt;
+          setCurrentTime(restartAt);
+          setIsPlaying(true);
+          isPlayingRef.current = true;
+          setIsBuffering(true);
+          p.seekTo(restartAt, true);
           p.playVideo();
           return;
         }
         const st = p.getPlayerState?.();
-        if (st === 1) {
+        if (st === 1 || isPlayingRef.current) {
+          userPausedAtRef.current = Date.now();
+          userPlayedAtRef.current = 0;
+          pendingPlayRef.current = false;
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+          setIsBuffering(false);
+          setControlsVisible(true);
           p.pauseVideo();
         } else {
+          userPlayedAtRef.current = Date.now();
+          userPausedAtRef.current = 0;
+          setIsPlaying(true);
+          isPlayingRef.current = true;
+          setIsBuffering(true);
           p.playVideo();
         }
       } catch {
@@ -388,8 +482,9 @@ export function RiwaqVideoPlayer({
     } else {
       const el = htmlVideoRef.current;
       if (!el) return;
-      if (segmentEnded) {
+      if (segmentEndedRef.current) {
         setSegmentEnded(false);
+        segmentEndedRef.current = false;
         el.currentTime = clipModeRef.current ? videoRef.current.startSeconds : 0;
         el.play().catch(() => {});
         return;
@@ -400,7 +495,7 @@ export function RiwaqVideoPlayer({
         el.pause();
       }
     }
-  }, [segmentEnded]);
+  }, []);
 
   const seekBySeconds = useCallback(
     (delta: number, showVisualSide?: "left" | "right") => {
@@ -449,7 +544,10 @@ export function RiwaqVideoPlayer({
       return;
     }
 
-    let cancelled = false;
+    // effectAborted ONLY guards the async API load before YT.Player creation;
+    // persistent YT.Player callbacks MUST check mountedRef.current so they never
+    // go dead when switching topics/segments via the fast path or in StrictMode!
+    let effectAborted = false;
     const targetYtId = video.youtubeId;
     const startAt = video.startSeconds;
 
@@ -458,10 +556,26 @@ export function RiwaqVideoPlayer({
       if (loadedYoutubeIdRef.current === targetYtId) {
         // Same YouTube video split into another topic -> instant jump!
         try {
-          ytPlayerRef.current.seekTo(startAt, true);
-          if (hasStarted) ytPlayerRef.current.playVideo();
+          lastPolledTimeRef.current = startAt;
+          if (hasStartedRef.current) {
+            userPlayedAtRef.current = Date.now();
+            userPausedAtRef.current = 0;
+            setSegmentEnded(false);
+            segmentEndedRef.current = false;
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            ytPlayerRef.current.seekTo?.(startAt, true);
+            ytPlayerRef.current.playVideo?.();
+          } else {
+            setIsPlaying(false);
+            isPlayingRef.current = false;
+            setIsBuffering(false);
+            ytPlayerRef.current.cueVideoById?.({
+              videoId: targetYtId,
+              startSeconds: startAt,
+            });
+          }
           applyPlaybackRate(playbackRateRef.current);
-          setIsReady(true);
         } catch {
           // ignore
         }
@@ -469,15 +583,25 @@ export function RiwaqVideoPlayer({
       } else {
         // Switching to a different teacher's YouTube video -> loadVideoById smoothly!
         loadedYoutubeIdRef.current = targetYtId;
-        setIsBuffering(true);
+        lastPolledTimeRef.current = startAt;
         try {
-          if (hasStarted) {
-            ytPlayerRef.current.loadVideoById({
+          if (hasStartedRef.current) {
+            setIsBuffering(true);
+            userPlayedAtRef.current = Date.now();
+            userPausedAtRef.current = 0;
+            setSegmentEnded(false);
+            segmentEndedRef.current = false;
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            ytPlayerRef.current.loadVideoById?.({
               videoId: targetYtId,
               startSeconds: startAt,
             });
           } else {
-            ytPlayerRef.current.cueVideoById({
+            setIsPlaying(false);
+            isPlayingRef.current = false;
+            setIsBuffering(false);
+            ytPlayerRef.current.cueVideoById?.({
               videoId: targetYtId,
               startSeconds: startAt,
             });
@@ -491,11 +615,17 @@ export function RiwaqVideoPlayer({
     }
 
     // First-time mount of YouTube player
-    setIsReady(false);
     setLoadError(null);
     loadYouTubeIframeApi()
       .then((YT) => {
-        if (cancelled || !ytHostRef.current) return;
+        if (
+          effectAborted ||
+          !mountedRef.current ||
+          !ytHostRef.current ||
+          ytPlayerRef.current
+        ) {
+          return;
+        }
         ytHostRef.current.innerHTML = "";
         const innerMount = document.createElement("div");
         innerMount.style.width = "100%";
@@ -524,33 +654,47 @@ export function RiwaqVideoPlayer({
           },
           events: {
             onReady: (ev) => {
-              if (cancelled) return;
-              setIsReady(true);
+              if (!mountedRef.current) return;
               const dur = ev.target.getDuration?.() ?? 0;
               if (dur > 0) setMediaDuration(dur);
               try {
-                ev.target.setVolume(Math.round(volume * 100));
-                if (isMuted) ev.target.mute();
+                ev.target.setVolume(Math.round(volumeRef.current * 100));
+                if (isMutedRef.current) ev.target.mute();
                 applyPlaybackRate(playbackRateRef.current);
+                if (pendingPlayRef.current) {
+                  pendingPlayRef.current = false;
+                  userPlayedAtRef.current = Date.now();
+                  userPausedAtRef.current = 0;
+                  setHasStarted(true);
+                  hasStartedRef.current = true;
+                  setIsPlaying(true);
+                  isPlayingRef.current = true;
+                  ev.target.playVideo();
+                }
               } catch {
                 // ignore
               }
             },
             onStateChange: (ev) => {
-              if (cancelled) return;
+              if (!mountedRef.current) return;
               const st = ev.data;
               if (st === 1) {
                 // PLAYING
+                userPausedAtRef.current = 0;
                 setHasStarted(true);
+                hasStartedRef.current = true;
                 setIsPlaying(true);
+                isPlayingRef.current = true;
                 setIsBuffering(false);
                 setSegmentEnded(false);
+                segmentEndedRef.current = false;
                 const dur = ev.target.getDuration?.() ?? 0;
                 if (dur > 0) setMediaDuration(dur);
                 applyPlaybackRate(playbackRateRef.current);
               } else if (st === 2) {
                 // PAUSED
                 setIsPlaying(false);
+                isPlayingRef.current = false;
                 setIsBuffering(false);
                 setControlsVisible(true);
               } else if (st === 3) {
@@ -559,19 +703,23 @@ export function RiwaqVideoPlayer({
               } else if (st === 0) {
                 // ENDED
                 setIsPlaying(false);
+                isPlayingRef.current = false;
                 setIsBuffering(false);
                 setSegmentEnded(true);
+                segmentEndedRef.current = true;
                 setControlsVisible(true);
               }
             },
             onPlaybackRateChange: (ev) => {
-              if (!cancelled && Number.isFinite(ev.data)) {
+              if (mountedRef.current && Number.isFinite(ev.data)) {
                 setActualRate(ev.data);
               }
             },
             onError: () => {
-              if (!cancelled) {
+              if (mountedRef.current) {
                 setIsBuffering(false);
+                setIsPlaying(false);
+                isPlayingRef.current = false;
                 setLoadError(
                   "تعذّر تشغيل فيديو يوتيوب (قد يكون الرابط خاصاً أو تم تعطيل التضمين على هذا الفيديو)."
                 );
@@ -581,20 +729,22 @@ export function RiwaqVideoPlayer({
         });
       })
       .catch(() => {
-        if (!cancelled) {
+        if (!effectAborted && mountedRef.current) {
           setLoadError("تعذّر تحميل مشغّل يوتيوب، تحقق من اتصالك بالإنترنت.");
         }
       });
 
     return () => {
-      cancelled = true;
+      effectAborted = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video.sourceType, video.youtubeId, video.startSeconds]);
 
   // Destroy YouTube player cleanly on component unmount
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (ytPlayerRef.current) {
         try {
           ytPlayerRef.current.destroy();
@@ -610,7 +760,7 @@ export function RiwaqVideoPlayer({
     };
   }, []);
 
-  // Poll YouTube time & buffered progress + enforce segment end boundary + save resume time
+  // Poll YouTube state, time & buffered progress + enforce segment end boundary + save resume time
   useEffect(() => {
     if (video.sourceType !== "youtube") return;
     let tickCount = 0;
@@ -618,16 +768,81 @@ export function RiwaqVideoPlayer({
       const p = ytPlayerRef.current;
       if (!p) return;
       try {
+        const st = p.getPlayerState?.();
         const t = p.getCurrentTime?.();
         const dur = p.getDuration?.();
         const frac = p.getVideoLoadedFraction?.();
+        const now = Date.now();
+        const recentlyClickedPlay = now - userPlayedAtRef.current < 1500;
+        const recentlyPaused = now - userPausedAtRef.current < 900;
+
         if (Number.isFinite(dur) && dur > 0) setMediaDuration(dur);
         if (Number.isFinite(frac)) setBufferedRatio(frac);
+
+        // Authoritative sync with YouTube player state
+        if (st === 1) {
+          if (!recentlyPaused) {
+            setHasStarted(true);
+            hasStartedRef.current = true;
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            setIsBuffering(false);
+            setSegmentEnded(false);
+            segmentEndedRef.current = false;
+          }
+        } else if (st === 3) {
+          if (!recentlyPaused) {
+            setIsBuffering(true);
+          }
+        } else if (st === 2) {
+          if (!recentlyClickedPlay) {
+            setIsPlaying(false);
+            isPlayingRef.current = false;
+            setIsBuffering(false);
+          }
+        } else if (st === 0) {
+          if (!recentlyClickedPlay) {
+            setIsPlaying(false);
+            isPlayingRef.current = false;
+            setIsBuffering(false);
+            setSegmentEnded(true);
+            segmentEndedRef.current = true;
+          }
+        } else if (
+          (st === 5 || st === -1) &&
+          isPlayingRef.current &&
+          !recentlyClickedPlay
+        ) {
+          // Autoplay / play request didn't start — restore Play button cleanly
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+          setIsBuffering(false);
+        }
+
         if (Number.isFinite(t)) {
+          const prevT = lastPolledTimeRef.current;
+          lastPolledTimeRef.current = t;
           setCurrentTime(t);
+
+          // Self-healing fallback: if playback time is actively advancing, video IS playing!
+          if (
+            prevT !== null &&
+            t > prevT + 0.06 &&
+            t - prevT < 3 &&
+            !recentlyPaused
+          ) {
+            setHasStarted(true);
+            hasStartedRef.current = true;
+            setIsPlaying(true);
+            isPlayingRef.current = true;
+            setIsBuffering(false);
+            setSegmentEnded(false);
+            segmentEndedRef.current = false;
+          }
+
           // Save resume timestamp every ~3 seconds while playing
           tickCount++;
-          if (isPlayingRef.current && tickCount % 10 === 0) {
+          if (isPlayingRef.current && tickCount % 12 === 0) {
             try {
               localStorage.setItem(
                 `riwaq-video-pos-${videoRef.current.id}`,
@@ -644,16 +859,21 @@ export function RiwaqVideoPlayer({
             isPlayingRef.current &&
             t >= videoRef.current.endSeconds
           ) {
+            userPausedAtRef.current = Date.now();
+            userPlayedAtRef.current = 0;
             p.pauseVideo();
             setIsPlaying(false);
+            isPlayingRef.current = false;
+            setIsBuffering(false);
             setSegmentEnded(true);
+            segmentEndedRef.current = true;
             setControlsVisible(true);
           }
         }
       } catch {
         // ignore transient player read errors
       }
-    }, 300);
+    }, 250);
 
     return () => clearInterval(id);
   }, [video.sourceType]);
@@ -663,7 +883,6 @@ export function RiwaqVideoPlayer({
     if (video.sourceType !== "direct") return;
     const el = htmlVideoRef.current;
     if (!el) return;
-    setIsReady(false);
     el.playbackRate = playbackRateRef.current;
     el.volume = volume;
     el.muted = isMuted;
@@ -884,7 +1103,6 @@ export function RiwaqVideoPlayer({
             className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
             onLoadedMetadata={(e) => {
               const el = e.currentTarget;
-              setIsReady(true);
               if (Number.isFinite(el.duration) && el.duration > 0) {
                 setMediaDuration(el.duration);
               }
@@ -949,7 +1167,7 @@ export function RiwaqVideoPlayer({
                 className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300 ${
                   !hasStarted
                     ? "bg-gradient-to-t from-[#0b1526]/95 via-[#0b1526]/65 to-[#0b1526]/45"
-                    : "bg-[#0b1526]/60 backdrop-blur-[2px]"
+                    : "bg-[#0b1526]/40"
                 }`}
               >
                 {!hasStarted && posterUrl && (
@@ -960,42 +1178,63 @@ export function RiwaqVideoPlayer({
                   />
                 )}
 
-                <div className="flex flex-col items-center gap-3 px-4 text-center">
-                  <div
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/25 transition-transform duration-200 hover:scale-105"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
-                    }}
-                  >
-                    <Play className="w-7 h-7 sm:w-9 sm:h-9 text-white fill-white translate-x-0.5" />
-                  </div>
-                  <div dir="rtl" className="space-y-1 max-w-md">
-                    <div className="text-sm sm:text-base font-bold text-white drop-shadow">
-                      {video.title}
+                {!hasStarted ? (
+                  <div className="flex flex-col items-center gap-3 px-4 text-center">
+                    <div
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/25 transition-transform duration-200 hover:scale-105"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
+                      }}
+                    >
+                      <Play className="w-7 h-7 sm:w-9 sm:h-9 text-white fill-white translate-x-0.5" />
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-white/80">
-                      {teacherName && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs">
-                          {teacherName}
-                        </span>
-                      )}
-                      {isClipped && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[var(--gold)]/30 text-[#F4E3BC] font-mono" dir="ltr">
-                          {formatSeconds(video.startSeconds)}
-                          {video.endSeconds !== null
-                            ? ` – ${formatSeconds(video.endSeconds)}`
-                            : " →"}
-                        </span>
-                      )}
-                    </div>
-                    {!hasStarted && (
+                    <div dir="rtl" className="space-y-1 max-w-md">
+                      <div className="text-sm sm:text-base font-bold text-white drop-shadow">
+                        {video.title}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-white/80">
+                        {teacherName && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs">
+                            {teacherName}
+                          </span>
+                        )}
+                        {isClipped && (
+                          <span
+                            className="px-2.5 py-0.5 rounded-full bg-[var(--gold)]/30 text-[#F4E3BC] font-mono"
+                            dir="ltr"
+                          >
+                            {formatSeconds(video.startSeconds)}
+                            {video.endSeconds !== null
+                              ? ` – ${formatSeconds(video.endSeconds)}`
+                              : " →"}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[10px] sm:text-[11px] text-white/60 pt-1">
                         ضغطتان يميناً للتقديم 10 ثوانٍ • ضغطتان يساراً للترجيع 10 ثوانٍ
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-2.5 px-4 text-center">
+                    <div
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30 transition-transform duration-200 hover:scale-105"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
+                      }}
+                    >
+                      <Play className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-white translate-x-0.5" />
+                    </div>
+                    <span
+                      dir="rtl"
+                      className="px-3 py-1 rounded-full bg-black/55 border border-white/15 text-[11px] font-semibold text-white/90"
+                    >
+                      متوقف مؤقتاً — اضغط للمتابعة
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1072,11 +1311,7 @@ export function RiwaqVideoPlayer({
                 {clipMode && video.endSeconds !== null && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setClipMode(false);
-                      setSegmentEnded(false);
-                      setTimeout(() => togglePlay(), 50);
-                    }}
+                    onClick={resumeFullVideo}
                     className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <Play className="w-3.5 h-3.5" />
@@ -1332,7 +1567,7 @@ export function RiwaqVideoPlayer({
               <button
                 type="button"
                 onClick={togglePlay}
-                disabled={video.sourceType === "youtube" && !isReady && !loadError}
+                disabled={Boolean(loadError)}
                 aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center cursor-pointer transition disabled:opacity-50"
               >
