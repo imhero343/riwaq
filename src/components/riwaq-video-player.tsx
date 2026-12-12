@@ -1,0 +1,1516 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FastForward,
+  Gauge,
+  Layers,
+  Loader2,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  Rewind,
+  RotateCcw,
+  RotateCw,
+  Scissors,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import {
+  formatSeconds,
+  getYouTubeThumbnail,
+  type LessonVideoView,
+} from "@/lib/video";
+
+/* Minimal TypeScript declarations for YouTube IFrame Player API */
+interface YTPlayerInstance {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getVideoLoadedFraction: () => number;
+  getPlayerState: () => number;
+  setPlaybackRate: (rate: number) => void;
+  getPlaybackRate: () => number;
+  getAvailablePlaybackRates?: () => number[];
+  setVolume: (vol: number) => void;
+  getVolume: () => number;
+  mute: () => void;
+  unMute: () => void;
+  isMuted: () => boolean;
+  loadVideoById: (opts: {
+    videoId: string;
+    startSeconds?: number;
+    endSeconds?: number;
+  }) => void;
+  cueVideoById: (opts: {
+    videoId: string;
+    startSeconds?: number;
+    endSeconds?: number;
+  }) => void;
+  destroy: () => void;
+}
+
+interface YTNamespace {
+  Player: new (
+    el: HTMLElement,
+    config: {
+      host?: string;
+      width?: string | number;
+      height?: string | number;
+      videoId: string;
+      playerVars?: Record<string, string | number | undefined>;
+      events?: {
+        onReady?: (ev: { target: YTPlayerInstance }) => void;
+        onStateChange?: (ev: { data: number; target: YTPlayerInstance }) => void;
+        onPlaybackRateChange?: (ev: { data: number }) => void;
+        onError?: (ev: { data: number }) => void;
+      };
+    }
+  ) => YTPlayerInstance;
+  PlayerState: {
+    UNSTARTED: number;
+    ENDED: number;
+    PLAYING: number;
+    PAUSED: number;
+    BUFFERING: number;
+    CUED: number;
+  };
+}
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+    __riwaqYtPromise?: Promise<YTNamespace>;
+  }
+}
+
+function loadYouTubeIframeApi(): Promise<YTNamespace> {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("SSR"));
+  }
+  if (window.YT && window.YT.Player) {
+    return Promise.resolve(window.YT);
+  }
+  if (window.__riwaqYtPromise) {
+    return window.__riwaqYtPromise;
+  }
+
+  window.__riwaqYtPromise = new Promise<YTNamespace>((resolve, reject) => {
+    const prevCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      prevCallback?.();
+      if (window.YT) resolve(window.YT);
+      else reject(new Error("YouTube IFrame API failed to initialize"));
+    };
+
+    const existing = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    if (!existing) {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = () => reject(new Error("Failed to load YouTube IFrame API"));
+      document.head.appendChild(script);
+    }
+  });
+
+  return window.__riwaqYtPromise;
+}
+
+const SPEED_STORAGE_KEY = "riwaq-video-playback-rate";
+const VOLUME_STORAGE_KEY = "riwaq-video-volume";
+const SPEED_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+export interface SiblingSegmentItem {
+  videoId: number;
+  topicId: number | null;
+  title: string;
+  topicTitle?: string | null;
+  startSeconds: number;
+  endSeconds: number | null;
+}
+
+export function RiwaqVideoPlayer({
+  video,
+  teacherName,
+  teacherTitle,
+  siblingSegments = [],
+  onSelectSegment,
+  onNextTopic,
+  hasNextTopic = false,
+}: {
+  video: LessonVideoView;
+  teacherName?: string;
+  teacherTitle?: string | null;
+  siblingSegments?: SiblingSegmentItem[];
+  onSelectSegment?: (seg: SiblingSegmentItem) => void;
+  onNextTopic?: () => void;
+  hasNextTopic?: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const ytHostRef = useRef<HTMLDivElement>(null);
+  const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
+  const loadedYoutubeIdRef = useRef<string | null>(null);
+  const htmlVideoRef = useRef<HTMLVideoElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  const isClipped = video.startSeconds > 0 || video.endSeconds !== null;
+  const [clipMode, setClipMode] = useState<boolean>(isClipped);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [segmentEnded, setSegmentEnded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [currentTime, setCurrentTime] = useState<number>(video.startSeconds);
+  const [mediaDuration, setMediaDuration] = useState<number>(
+    video.endSeconds ?? video.durationSeconds ?? 0
+  );
+  const [bufferedRatio, setBufferedRatio] = useState(0);
+
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [actualRate, setActualRate] = useState<number>(1);
+  const [speedOpen, setSpeedOpen] = useState(false);
+
+  const [volume, setVolume] = useState<number>(1);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [controlsVisible, setControlsVisible] = useState<boolean>(true);
+  const [hoverTime, setHoverTime] = useState<{ pct: number; sec: number } | null>(
+    null
+  );
+
+  // Double-tap / double-click ±10s visual feedback
+  const [seekFeedback, setSeekFeedback] = useState<{
+    side: "left" | "right";
+    delta: number;
+    key: number;
+  } | null>(null);
+  const seekFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTapRef = useRef<{ time: number; side: "left" | "right" }>({
+    time: 0,
+    side: "right",
+  });
+  const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isPlayingRef = useRef(false);
+  const clipModeRef = useRef(clipMode);
+  const videoRef = useRef(video);
+  const playbackRateRef = useRef(playbackRate);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+  useEffect(() => {
+    clipModeRef.current = clipMode;
+  }, [clipMode]);
+  useEffect(() => {
+    videoRef.current = video;
+  }, [video]);
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  // Load persisted speed & volume on mount
+  useEffect(() => {
+    try {
+      const savedSpeed = Number(localStorage.getItem(SPEED_STORAGE_KEY));
+      if (Number.isFinite(savedSpeed) && savedSpeed >= 0.5 && savedSpeed <= 2) {
+        setPlaybackRate(savedSpeed);
+        setActualRate(savedSpeed);
+      }
+      const savedVol = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
+      if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
+        setVolume(savedVol);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  // Reset segment state cleanly whenever video item changes
+  useEffect(() => {
+    const clipped = video.startSeconds > 0 || video.endSeconds !== null;
+    setClipMode(clipped);
+    setSegmentEnded(false);
+    setLoadError(null);
+    setSpeedOpen(false);
+
+    // Check saved resume position within this segment
+    let initialPos = video.startSeconds;
+    try {
+      const savedPos = Number(localStorage.getItem(`riwaq-video-pos-${video.id}`));
+      if (
+        Number.isFinite(savedPos) &&
+        savedPos > video.startSeconds + 3 &&
+        (video.endSeconds === null || savedPos < video.endSeconds - 3)
+      ) {
+        initialPos = savedPos;
+      }
+    } catch {
+      // ignore
+    }
+    setCurrentTime(initialPos);
+  }, [video.id, video.startSeconds, video.endSeconds]);
+
+  const effectiveStart = clipMode ? video.startSeconds : 0;
+  const effectiveEnd = useMemo(() => {
+    if (clipMode && video.endSeconds !== null) return video.endSeconds;
+    if (mediaDuration > 0) return mediaDuration;
+    return video.endSeconds ?? video.durationSeconds ?? 0;
+  }, [clipMode, video.endSeconds, video.durationSeconds, mediaDuration]);
+
+  const displayDuration = Math.max(0, effectiveEnd - effectiveStart);
+  const displayElapsed = Math.max(
+    0,
+    Math.min(displayDuration || Infinity, currentTime - effectiveStart)
+  );
+  const progressPct =
+    displayDuration > 0
+      ? Math.max(0, Math.min(100, (displayElapsed / displayDuration) * 100))
+      : 0;
+
+  const wakeControls = useCallback(() => {
+    setControlsVisible(true);
+    if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
+    if (isPlayingRef.current) {
+      hideControlsTimerRef.current = setTimeout(() => {
+        setControlsVisible(false);
+        setSpeedOpen(false);
+      }, 3200);
+    }
+  }, []);
+
+  const applyPlaybackRate = useCallback((rate: number) => {
+    const clamped = Math.round(Math.max(0.5, Math.min(2, rate)) * 20) / 20;
+    setPlaybackRate(clamped);
+    try {
+      localStorage.setItem(SPEED_STORAGE_KEY, String(clamped));
+    } catch {
+      // ignore
+    }
+
+    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+      try {
+        const p = ytPlayerRef.current;
+        const avail = p.getAvailablePlaybackRates?.() ?? [];
+        if (avail.length > 0 && !avail.includes(clamped)) {
+          // Try exact first, then fall back to closest supported rate if YouTube rejects non-quarter step
+          p.setPlaybackRate(clamped);
+          const applied = p.getPlaybackRate?.();
+          if (applied && Math.abs(applied - clamped) > 0.06) {
+            const nearest = avail.reduce((best, r) =>
+              Math.abs(r - clamped) < Math.abs(best - clamped) ? r : best
+            );
+            p.setPlaybackRate(nearest);
+            setActualRate(nearest);
+          } else {
+            setActualRate(applied || clamped);
+          }
+        } else {
+          p.setPlaybackRate(clamped);
+          setActualRate(clamped);
+        }
+      } catch {
+        setActualRate(clamped);
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.playbackRate = clamped;
+      setActualRate(clamped);
+    } else {
+      setActualRate(clamped);
+    }
+  }, []);
+
+  const seekToAbsolute = useCallback(
+    (targetSeconds: number, autoPlayIfEnded = false) => {
+      const minT = clipModeRef.current ? videoRef.current.startSeconds : 0;
+      const maxT =
+        clipModeRef.current && videoRef.current.endSeconds !== null
+          ? videoRef.current.endSeconds
+          : mediaDuration > 0
+          ? mediaDuration
+          : Infinity;
+      const clamped = Math.max(minT, Math.min(maxT, targetSeconds));
+
+      setSegmentEnded(false);
+      setCurrentTime(clamped);
+
+      if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.seekTo(clamped, true);
+          if (autoPlayIfEnded) ytPlayerRef.current.playVideo();
+        } catch {
+          // ignore
+        }
+      } else if (htmlVideoRef.current) {
+        htmlVideoRef.current.currentTime = clamped;
+        if (autoPlayIfEnded) {
+          htmlVideoRef.current.play().catch(() => {});
+        }
+      }
+    },
+    [mediaDuration]
+  );
+
+  const togglePlay = useCallback(() => {
+    setSpeedOpen(false);
+    setHasStarted(true);
+
+    if (videoRef.current.sourceType === "youtube") {
+      const p = ytPlayerRef.current;
+      if (!p) return;
+      try {
+        if (segmentEnded) {
+          setSegmentEnded(false);
+          p.seekTo(clipModeRef.current ? videoRef.current.startSeconds : 0, true);
+          p.playVideo();
+          return;
+        }
+        const st = p.getPlayerState?.();
+        if (st === 1) {
+          p.pauseVideo();
+        } else {
+          p.playVideo();
+        }
+      } catch {
+        // ignore
+      }
+    } else {
+      const el = htmlVideoRef.current;
+      if (!el) return;
+      if (segmentEnded) {
+        setSegmentEnded(false);
+        el.currentTime = clipModeRef.current ? videoRef.current.startSeconds : 0;
+        el.play().catch(() => {});
+        return;
+      }
+      if (el.paused) {
+        el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+    }
+  }, [segmentEnded]);
+
+  const seekBySeconds = useCallback(
+    (delta: number, showVisualSide?: "left" | "right") => {
+      let cur = currentTime;
+      if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+        try {
+          const ytTime = ytPlayerRef.current.getCurrentTime?.();
+          if (Number.isFinite(ytTime)) cur = ytTime;
+        } catch {
+          // ignore
+        }
+      } else if (htmlVideoRef.current) {
+        cur = htmlVideoRef.current.currentTime;
+      }
+
+      seekToAbsolute(cur + delta);
+      wakeControls();
+
+      const side = showVisualSide ?? (delta >= 0 ? "right" : "left");
+      setSeekFeedback((prev) => {
+        const accumulated =
+          prev && prev.side === side ? prev.delta + delta : delta;
+        return { side, delta: accumulated, key: Date.now() };
+      });
+      if (seekFeedbackTimerRef.current) clearTimeout(seekFeedbackTimerRef.current);
+      seekFeedbackTimerRef.current = setTimeout(() => {
+        setSeekFeedback(null);
+      }, 720);
+    },
+    [currentTime, seekToAbsolute, wakeControls]
+  );
+
+  // Initialize / update YouTube IFrame Player
+  useEffect(() => {
+    if (video.sourceType !== "youtube" || !video.youtubeId) {
+      // Tear down YT if switching to direct video
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        ytPlayerRef.current = null;
+        loadedYoutubeIdRef.current = null;
+      }
+      return;
+    }
+
+    let cancelled = false;
+    const targetYtId = video.youtubeId;
+    const startAt = video.startSeconds;
+
+    // Fast path: player already exists!
+    if (ytPlayerRef.current && loadedYoutubeIdRef.current) {
+      if (loadedYoutubeIdRef.current === targetYtId) {
+        // Same YouTube video split into another topic -> instant jump!
+        try {
+          ytPlayerRef.current.seekTo(startAt, true);
+          if (hasStarted) ytPlayerRef.current.playVideo();
+          applyPlaybackRate(playbackRateRef.current);
+          setIsReady(true);
+        } catch {
+          // ignore
+        }
+        return;
+      } else {
+        // Switching to a different teacher's YouTube video -> loadVideoById smoothly!
+        loadedYoutubeIdRef.current = targetYtId;
+        setIsBuffering(true);
+        try {
+          if (hasStarted) {
+            ytPlayerRef.current.loadVideoById({
+              videoId: targetYtId,
+              startSeconds: startAt,
+            });
+          } else {
+            ytPlayerRef.current.cueVideoById({
+              videoId: targetYtId,
+              startSeconds: startAt,
+            });
+          }
+          setTimeout(() => applyPlaybackRate(playbackRateRef.current), 350);
+        } catch {
+          // ignore
+        }
+        return;
+      }
+    }
+
+    // First-time mount of YouTube player
+    setIsReady(false);
+    setLoadError(null);
+    loadYouTubeIframeApi()
+      .then((YT) => {
+        if (cancelled || !ytHostRef.current) return;
+        ytHostRef.current.innerHTML = "";
+        const innerMount = document.createElement("div");
+        innerMount.style.width = "100%";
+        innerMount.style.height = "100%";
+        ytHostRef.current.appendChild(innerMount);
+
+        loadedYoutubeIdRef.current = targetYtId;
+
+        ytPlayerRef.current = new YT.Player(innerMount, {
+          host: "https://www.youtube-nocookie.com",
+          width: "100%",
+          height: "100%",
+          videoId: targetYtId,
+          playerVars: {
+            controls: 0,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            playsinline: 1,
+            disablekb: 1,
+            fs: 0,
+            cc_load_policy: 0,
+            enablejsapi: 1,
+            start: startAt,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: (ev) => {
+              if (cancelled) return;
+              setIsReady(true);
+              const dur = ev.target.getDuration?.() ?? 0;
+              if (dur > 0) setMediaDuration(dur);
+              try {
+                ev.target.setVolume(Math.round(volume * 100));
+                if (isMuted) ev.target.mute();
+                applyPlaybackRate(playbackRateRef.current);
+              } catch {
+                // ignore
+              }
+            },
+            onStateChange: (ev) => {
+              if (cancelled) return;
+              const st = ev.data;
+              if (st === 1) {
+                // PLAYING
+                setHasStarted(true);
+                setIsPlaying(true);
+                setIsBuffering(false);
+                setSegmentEnded(false);
+                const dur = ev.target.getDuration?.() ?? 0;
+                if (dur > 0) setMediaDuration(dur);
+                applyPlaybackRate(playbackRateRef.current);
+              } else if (st === 2) {
+                // PAUSED
+                setIsPlaying(false);
+                setIsBuffering(false);
+                setControlsVisible(true);
+              } else if (st === 3) {
+                // BUFFERING
+                setIsBuffering(true);
+              } else if (st === 0) {
+                // ENDED
+                setIsPlaying(false);
+                setIsBuffering(false);
+                setSegmentEnded(true);
+                setControlsVisible(true);
+              }
+            },
+            onPlaybackRateChange: (ev) => {
+              if (!cancelled && Number.isFinite(ev.data)) {
+                setActualRate(ev.data);
+              }
+            },
+            onError: () => {
+              if (!cancelled) {
+                setIsBuffering(false);
+                setLoadError(
+                  "تعذّر تشغيل فيديو يوتيوب (قد يكون الرابط خاصاً أو تم تعطيل التضمين على هذا الفيديو)."
+                );
+              }
+            },
+          },
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError("تعذّر تحميل مشغّل يوتيوب، تحقق من اتصالك بالإنترنت.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video.sourceType, video.youtubeId, video.startSeconds]);
+
+  // Destroy YouTube player cleanly on component unmount
+  useEffect(() => {
+    return () => {
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        ytPlayerRef.current = null;
+        loadedYoutubeIdRef.current = null;
+      }
+      if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
+      if (seekFeedbackTimerRef.current) clearTimeout(seekFeedbackTimerRef.current);
+      if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
+    };
+  }, []);
+
+  // Poll YouTube time & buffered progress + enforce segment end boundary + save resume time
+  useEffect(() => {
+    if (video.sourceType !== "youtube") return;
+    let tickCount = 0;
+    const id = setInterval(() => {
+      const p = ytPlayerRef.current;
+      if (!p) return;
+      try {
+        const t = p.getCurrentTime?.();
+        const dur = p.getDuration?.();
+        const frac = p.getVideoLoadedFraction?.();
+        if (Number.isFinite(dur) && dur > 0) setMediaDuration(dur);
+        if (Number.isFinite(frac)) setBufferedRatio(frac);
+        if (Number.isFinite(t)) {
+          setCurrentTime(t);
+          // Save resume timestamp every ~3 seconds while playing
+          tickCount++;
+          if (isPlayingRef.current && tickCount % 10 === 0) {
+            try {
+              localStorage.setItem(
+                `riwaq-video-pos-${videoRef.current.id}`,
+                String(Math.floor(t))
+              );
+            } catch {
+              // ignore
+            }
+          }
+          // Enforce segment endSeconds boundary in clipMode
+          if (
+            clipModeRef.current &&
+            videoRef.current.endSeconds !== null &&
+            isPlayingRef.current &&
+            t >= videoRef.current.endSeconds
+          ) {
+            p.pauseVideo();
+            setIsPlaying(false);
+            setSegmentEnded(true);
+            setControlsVisible(true);
+          }
+        }
+      } catch {
+        // ignore transient player read errors
+      }
+    }, 300);
+
+    return () => clearInterval(id);
+  }, [video.sourceType]);
+
+  // Direct HTML5 <video> setup on video change
+  useEffect(() => {
+    if (video.sourceType !== "direct") return;
+    const el = htmlVideoRef.current;
+    if (!el) return;
+    setIsReady(false);
+    el.playbackRate = playbackRateRef.current;
+    el.volume = volume;
+    el.muted = isMuted;
+  }, [video.sourceType, video.videoUrl, volume, isMuted]);
+
+  // Sync fullscreen state with browser events
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  // Auto-hide controls while playing
+  useEffect(() => {
+    if (!isPlaying) {
+      setControlsVisible(true);
+      if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
+    } else {
+      wakeControls();
+    }
+  }, [isPlaying, wakeControls]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement === el) {
+        await document.exitFullscreen();
+      } else {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // ignore if unsupported
+    }
+  }, []);
+
+  const handleVolumeChange = useCallback((nextVol: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVol));
+    setVolume(clamped);
+    const muted = clamped === 0;
+    setIsMuted(muted);
+    try {
+      localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
+    } catch {
+      // ignore
+    }
+    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+      try {
+        ytPlayerRef.current.setVolume(Math.round(clamped * 100));
+        if (muted) ytPlayerRef.current.mute();
+        else ytPlayerRef.current.unMute();
+      } catch {
+        // ignore
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.volume = clamped;
+      htmlVideoRef.current.muted = muted;
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (videoRef.current.sourceType === "youtube" && ytPlayerRef.current) {
+      try {
+        if (nextMuted) ytPlayerRef.current.mute();
+        else {
+          ytPlayerRef.current.unMute();
+          if (volume === 0) {
+            setVolume(0.7);
+            ytPlayerRef.current.setVolume(70);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.muted = nextMuted;
+      if (!nextMuted && htmlVideoRef.current.volume === 0) {
+        htmlVideoRef.current.volume = 0.7;
+        setVolume(0.7);
+      }
+    }
+  }, [isMuted, volume]);
+
+  // Unified mouse + touch single-tap (Play/Pause) & double-tap (±10s seek) handler
+  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    setSpeedOpen(false);
+
+    if (!hasStarted) {
+      togglePlay();
+      wakeControls();
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const side: "left" | "right" = relX >= 0.5 ? "right" : "left";
+    const now = Date.now();
+
+    if (
+      now - lastTapRef.current.time < 280 &&
+      lastTapRef.current.side === side
+    ) {
+      // Double-tap / double-click detected!
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+        singleTapTimerRef.current = null;
+      }
+      lastTapRef.current = { time: now, side };
+      seekBySeconds(side === "right" ? 10 : -10, side);
+      return;
+    }
+
+    lastTapRef.current = { time: now, side };
+    if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
+    singleTapTimerRef.current = setTimeout(() => {
+      singleTapTimerRef.current = null;
+      togglePlay();
+      wakeControls();
+    }, 240);
+  };
+
+  // Keyboard shortcuts when player is focused
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement
+    ) {
+      return;
+    }
+    if (e.code === "Space" || e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      seekBySeconds(10, "right");
+    } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "j") {
+      e.preventDefault();
+      seekBySeconds(-10, "left");
+    } else if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      toggleMute();
+    } else if (e.key === "]") {
+      e.preventDefault();
+      applyPlaybackRate(playbackRate + 0.1);
+    } else if (e.key === "[") {
+      e.preventDefault();
+      applyPlaybackRate(playbackRate - 0.1);
+    }
+  };
+
+  const handleTimelineClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const bar = progressBarRef.current;
+    if (!bar || displayDuration <= 0) return;
+    const rect = bar.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const targetSec = effectiveStart + pct * displayDuration;
+    setHasStarted(true);
+    seekToAbsolute(targetSec);
+    wakeControls();
+  };
+
+  const handleTimelineHover = (e: React.MouseEvent<HTMLDivElement>) => {
+    const bar = progressBarRef.current;
+    if (!bar || displayDuration <= 0) return;
+    const rect = bar.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    setHoverTime({ pct: pct * 100, sec: effectiveStart + pct * displayDuration });
+  };
+
+  const posterUrl =
+    video.sourceType === "youtube" && video.youtubeId
+      ? getYouTubeThumbnail(video.youtubeId)
+      : null;
+
+  const speedPct = ((playbackRate - 0.5) / 1.5) * 100;
+
+  return (
+    <div className="space-y-2.5">
+      {/* Main Riwaq Cinema Player Container */}
+      <div
+        ref={containerRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onMouseMove={wakeControls}
+        onMouseLeave={() => {
+          if (isPlaying) {
+            setControlsVisible(false);
+            setSpeedOpen(false);
+          }
+        }}
+        className={`relative w-full overflow-hidden bg-[#0b1526] select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
+          isFullscreen
+            ? "h-screen w-screen rounded-none"
+            : "aspect-video rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shadow-lg"
+        }`}
+      >
+        {/* Underlying Media Engine (Pointer-events disabled so Riwaq overlay handles ALL clicks/double-taps!) */}
+        {video.sourceType === "youtube" ? (
+          <div
+            ref={ytHostRef}
+            className="absolute inset-0 w-full h-full pointer-events-none"
+          />
+        ) : (
+          <video
+            ref={htmlVideoRef}
+            src={video.videoUrl}
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
+            onLoadedMetadata={(e) => {
+              const el = e.currentTarget;
+              setIsReady(true);
+              if (Number.isFinite(el.duration) && el.duration > 0) {
+                setMediaDuration(el.duration);
+              }
+              el.currentTime = currentTime;
+              el.playbackRate = playbackRateRef.current;
+            }}
+            onPlay={() => {
+              setHasStarted(true);
+              setIsPlaying(true);
+              setIsBuffering(false);
+              setSegmentEnded(false);
+            }}
+            onPause={() => {
+              setIsPlaying(false);
+              setControlsVisible(true);
+            }}
+            onWaiting={() => setIsBuffering(true)}
+            onPlaying={() => setIsBuffering(false)}
+            onTimeUpdate={(e) => {
+              const el = e.currentTarget;
+              const t = el.currentTime;
+              setCurrentTime(t);
+              if (el.buffered.length > 0 && el.duration > 0) {
+                setBufferedRatio(
+                  el.buffered.end(el.buffered.length - 1) / el.duration
+                );
+              }
+              if (
+                clipModeRef.current &&
+                videoRef.current.endSeconds !== null &&
+                !el.paused &&
+                t >= videoRef.current.endSeconds
+              ) {
+                el.pause();
+                setIsPlaying(false);
+                setSegmentEnded(true);
+                setControlsVisible(true);
+              }
+            }}
+            onEnded={() => {
+              setIsPlaying(false);
+              setSegmentEnded(true);
+              setControlsVisible(true);
+            }}
+            onError={() => {
+              setIsBuffering(false);
+              setLoadError("تعذّر تحميل ملف الفيديو المباشر.");
+            }}
+          />
+        )}
+
+        {/* Interactive Full-Stage Gesture Layer (LTR coordinates: Left=-10s, Right=+10s) */}
+        <div
+          dir="ltr"
+          onPointerUp={handleStagePointerUp}
+          className="absolute inset-0 z-10 cursor-pointer"
+        >
+          {/* Pre-play Poster OR Paused Cover (Cleanly hides YouTube's pause/related suggestions!) */}
+          {(!hasStarted || (!isPlaying && !isBuffering && !segmentEnded)) &&
+            !loadError && (
+              <div
+                className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-300 ${
+                  !hasStarted
+                    ? "bg-gradient-to-t from-[#0b1526]/95 via-[#0b1526]/65 to-[#0b1526]/45"
+                    : "bg-[#0b1526]/60 backdrop-blur-[2px]"
+                }`}
+              >
+                {!hasStarted && posterUrl && (
+                  <img
+                    src={posterUrl}
+                    alt={video.title}
+                    className="absolute inset-0 w-full h-full object-cover opacity-45 -z-10"
+                  />
+                )}
+
+                <div className="flex flex-col items-center gap-3 px-4 text-center">
+                  <div
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/25 transition-transform duration-200 hover:scale-105"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
+                    }}
+                  >
+                    <Play className="w-7 h-7 sm:w-9 sm:h-9 text-white fill-white translate-x-0.5" />
+                  </div>
+                  <div dir="rtl" className="space-y-1 max-w-md">
+                    <div className="text-sm sm:text-base font-bold text-white drop-shadow">
+                      {video.title}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-white/80">
+                      {teacherName && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs">
+                          {teacherName}
+                        </span>
+                      )}
+                      {isClipped && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[var(--gold)]/30 text-[#F4E3BC] font-mono" dir="ltr">
+                          {formatSeconds(video.startSeconds)}
+                          {video.endSeconds !== null
+                            ? ` – ${formatSeconds(video.endSeconds)}`
+                            : " →"}
+                        </span>
+                      )}
+                    </div>
+                    {!hasStarted && (
+                      <div className="text-[10px] sm:text-[11px] text-white/60 pt-1">
+                        ضغطتان يميناً للتقديم 10 ثوانٍ • ضغطتان يساراً للترجيع 10 ثوانٍ
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+          {/* Buffering Spinner */}
+          {isBuffering && !loadError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
+              <div className="w-12 h-12 rounded-full bg-black/60 border border-white/20 flex items-center justify-center">
+                <Loader2 className="w-6 h-6 text-[#DFC48C] animate-spin" />
+              </div>
+            </div>
+          )}
+
+          {/* Double-Tap ±10s Animated Ripple Feedback */}
+          {seekFeedback && (
+            <div
+              key={seekFeedback.key}
+              className={`absolute inset-y-0 w-2/5 flex items-center justify-center pointer-events-none transition-opacity ${
+                seekFeedback.side === "right"
+                  ? "right-0 rounded-l-full bg-gradient-to-l from-white/22 to-transparent"
+                  : "left-0 rounded-r-full bg-gradient-to-r from-white/22 to-transparent"
+              }`}
+            >
+              <div className="flex flex-col items-center gap-1 px-4 py-2.5 rounded-2xl bg-black/65 border border-white/20 text-white shadow-xl backdrop-blur-sm">
+                {seekFeedback.side === "right" ? (
+                  <FastForward className="w-6 h-6 text-[#E6C987]" />
+                ) : (
+                  <Rewind className="w-6 h-6 text-[#E6C987]" />
+                )}
+                <span className="text-xs sm:text-sm font-bold font-mono" dir="ltr">
+                  {seekFeedback.delta > 0
+                    ? `+${seekFeedback.delta}s`
+                    : `${seekFeedback.delta}s`}
+                </span>
+                <span dir="rtl" className="text-[10px] text-white/80">
+                  {seekFeedback.delta > 0 ? "تقديم" : "ترجيع"}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Segment Ended Overlay */}
+          {segmentEnded && !loadError && (
+            <div
+              dir="rtl"
+              onPointerUp={(e) => e.stopPropagation()}
+              className="absolute inset-0 z-20 bg-[#0b1526]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-4 p-5 text-center"
+            >
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--gold)]/25 text-[#F0D9A3]">
+                  <Scissors className="w-3.5 h-3.5" />
+                  <span>
+                    {clipMode && video.endSeconds !== null
+                      ? "انتهى المقطع المخصص لهذا الموضوع"
+                      : "انتهى الدرس المرئي"}
+                  </span>
+                </span>
+                <div className="text-base sm:text-lg font-bold text-white pt-1">
+                  {video.title}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    seekToAbsolute(effectiveStart, true);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1.5 cursor-pointer transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>إعادة المقطع</span>
+                </button>
+
+                {clipMode && video.endSeconds !== null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClipMode(false);
+                      setSegmentEnded(false);
+                      setTimeout(() => togglePlay(), 50);
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>إكمال الفيديو كاملاً</span>
+                  </button>
+                )}
+
+                {hasNextTopic && onNextTopic && (
+                  <button
+                    type="button"
+                    onClick={onNextTopic}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer transition shadow-md"
+                    style={{ backgroundColor: "var(--gold)" }}
+                  >
+                    <span>الموضوع التالي</span>
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Error Overlay */}
+          {loadError && (
+            <div
+              dir="rtl"
+              onPointerUp={(e) => e.stopPropagation()}
+              className="absolute inset-0 z-20 bg-[#0b1526]/95 flex flex-col items-center justify-center gap-3 p-6 text-center"
+            >
+              <div className="text-sm font-bold text-amber-300">{loadError}</div>
+              <a
+                href={video.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white"
+                style={{ backgroundColor: "var(--gold)" }}
+              >
+                فتح الفيديو في نافذة جديدة
+              </a>
+            </div>
+          )}
+        </div>
+
+        {/* Top Floating Info Bar (Title + Clip/Full Video Switcher) */}
+        <div
+          dir="rtl"
+          onPointerUp={(e) => e.stopPropagation()}
+          className={`absolute top-0 inset-x-0 z-20 px-3 sm:px-4 pt-2.5 pb-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between gap-2 transition-opacity duration-200 ${
+            controlsVisible || !isPlaying
+              ? "opacity-100"
+              : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <div className="min-w-0 flex items-center gap-2">
+            <span
+              className="px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#142033] shrink-0"
+              style={{ backgroundColor: "#E3C582" }}
+            >
+              مشغّل رِواق
+            </span>
+            <span className="text-xs font-semibold text-white truncate">
+              {video.title}
+            </span>
+            {teacherTitle && (
+              <span className="hidden md:inline text-[11px] text-white/65 truncate">
+                — {teacherTitle}
+              </span>
+            )}
+          </div>
+
+          {isClipped && (
+            <button
+              type="button"
+              onClick={() => {
+                const nextClip = !clipMode;
+                setClipMode(nextClip);
+                setSegmentEnded(false);
+                if (nextClip && currentTime < video.startSeconds) {
+                  seekToAbsolute(video.startSeconds);
+                }
+              }}
+              className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
+                clipMode
+                  ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
+                  : "bg-white/10 border-white/20 text-white/85 hover:bg-white/20"
+              }`}
+              title="التبديل بين المقطع المخصص لهذا الموضوع والفيديو الكامل"
+            >
+              <Scissors className="w-3 h-3" />
+              <span>{clipMode ? "نطاق الموضوع" : "الفيديو الكامل"}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Bottom Custom Control Bar (dir="ltr" so timeline & volume progress left-to-right!) */}
+        <div
+          dir="ltr"
+          onPointerUp={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className={`absolute bottom-0 inset-x-0 z-20 px-3 sm:px-4 pb-2.5 sm:pb-3 pt-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
+            controlsVisible || !isPlaying || speedOpen
+              ? "opacity-100"
+              : "opacity-0 pointer-events-none"
+          }`}
+        >
+          {/* Floating Speed Slider Popover (0.5x – 2.0x) */}
+          {speedOpen && (
+            <div
+              dir="rtl"
+              className="absolute bottom-14 sm:bottom-16 right-3 sm:right-4 w-64 sm:w-72 rounded-2xl bg-[#0e1a2e]/96 border border-[#C6A15B]/40 p-3.5 shadow-2xl backdrop-blur-md space-y-3 z-30"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                  <Gauge className="w-4 h-4 text-[#E3C582]" />
+                  <span>سرعة التشغيل</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {playbackRate !== 1 && (
+                    <button
+                      type="button"
+                      onClick={() => applyPlaybackRate(1)}
+                      className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white/85 cursor-pointer"
+                    >
+                      1x افتراضي
+                    </button>
+                  )}
+                  <span
+                    dir="ltr"
+                    className="px-2 py-0.5 rounded-lg text-xs font-bold font-mono text-[#142033]"
+                    style={{ backgroundColor: "#E3C582" }}
+                  >
+                    {playbackRate.toFixed(2).replace(/\.00$/, ".0")}x
+                  </span>
+                </div>
+              </div>
+
+              {/* Continuous Slider 0.5 → 2.0 */}
+              <div dir="ltr" className="space-y-1.5">
+                <input
+                  type="range"
+                  min={0.5}
+                  max={2}
+                  step={0.05}
+                  value={playbackRate}
+                  aria-label="تغيير سرعة الفيديو من 0.5 إلى 2"
+                  onChange={(e) => applyPlaybackRate(Number(e.target.value))}
+                  className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#D2B06B]"
+                  style={{
+                    background: `linear-gradient(to right, #D2B06B ${speedPct}%, rgba(255,255,255,0.22) ${speedPct}%)`,
+                  }}
+                />
+                <div className="flex items-center justify-between text-[10px] font-mono text-white/65 px-0.5">
+                  <span>0.5x</span>
+                  <span>1.0x</span>
+                  <span>1.5x</span>
+                  <span>2.0x</span>
+                </div>
+              </div>
+
+              {/* Quick Speed Presets */}
+              <div dir="ltr" className="grid grid-cols-7 gap-1">
+                {SPEED_PRESETS.map((preset) => {
+                  const active = Math.abs(playbackRate - preset) < 0.03;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => applyPlaybackRate(preset)}
+                      className={`py-1 rounded-lg text-[10px] font-bold font-mono cursor-pointer transition ${
+                        active
+                          ? "bg-[#D2B06B] text-[#142033]"
+                          : "bg-white/10 text-white/80 hover:bg-white/20"
+                      }`}
+                    >
+                      {preset}x
+                    </button>
+                  );
+                })}
+              </div>
+
+              {video.sourceType === "youtube" &&
+                Math.abs(actualRate - playbackRate) > 0.04 && (
+                  <div className="text-[10px] text-amber-200/85 leading-snug">
+                    تم تطبيق أقرب سرعة مدعومة من يوتيوب ({actualRate}x).
+                  </div>
+                )}
+            </div>
+          )}
+
+          {/* Custom Seek Progress Bar */}
+          <div
+            ref={progressBarRef}
+            onClick={handleTimelineClick}
+            onMouseMove={handleTimelineHover}
+            onMouseLeave={() => setHoverTime(null)}
+            className="group relative w-full h-5 flex items-center cursor-pointer mb-1"
+          >
+            {/* Hover Timestamp Tooltip */}
+            {hoverTime && (
+              <div
+                style={{ left: `${Math.max(6, Math.min(94, hoverTime.pct))}%` }}
+                className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/90 border border-white/15 text-[10px] font-mono text-white pointer-events-none"
+              >
+                {formatSeconds(hoverTime.sec)}
+              </div>
+            )}
+
+            <div className="relative w-full h-1.5 group-hover:h-2 transition-all rounded-full bg-white/25 overflow-hidden">
+              {/* Buffered bar */}
+              {!clipMode && bufferedRatio > 0 && (
+                <div
+                  className="absolute inset-y-0 left-0 bg-white/30"
+                  style={{ width: `${Math.min(100, bufferedRatio * 100)}%` }}
+                />
+              )}
+
+              {/* Segment Highlight Markers when in Full Video mode */}
+              {!clipMode &&
+                mediaDuration > 0 &&
+                siblingSegments.map((seg) => {
+                  const leftPct = (seg.startSeconds / mediaDuration) * 100;
+                  return (
+                    <div
+                      key={seg.videoId}
+                      style={{ left: `${Math.min(99, leftPct)}%` }}
+                      className="absolute inset-y-0 w-0.5 bg-white/80 z-10"
+                      title={seg.title}
+                    />
+                  );
+                })}
+
+              {/* Active Gold Fill */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-full"
+                style={{
+                  width: `${progressPct}%`,
+                  background: "linear-gradient(90deg, #B89146 0%, #E8CC8C 100%)",
+                }}
+              />
+            </div>
+
+            {/* Draggable Visual Thumb */}
+            <div
+              style={{ left: `${progressPct}%` }}
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#F2D99B] border-2 border-[#0b1526] shadow-md scale-90 group-hover:scale-110 transition-transform pointer-events-none"
+            />
+          </div>
+
+          {/* Controls Row */}
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-white">
+            {/* Left Group: Play/Pause, -10s, +10s, Volume, Time */}
+            <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+              <button
+                type="button"
+                onClick={togglePlay}
+                disabled={video.sourceType === "youtube" && !isReady && !loadError}
+                aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center cursor-pointer transition disabled:opacity-50"
+              >
+                {isPlaying ? (
+                  <Pause className="w-4 h-4 fill-white" />
+                ) : (
+                  <Play className="w-4 h-4 fill-white translate-x-0.5" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => seekBySeconds(-10, "left")}
+                title="ترجيع 10 ثوانٍ (أو ضغطتين يساراً)"
+                aria-label="ترجيع 10 ثوانٍ"
+                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>10</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => seekBySeconds(10, "right")}
+                title="تقديم 10 ثوانٍ (أو ضغطتين يميناً)"
+                aria-label="تقديم 10 ثوانٍ"
+                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
+              >
+                <span>10</span>
+                <RotateCw className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Volume Control */}
+              <div className="hidden sm:flex items-center gap-1 group/vol ms-0.5">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
+                  className="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center cursor-pointer transition"
+                >
+                  {isMuted || volume === 0 ? (
+                    <VolumeX className="w-4 h-4 text-white/75" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" />
+                  )}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  aria-label="مستوى الصوت"
+                  onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                  className="w-16 h-1 rounded-full appearance-none cursor-pointer accent-[#E3C582] bg-white/30"
+                />
+              </div>
+
+              {/* Time Display */}
+              <span className="text-[11px] sm:text-xs font-mono text-white/90 ms-1 tabular-nums truncate">
+                {formatSeconds(displayElapsed)}
+                <span className="text-white/45 mx-1">/</span>
+                <span className="text-white/75">
+                  {displayDuration > 0 ? formatSeconds(displayDuration) : "--:--"}
+                </span>
+              </span>
+            </div>
+
+            {/* Right Group: Speed Slider Button, Mobile Mute, Fullscreen */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
+                className="sm:hidden w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center cursor-pointer"
+              >
+                {isMuted || volume === 0 ? (
+                  <VolumeX className="w-4 h-4 text-white/75" />
+                ) : (
+                  <Volume2 className="w-4 h-4" />
+                )}
+              </button>
+
+              {/* Speed Slider Trigger Button */}
+              <button
+                type="button"
+                onClick={() => setSpeedOpen((o) => !o)}
+                title="تغيير سرعة التشغيل (0.5x – 2.0x)"
+                className={`px-2.5 h-8 sm:h-9 rounded-xl text-[11px] sm:text-xs font-bold font-mono inline-flex items-center gap-1 cursor-pointer transition border ${
+                  speedOpen || playbackRate !== 1
+                    ? "bg-[#D2B06B] text-[#142033] border-[#E8CC8C]"
+                    : "bg-white/10 text-white border-white/15 hover:bg-white/20"
+                }`}
+              >
+                <Gauge className="w-3.5 h-3.5" />
+                <span>{playbackRate.toFixed(2).replace(/\.00$/, "")}x</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 flex items-center justify-center cursor-pointer transition"
+              >
+                {isFullscreen ? (
+                  <Minimize className="w-4 h-4" />
+                ) : (
+                  <Maximize className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Sibling Video Segments Strip (when ONE video is split into MULTIPLE topics!) */}
+      {siblingSegments.length > 1 && (
+        <div className="riwaq-pill rounded-2xl p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--gold-dark)]">
+              <Layers className="w-3.5 h-3.5" />
+              <span>تقسيمات هذا الفيديو ({siblingSegments.length} أجزاء ومواضيع)</span>
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              اضغط للانتقال المباشر للموضوع
+            </span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {siblingSegments.map((seg) => {
+              const isActive = seg.videoId === video.id;
+              return (
+                <button
+                  key={seg.videoId}
+                  type="button"
+                  onClick={() => {
+                    if (isActive) {
+                      seekToAbsolute(seg.startSeconds, true);
+                    } else if (onSelectSegment) {
+                      onSelectSegment(seg);
+                    } else {
+                      seekToAbsolute(seg.startSeconds, true);
+                    }
+                  }}
+                  className={`shrink-0 max-w-[230px] text-start rounded-xl px-3 py-2 text-xs transition cursor-pointer border space-y-0.5 ${
+                    isActive
+                      ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold shadow-xs"
+                      : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono opacity-85" dir="ltr">
+                    <Clock className="w-3 h-3 shrink-0" />
+                    <span>
+                      {formatSeconds(seg.startSeconds)}
+                      {seg.endSeconds !== null
+                        ? ` – ${formatSeconds(seg.endSeconds)}`
+                        : ""}
+                    </span>
+                  </div>
+                  <div className="truncate font-semibold">{seg.title}</div>
+                  {seg.topicTitle && seg.topicTitle !== seg.title && (
+                    <div className="truncate text-[10px] opacity-80">
+                      {seg.topicTitle}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Optional Lecture Notes */}
+      {video.notes && (
+        <div className="riwaq-pill-soft rounded-2xl px-3.5 py-2.5 text-xs text-[var(--text-muted)] leading-relaxed flex items-start gap-2">
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--gold)] mt-0.5 shrink-0" />
+          <span>{video.notes}</span>
+        </div>
+      )}
+    </div>
+  );
+}

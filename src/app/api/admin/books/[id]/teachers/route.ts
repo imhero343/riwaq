@@ -1,0 +1,95 @@
+import { NextRequest, NextResponse } from "next/server";
+import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db";
+import { books, bookTeachers } from "@/db/schema";
+import { getCurrentAdmin } from "@/lib/auth";
+
+const createTeacherSchema = z.object({
+  name: z.string().trim().min(2, "يرجى إدخال اسم الأستاذ (حرفين على الأقل)"),
+  title: z.string().trim().optional().nullable(),
+  bio: z.string().trim().optional().nullable(),
+  playlistUrl: z.string().trim().optional().nullable(),
+  sortOrder: z.number().int().min(0).optional(),
+});
+
+export async function GET(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const admin = await getCurrentAdmin();
+  if (!admin) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+
+  const { id } = await context.params;
+  const bookId = Number(id);
+  if (!Number.isInteger(bookId)) {
+    return NextResponse.json({ error: "معرف كتاب غير صالح" }, { status: 400 });
+  }
+
+  const teachers = await db
+    .select()
+    .from(bookTeachers)
+    .where(eq(bookTeachers.bookId, bookId))
+    .orderBy(asc(bookTeachers.sortOrder), asc(bookTeachers.id));
+
+  return NextResponse.json({ teachers });
+}
+
+export async function POST(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const admin = await getCurrentAdmin();
+  if (!admin) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+
+  const { id } = await context.params;
+  const bookId = Number(id);
+  if (!Number.isInteger(bookId)) {
+    return NextResponse.json({ error: "معرف كتاب غير صالح" }, { status: 400 });
+  }
+
+  const [existingBook] = await db
+    .select({ id: books.id })
+    .from(books)
+    .where(eq(books.id, bookId))
+    .limit(1);
+  if (!existingBook) {
+    return NextResponse.json({ error: "الكتاب غير موجود" }, { status: 404 });
+  }
+
+  try {
+    const body = await request.json();
+    const parsed = createTeacherSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "بيانات الأستاذ غير صالحة" },
+        { status: 400 }
+      );
+    }
+
+    const d = parsed.data;
+    const existingCount = (
+      await db
+        .select({ id: bookTeachers.id })
+        .from(bookTeachers)
+        .where(eq(bookTeachers.bookId, bookId))
+    ).length;
+
+    const [teacher] = await db
+      .insert(bookTeachers)
+      .values({
+        bookId,
+        name: d.name,
+        title: d.title || null,
+        bio: d.bio || null,
+        playlistUrl: d.playlistUrl || null,
+        sortOrder: d.sortOrder ?? existingCount,
+      })
+      .returning();
+
+    return NextResponse.json({ teacher }, { status: 201 });
+  } catch (err) {
+    console.error("Create teacher error:", err);
+    return NextResponse.json({ error: "فشل إضافة الأستاذ" }, { status: 500 });
+  }
+}

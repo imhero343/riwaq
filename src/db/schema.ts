@@ -276,6 +276,59 @@ export const quizQuestions = pgTable(
   ]
 );
 
+/* Teaching Video Lectures & Multi-Teacher System */
+export const bookTeachers = pgTable(
+  "book_teachers",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    title: text("title"),
+    bio: text("bio"),
+    playlistUrl: text("playlist_url"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("book_teachers_book_idx").on(table.bookId)]
+);
+
+export const lessonVideos = pgTable(
+  "lesson_videos",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    teacherId: integer("teacher_id")
+      .notNull()
+      .references(() => bookTeachers.id, { onDelete: "cascade" }),
+    chapterId: integer("chapter_id").references(() => studyChapters.id, {
+      onDelete: "set null",
+    }),
+    topicId: integer("topic_id").references(() => studyTopics.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    sourceType: text("source_type").notNull().default("youtube"), // 'youtube' | 'direct'
+    videoUrl: text("video_url").notNull(),
+    youtubeId: text("youtube_id"),
+    startSeconds: integer("start_seconds").notNull().default(0),
+    endSeconds: integer("end_seconds"),
+    durationSeconds: integer("duration_seconds"),
+    notes: text("notes"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("lesson_videos_book_idx").on(table.bookId),
+    index("lesson_videos_teacher_idx").on(table.teacherId),
+    index("lesson_videos_chapter_idx").on(table.chapterId),
+    index("lesson_videos_topic_idx").on(table.topicId),
+  ]
+);
+
 /* Relations */
 export const curriculumNodesRelations = relations(
   curriculumNodes,
@@ -305,6 +358,8 @@ export const booksRelations = relations(books, ({ one, many }) => ({
   studyChapters: many(studyChapters),
   studyTopics: many(studyTopics),
   quizQuestions: many(quizQuestions),
+  teachers: many(bookTeachers),
+  lessonVideos: many(lessonVideos),
 }));
 
 export const nodeBooksRelations = relations(nodeBooks, ({ one }) => ({
@@ -371,6 +426,33 @@ export const quizQuestionsRelations = relations(quizQuestions, ({ one }) => ({
   }),
 }));
 
+export const bookTeachersRelations = relations(bookTeachers, ({ one, many }) => ({
+  book: one(books, {
+    fields: [bookTeachers.bookId],
+    references: [books.id],
+  }),
+  videos: many(lessonVideos),
+}));
+
+export const lessonVideosRelations = relations(lessonVideos, ({ one }) => ({
+  book: one(books, {
+    fields: [lessonVideos.bookId],
+    references: [books.id],
+  }),
+  teacher: one(bookTeachers, {
+    fields: [lessonVideos.teacherId],
+    references: [bookTeachers.id],
+  }),
+  chapter: one(studyChapters, {
+    fields: [lessonVideos.chapterId],
+    references: [studyChapters.id],
+  }),
+  topic: one(studyTopics, {
+    fields: [lessonVideos.topicId],
+    references: [studyTopics.id],
+  }),
+}));
+
 export type CurriculumNode = typeof curriculumNodes.$inferSelect;
 export type Science = typeof sciences.$inferSelect;
 export type Book = typeof books.$inferSelect;
@@ -380,3 +462,5 @@ export type Supplement = typeof supplements.$inferSelect;
 export type StudyChapter = typeof studyChapters.$inferSelect;
 export type StudyTopic = typeof studyTopics.$inferSelect;
 export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type BookTeacher = typeof bookTeachers.$inferSelect;
+export type LessonVideo = typeof lessonVideos.$inferSelect;

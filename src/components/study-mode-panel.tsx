@@ -14,14 +14,26 @@ import {
   GraduationCap,
   List,
   ListChecks,
+  PlayCircle,
   Search,
   Sparkles,
+  UserCheck,
+  Video,
   X,
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
+import {
+  RiwaqVideoPlayer,
+  type SiblingSegmentItem,
+} from "./riwaq-video-player";
 import { useI18n } from "./i18n-provider";
 import { getLocaleDir, LOCALE_META, type Locale } from "@/lib/i18n";
+import {
+  formatSeconds,
+  type BookTeacherView,
+  type LessonVideoView,
+} from "@/lib/video";
 
 export interface StudyTopicView {
   id: number;
@@ -80,6 +92,11 @@ export function StudyModePanel({
   chapters,
   bookExamQuestions,
   studyLanguage = "ar",
+  teachers = [],
+  lessonVideos = [],
+  externalTopicId = null,
+  preferredTeacherId = null,
+  onPreferredTeacherChange,
   onJumpToPdfPage,
 }: {
   bookId: number;
@@ -88,6 +105,11 @@ export function StudyModePanel({
   chapters: StudyChapterView[];
   bookExamQuestions: StudyQuizQuestion[];
   studyLanguage?: Locale;
+  teachers?: BookTeacherView[];
+  lessonVideos?: LessonVideoView[];
+  externalTopicId?: number | null;
+  preferredTeacherId?: number | null;
+  onPreferredTeacherChange?: (teacherId: number) => void;
   onJumpToPdfPage: (page: number, volumeNumber?: number | null) => void;
 }) {
   const { locale, isRtl, t } = useI18n();
@@ -111,9 +133,50 @@ export function StudyModePanel({
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [tocQuery, setTocQuery] = useState("");
   const [fontSize, setFontSize] = useState<FontSizePreset>("md");
+  const [localTeacherId, setLocalTeacherId] = useState<number | null>(
+    preferredTeacherId
+  );
+  const [selectedPartVideoId, setSelectedPartVideoId] = useState<number | null>(
+    null
+  );
+  const [showVideoBox, setShowVideoBox] = useState(true);
 
   const storageKey = `riwaq-study-progress-${bookId}`;
   const lastTopicKey = `riwaq-study-last-topic-${bookId}`;
+  const teacherPrefKey = `riwaq-preferred-teacher-${bookId}`;
+
+  useEffect(() => {
+    if (preferredTeacherId !== null) setLocalTeacherId(preferredTeacherId);
+  }, [preferredTeacherId]);
+
+  useEffect(() => {
+    if (externalTopicId && allTopics.some((tp) => tp.id === externalTopicId)) {
+      setSelectedTopicId(externalTopicId);
+      setActiveExam(null);
+    }
+  }, [externalTopicId, allTopics]);
+
+  useEffect(() => {
+    try {
+      const savedTeacher = Number(localStorage.getItem(teacherPrefKey));
+      if (Number.isInteger(savedTeacher) && savedTeacher > 0) {
+        setLocalTeacherId((prev) => prev ?? savedTeacher);
+      }
+    } catch {
+      // ignore
+    }
+  }, [teacherPrefKey]);
+
+  function chooseTeacher(teacherId: number) {
+    setLocalTeacherId(teacherId);
+    setSelectedPartVideoId(null);
+    onPreferredTeacherChange?.(teacherId);
+    try {
+      localStorage.setItem(teacherPrefKey, String(teacherId));
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     try {
@@ -211,6 +274,112 @@ export function StudyModePanel({
   const selectedTopicIndex = selectedTopic
     ? allTopics.findIndex((tp) => tp.id === selectedTopic.id)
     : -1;
+
+  // Map topicId -> title & count of teaching videos for quick TOC badges
+  const topicTitleMap = useMemo(
+    () => new Map(allTopics.map((tp) => [tp.id, tp.title])),
+    [allTopics]
+  );
+
+  const topicVideoCountMap = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const v of lessonVideos) {
+      if (v.topicId !== null) {
+        m.set(v.topicId, (m.get(v.topicId) ?? 0) + 1);
+      }
+    }
+    return m;
+  }, [lessonVideos]);
+
+  const teacherMap = useMemo(
+    () => new Map(teachers.map((tr) => [tr.id, tr])),
+    [teachers]
+  );
+
+  // Videos matching the currently selected topic (or fallback chapter-level videos)
+  const { matchingVideos, isChapterFallbackVideo } = useMemo(() => {
+    if (!selectedTopic) {
+      return { matchingVideos: [] as LessonVideoView[], isChapterFallbackVideo: false };
+    }
+    const direct = lessonVideos.filter((v) => v.topicId === selectedTopic.id);
+    if (direct.length > 0) {
+      return { matchingVideos: direct, isChapterFallbackVideo: false };
+    }
+    if (selectedChapter) {
+      const chLevel = lessonVideos.filter(
+        (v) => v.topicId === null && v.chapterId === selectedChapter.id
+      );
+      if (chLevel.length > 0) {
+        return { matchingVideos: chLevel, isChapterFallbackVideo: true };
+      }
+    }
+    return { matchingVideos: [] as LessonVideoView[], isChapterFallbackVideo: false };
+  }, [lessonVideos, selectedTopic, selectedChapter]);
+
+  // Teachers who have a video explanation for this topic/part
+  const lessonTeachers = useMemo(() => {
+    const seen = new Set<number>();
+    const list: BookTeacherView[] = [];
+    for (const v of matchingVideos) {
+      if (!seen.has(v.teacherId)) {
+        seen.add(v.teacherId);
+        const tr = teacherMap.get(v.teacherId);
+        if (tr) list.push(tr);
+      }
+    }
+    return list;
+  }, [matchingVideos, teacherMap]);
+
+  const activeTeacher = useMemo(() => {
+    if (lessonTeachers.length === 0) return null;
+    if (localTeacherId !== null) {
+      const found = lessonTeachers.find((tr) => tr.id === localTeacherId);
+      if (found) return found;
+    }
+    return lessonTeachers[0] ?? null;
+  }, [lessonTeachers, localTeacherId]);
+
+  const activeTeacherParts = useMemo(() => {
+    if (!activeTeacher) return [];
+    return matchingVideos.filter((v) => v.teacherId === activeTeacher.id);
+  }, [matchingVideos, activeTeacher]);
+
+  const activeVideo = useMemo(() => {
+    if (activeTeacherParts.length === 0) return null;
+    if (selectedPartVideoId !== null) {
+      const found = activeTeacherParts.find((v) => v.id === selectedPartVideoId);
+      if (found) return found;
+    }
+    return activeTeacherParts[0] ?? null;
+  }, [activeTeacherParts, selectedPartVideoId]);
+
+  // All segments split from the SAME YouTube/direct video for this teacher
+  const siblingSegments: SiblingSegmentItem[] = useMemo(() => {
+    if (!activeVideo) return [];
+    const sameMedia = lessonVideos
+      .filter(
+        (v) =>
+          v.teacherId === activeVideo.teacherId &&
+          (activeVideo.youtubeId
+            ? v.youtubeId === activeVideo.youtubeId
+            : v.videoUrl === activeVideo.videoUrl)
+      )
+      .sort((a, b) => a.startSeconds - b.startSeconds || a.sortOrder - b.sortOrder);
+
+    return sameMedia.map((v) => ({
+      videoId: v.id,
+      topicId: v.topicId,
+      title: v.title,
+      topicTitle: v.topicId ? topicTitleMap.get(v.topicId) ?? null : null,
+      startSeconds: v.startSeconds,
+      endSeconds: v.endSeconds,
+    }));
+  }, [activeVideo, lessonVideos, topicTitleMap]);
+
+  // Reset chosen part when switching topic
+  useEffect(() => {
+    setSelectedPartVideoId(null);
+  }, [selectedTopic?.id]);
 
   const filteredChapters = useMemo(() => {
     const q = tocQuery.trim().toLowerCase();
@@ -434,12 +603,22 @@ export function StudyModePanel({
                               </span>
                             </div>
                             <span
-                              className={`shrink-0 text-xs ${
+                              className={`shrink-0 text-xs inline-flex items-center gap-1 ${
                                 isSelected
-                                  ? "text-white/85"
+                                  ? "text-white/90"
                                   : "text-[var(--text-muted)]"
                               }`}
                             >
+                              {(topicVideoCountMap.get(tp.id) ?? 0) > 0 && (
+                                <PlayCircle
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    isSelected
+                                      ? "text-white"
+                                      : "text-[var(--gold)]"
+                                  }`}
+                                  aria-label="يتوفر شرح مرئي"
+                                />
+                              )}
                               {tp.pageStart
                                 ? `${t.common.pageAbbr} ${tp.pageStart}`
                                 : ""}
@@ -738,6 +917,140 @@ export function StudyModePanel({
                   </p>
                 )}
               </div>
+
+              {/* Teaching Video Explanation Section (Multi-Teacher Switcher + Split Video Segments + Custom Riwaq Player) */}
+              {activeVideo && activeTeacher && (
+                <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-soft,var(--pill-soft))] p-3.5 sm:p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white"
+                        style={{ backgroundColor: "var(--navy)" }}
+                      >
+                        <Video className="w-3.5 h-3.5 text-[#E3C582]" />
+                        <span>
+                          {isChapterFallbackVideo
+                            ? "شرح مرئي للفصل"
+                            : "الشرح المرئي للموضوع"}
+                        </span>
+                      </span>
+                      {lessonTeachers.length > 1 && (
+                        <span className="text-[11px] font-semibold text-[var(--gold-dark)]">
+                          يتوفر {lessonTeachers.length} أساتذة لهذا الجزء — اختر الأستاذ:
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowVideoBox((s) => !s)}
+                      className="px-3 py-1 rounded-full text-[11px] font-semibold riwaq-pill text-[var(--text-muted)] hover:border-[var(--gold)] cursor-pointer transition"
+                    >
+                      {showVideoBox ? "إخفاء المشغّل" : "إظهار المشغّل"}
+                    </button>
+                  </div>
+
+                  {/* Multi-Teacher Switcher right inside the lesson/topic */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {lessonTeachers.map((tr) => {
+                      const isActive = tr.id === activeTeacher.id;
+                      return (
+                        <button
+                          key={tr.id}
+                          type="button"
+                          onClick={() => chooseTeacher(tr.id)}
+                          className={`px-3.5 py-1.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 border ${
+                            isActive
+                              ? "bg-[var(--gold)] text-white border-[var(--gold)] shadow-xs"
+                              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                          }`}
+                        >
+                          <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span>{tr.name}</span>
+                          {tr.title && (
+                            <span
+                              className={`text-[10px] hidden sm:inline ${
+                                isActive ? "text-white/85" : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              ({tr.title})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Multiple Parts Switcher if the same teacher has >1 video part for this topic */}
+                  {activeTeacherParts.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        مقاطع الشرح:
+                      </span>
+                      {activeTeacherParts.map((part, pIdx) => {
+                        const isPartActive = part.id === activeVideo.id;
+                        return (
+                          <button
+                            key={part.id}
+                            type="button"
+                            onClick={() => setSelectedPartVideoId(part.id)}
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold transition cursor-pointer border inline-flex items-center gap-1 ${
+                              isPartActive
+                                ? "bg-[var(--navy)] text-white border-[var(--navy)]"
+                                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                            }`}
+                          >
+                            <span>
+                              {pIdx + 1}. {part.title}
+                            </span>
+                            {(part.startSeconds > 0 || part.endSeconds !== null) && (
+                              <span className="text-[10px] opacity-75 font-mono" dir="ltr">
+                                ({formatSeconds(part.startSeconds)}
+                                {part.endSeconds !== null
+                                  ? `–${formatSeconds(part.endSeconds)}`
+                                  : ""}
+                                )
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {showVideoBox && (
+                    <RiwaqVideoPlayer
+                      video={activeVideo}
+                      teacherName={activeTeacher.name}
+                      teacherTitle={activeTeacher.title}
+                      siblingSegments={siblingSegments}
+                      onSelectSegment={(seg) => {
+                        if (seg.topicId && seg.topicId !== selectedTopic.id) {
+                          selectTopicAndScroll(seg.topicId, false);
+                        } else {
+                          setSelectedPartVideoId(seg.videoId);
+                        }
+                      }}
+                      hasNextTopic={
+                        selectedTopicIndex >= 0 &&
+                        selectedTopicIndex < allTopics.length - 1
+                      }
+                      onNextTopic={() => {
+                        if (
+                          selectedTopicIndex >= 0 &&
+                          selectedTopicIndex < allTopics.length - 1
+                        ) {
+                          markTopicCompleted(selectedTopic.id);
+                          selectTopicAndScroll(
+                            allTopics[selectedTopicIndex + 1]!.id,
+                            true
+                          );
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Classical Original Text Excerpt */}
               {selectedTopic.originalText && (

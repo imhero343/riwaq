@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
+  Clock,
   CloudDownload,
   Download,
   ExternalLink,
   FileText,
   GraduationCap,
   Maximize2,
+  PlayCircle,
   Send,
   Sparkles,
+  UserCheck,
+  Video,
   X,
 } from "lucide-react";
 import {
@@ -21,9 +25,18 @@ import {
 } from "@/lib/i18n";
 import { getDownloadHref, getFileUrl } from "@/lib/files";
 import {
+  formatSeconds,
+  type BookTeacherView,
+  type LessonVideoView,
+} from "@/lib/video";
+import {
   StudyModePanel,
   type StudyChapterView,
 } from "@/components/study-mode-panel";
+import {
+  RiwaqVideoPlayer,
+  type SiblingSegmentItem,
+} from "@/components/riwaq-video-player";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
 import { useI18n } from "./i18n-provider";
 
@@ -58,6 +71,8 @@ export function BookStudyWorkspace({
   studyChapters,
   bookExamQuestions,
   studyLanguage = "ar",
+  teachers = [],
+  lessonVideos = [],
 }: {
   bookId: number;
   bookTitle: string;
@@ -68,6 +83,8 @@ export function BookStudyWorkspace({
   studyChapters: StudyChapterView[];
   bookExamQuestions: StudyQuizQuestion[];
   studyLanguage?: Locale;
+  teachers?: BookTeacherView[];
+  lessonVideos?: LessonVideoView[];
 }) {
   const { locale, t } = useI18n();
   const sortedVolumes = [...volumes].sort(
@@ -75,10 +92,11 @@ export function BookStudyWorkspace({
   );
   const firstWithPdf = sortedVolumes.findIndex((v) => Boolean(v.pdfPath));
   const hasStudyContent = studyChapters.length > 0;
+  const hasVideos = lessonVideos.length > 0;
 
-  const [activeTab, setActiveTab] = useState<"study" | "pdf" | "supplements">(
-    hasStudyContent ? "study" : "pdf"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "study" | "videos" | "pdf" | "supplements"
+  >(hasStudyContent ? "study" : hasVideos ? "videos" : "pdf");
   const [selectedVolIdx, setSelectedVolIdx] = useState(
     firstWithPdf >= 0 ? firstWithPdf : 0
   );
@@ -88,6 +106,92 @@ export function BookStudyWorkspace({
     useState<SupplementItem | null>(null);
   const [offlineSaved, setOfflineSaved] = useState(false);
   const [savingOffline, setSavingOffline] = useState(false);
+
+  // Videos Tab + Shared Preferred Teacher State
+  const [preferredTeacherId, setPreferredTeacherId] = useState<number | null>(
+    teachers[0]?.id ?? null
+  );
+  const [selectedVideoId, setSelectedVideoId] = useState<number | null>(
+    lessonVideos[0]?.id ?? null
+  );
+  const [jumpToStudyTopicId, setJumpToStudyTopicId] = useState<number | null>(
+    null
+  );
+
+  const chapterMap = useMemo(
+    () => new Map(studyChapters.map((c) => [c.id, c])),
+    [studyChapters]
+  );
+  const topicMap = useMemo(
+    () =>
+      new Map(
+        studyChapters.flatMap((c) => c.topics.map((tp) => [tp.id, tp] as const))
+      ),
+    [studyChapters]
+  );
+  const teacherMap = useMemo(
+    () => new Map(teachers.map((tr) => [tr.id, tr])),
+    [teachers]
+  );
+
+  const activeVideosTabTeacher = useMemo(() => {
+    if (teachers.length === 0) return null;
+    if (preferredTeacherId !== null) {
+      const found = teachers.find((tr) => tr.id === preferredTeacherId);
+      if (found) return found;
+    }
+    return teachers[0] ?? null;
+  }, [teachers, preferredTeacherId]);
+
+  const teacherVideos = useMemo(() => {
+    if (!activeVideosTabTeacher) return lessonVideos;
+    return lessonVideos.filter((v) => v.teacherId === activeVideosTabTeacher.id);
+  }, [lessonVideos, activeVideosTabTeacher]);
+
+  const activeTabVideo = useMemo(() => {
+    if (teacherVideos.length === 0) return lessonVideos[0] ?? null;
+    if (selectedVideoId !== null) {
+      const found = teacherVideos.find((v) => v.id === selectedVideoId);
+      if (found) return found;
+    }
+    return teacherVideos[0] ?? null;
+  }, [teacherVideos, lessonVideos, selectedVideoId]);
+
+  // Alternate teachers explaining the exact same topic as activeTabVideo
+  const sameTopicAlternateTeachers = useMemo(() => {
+    if (!activeTabVideo?.topicId) return [];
+    const seen = new Set<number>();
+    const list: Array<{ teacher: BookTeacherView; video: LessonVideoView }> = [];
+    for (const v of lessonVideos) {
+      if (v.topicId === activeTabVideo.topicId && !seen.has(v.teacherId)) {
+        seen.add(v.teacherId);
+        const tr = teacherMap.get(v.teacherId);
+        if (tr) list.push({ teacher: tr, video: v });
+      }
+    }
+    return list;
+  }, [activeTabVideo, lessonVideos, teacherMap]);
+
+  const tabSiblingSegments: SiblingSegmentItem[] = useMemo(() => {
+    if (!activeTabVideo) return [];
+    return lessonVideos
+      .filter(
+        (v) =>
+          v.teacherId === activeTabVideo.teacherId &&
+          (activeTabVideo.youtubeId
+            ? v.youtubeId === activeTabVideo.youtubeId
+            : v.videoUrl === activeTabVideo.videoUrl)
+      )
+      .sort((a, b) => a.startSeconds - b.startSeconds || a.sortOrder - b.sortOrder)
+      .map((v) => ({
+        videoId: v.id,
+        topicId: v.topicId,
+        title: v.title,
+        topicTitle: v.topicId ? topicMap.get(v.topicId)?.title ?? null : null,
+        startSeconds: v.startSeconds,
+        endSeconds: v.endSeconds,
+      }));
+  }, [activeTabVideo, lessonVideos, topicMap]);
 
   const activeVolume = sortedVolumes[selectedVolIdx] ?? null;
   const activePdfUrl = getFileUrl(activeVolume?.pdfPath);
@@ -172,6 +276,22 @@ export function BookStudyWorkspace({
           )}
         </button>
 
+        {hasVideos && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("videos")}
+            className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
+              activeTab === "videos"
+                ? "bg-[var(--gold)] text-white shadow-xs"
+                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+            }`}
+          >
+            <Video className="w-4 h-4 shrink-0" />
+            <span>الدروس المرئية</span>
+            <span className="text-xs opacity-85">({lessonVideos.length})</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab("pdf")}
@@ -237,8 +357,231 @@ export function BookStudyWorkspace({
           chapters={studyChapters}
           bookExamQuestions={bookExamQuestions}
           studyLanguage={studyLanguage}
+          teachers={teachers}
+          lessonVideos={lessonVideos}
+          externalTopicId={jumpToStudyTopicId}
+          preferredTeacherId={preferredTeacherId}
+          onPreferredTeacherChange={setPreferredTeacherId}
           onJumpToPdfPage={handleJumpToPdfPage}
         />
+      )}
+
+      {/* Tab 1.5: Dedicated Teaching Videos Tab (Browse by Teacher + Same-Topic Switcher) */}
+      {activeTab === "videos" && hasVideos && (
+        <div className="space-y-4">
+          {/* Teachers Selector Bar */}
+          <div className="riwaq-card p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+                  <Video className="w-4 h-4 text-[var(--gold)]" />
+                  <span>أساتذة وشروح «{bookTitle}»</span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  اختر الأستاذ لاستعراض دروسه المرئية، ويمكنك التنقل بين الأساتذة على نفس الموضوع مباشرة
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-full text-xs font-semibold riwaq-pill text-[var(--gold-dark)]">
+                {teachers.length} أستاذ • {lessonVideos.length} درس مرئي
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {teachers.map((tr) => {
+                const count = lessonVideos.filter(
+                  (v) => v.teacherId === tr.id
+                ).length;
+                const isSelected = activeVideosTabTeacher?.id === tr.id;
+                return (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    onClick={() => {
+                      setPreferredTeacherId(tr.id);
+                      const firstVid = lessonVideos.find(
+                        (v) => v.teacherId === tr.id
+                      );
+                      setSelectedVideoId(firstVid?.id ?? null);
+                    }}
+                    className={`px-4 py-2 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-2 border ${
+                      isSelected
+                        ? "bg-[var(--navy)] text-white border-[var(--navy)] shadow-xs"
+                        : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                    }`}
+                  >
+                    <UserCheck
+                      className={`w-3.5 h-3.5 ${
+                        isSelected ? "text-[#E3C582]" : "text-[var(--gold)]"
+                      }`}
+                    />
+                    <span>{tr.name}</span>
+                    {tr.title && (
+                      <span className="text-[11px] opacity-75 hidden sm:inline">
+                        — {tr.title}
+                      </span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 dark:bg-white/15">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeVideosTabTeacher?.bio && (
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed pt-1 border-t border-[var(--border-soft)]">
+                {activeVideosTabTeacher.bio}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Active Video Player Column */}
+            <div className="lg:col-span-8 riwaq-card p-4 sm:p-6 space-y-4">
+              {activeTabVideo ? (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)]">
+                        {activeTabVideo.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                        {activeTabVideo.chapterId &&
+                          chapterMap.get(activeTabVideo.chapterId) && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold-dark)] font-semibold">
+                              {chapterMap.get(activeTabVideo.chapterId)!.title}
+                            </span>
+                          )}
+                        {activeTabVideo.topicId &&
+                          topicMap.get(activeTabVideo.topicId) && (
+                            <span>
+                              الموضوع: {topicMap.get(activeTabVideo.topicId)!.title}
+                            </span>
+                          )}
+                      </div>
+                    </div>
+
+                    {activeTabVideo.topicId && hasStudyContent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJumpToStudyTopicId(activeTabVideo.topicId);
+                          setActiveTab("study");
+                        }}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold riwaq-pill hover:border-[var(--gold)] text-[var(--gold-dark)] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>افتح الشرح المكتوب والأسئلة</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick Switch between Teachers explaining THIS SAME topic */}
+                  {sameTopicAlternateTeachers.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        تبديل الأستاذ على نفس الموضوع:
+                      </span>
+                      {sameTopicAlternateTeachers.map(({ teacher, video }) => {
+                        const isCur = teacher.id === activeTabVideo.teacherId;
+                        return (
+                          <button
+                            key={teacher.id}
+                            type="button"
+                            onClick={() => {
+                              setPreferredTeacherId(teacher.id);
+                              setSelectedVideoId(video.id);
+                            }}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition border ${
+                              isCur
+                                ? "bg-[var(--gold)] text-white border-[var(--gold)]"
+                                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+                            }`}
+                          >
+                            {teacher.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <RiwaqVideoPlayer
+                    video={activeTabVideo}
+                    teacherName={
+                      teacherMap.get(activeTabVideo.teacherId)?.name
+                    }
+                    teacherTitle={
+                      teacherMap.get(activeTabVideo.teacherId)?.title
+                    }
+                    siblingSegments={tabSiblingSegments}
+                    onSelectSegment={(seg) => setSelectedVideoId(seg.videoId)}
+                  />
+                </>
+              ) : (
+                <div className="text-center py-10 text-xs text-[var(--text-muted)]">
+                  لا توجد دروس مرئية مضافة لهذا الأستاذ بعد.
+                </div>
+              )}
+            </div>
+
+            {/* Lessons Playlist Sidebar for Selected Teacher */}
+            <aside className="lg:col-span-4 riwaq-card p-4 space-y-3 lg:sticky lg:top-22">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--gold-dark)]">
+                  دروس {activeVideosTabTeacher?.name ?? "الكتاب"}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {teacherVideos.length} درس
+                </span>
+              </div>
+
+              <div className="space-y-1.5 max-h-[64vh] overflow-y-auto pe-1">
+                {teacherVideos.map((v, idx) => {
+                  const isActive = activeTabVideo?.id === v.id;
+                  const tp = v.topicId ? topicMap.get(v.topicId) : null;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setSelectedVideoId(v.id)}
+                      className={`w-full text-start rounded-2xl px-3 py-2.5 text-xs transition cursor-pointer border space-y-1 ${
+                        isActive
+                          ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold shadow-xs"
+                          : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <PlayCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
+                            {idx + 1}. {v.title}
+                          </span>
+                        </span>
+                        {(v.startSeconds > 0 || v.endSeconds !== null) && (
+                          <span
+                            dir="ltr"
+                            className="text-[10px] font-mono opacity-85 shrink-0 inline-flex items-center gap-0.5"
+                          >
+                            <Clock className="w-2.5 h-2.5" />
+                            {formatSeconds(v.startSeconds)}
+                            {v.endSeconds !== null
+                              ? `–${formatSeconds(v.endSeconds)}`
+                              : ""}
+                          </span>
+                        )}
+                      </div>
+                      {tp && (
+                        <div className="text-[10px] opacity-80 truncate ps-5">
+                          {tp.title}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          </div>
+        </div>
       )}
 
       {/* Tab 2: PDF Volumes & Smart Mobile/Desktop Reader */}

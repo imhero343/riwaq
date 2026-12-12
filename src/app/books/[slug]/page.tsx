@@ -6,11 +6,14 @@ import { ArrowLeft, ArrowRight, BookOpen, GitBranch, User } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
+  bookTeachers,
   curriculumNodes,
+  lessonVideos,
   quizQuestions,
   studyChapters,
   studyTopics,
 } from "@/db/schema";
+import type { BookTeacherView, LessonVideoView, VideoSourceType } from "@/lib/video";
 import { getFileUrl } from "@/lib/files";
 import { getNodeAncestors } from "@/lib/tree";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -82,7 +85,13 @@ export default async function BookDetailPage({
     : null;
   const allNodes = rawNodes.map((n) => localizeNode(n, locale));
 
-  const [allChaptersRows, allTopicsRows, allQuestionsRows] = await Promise.all([
+  const [
+    allChaptersRows,
+    allTopicsRows,
+    allQuestionsRows,
+    teachersRows,
+    videosRows,
+  ] = await Promise.all([
     db
       .select()
       .from(studyChapters)
@@ -98,7 +107,48 @@ export default async function BookDetailPage({
       .from(quizQuestions)
       .where(eq(quizQuestions.bookId, rawBook.id))
       .orderBy(asc(quizQuestions.sortOrder), asc(quizQuestions.id)),
+    db
+      .select()
+      .from(bookTeachers)
+      .where(eq(bookTeachers.bookId, rawBook.id))
+      .orderBy(asc(bookTeachers.sortOrder), asc(bookTeachers.id)),
+    db
+      .select()
+      .from(lessonVideos)
+      .where(eq(lessonVideos.bookId, rawBook.id))
+      .orderBy(
+        asc(lessonVideos.sortOrder),
+        asc(lessonVideos.startSeconds),
+        asc(lessonVideos.id)
+      ),
   ]);
+
+  const teachersView: BookTeacherView[] = teachersRows.map((tr) => ({
+    id: tr.id,
+    bookId: tr.bookId,
+    name: tr.name,
+    title: tr.title,
+    bio: tr.bio,
+    playlistUrl: tr.playlistUrl,
+    sortOrder: tr.sortOrder,
+  }));
+
+  const lessonVideosView: LessonVideoView[] = videosRows.map((v) => ({
+    id: v.id,
+    bookId: v.bookId,
+    teacherId: v.teacherId,
+    chapterId: v.chapterId,
+    topicId: v.topicId,
+    title: v.title,
+    sourceType: (v.sourceType === "direct" ? "direct" : "youtube") as VideoSourceType,
+    videoUrl: v.videoUrl,
+    youtubeId: v.youtubeId,
+    startSeconds: v.startSeconds,
+    endSeconds: v.endSeconds,
+    durationSeconds: v.durationSeconds,
+    notes: v.notes,
+    sortOrder: v.sortOrder,
+  }));
 
   // Pick study content matching user's active locale if imported; otherwise fall back to Arabic (or first available)
   const localeChapters = allChaptersRows.filter((c) => c.language === locale);
@@ -330,6 +380,8 @@ export default async function BookDetailPage({
         studyChapters={studyChaptersView}
         bookExamQuestions={bookExamQuestionsView}
         studyLanguage={activeStudyLanguage}
+        teachers={teachersView}
+        lessonVideos={lessonVideosView}
       />
     </div>
   );

@@ -14,12 +14,44 @@ async function ensureSchema() {
     `ALTER TABLE "study_chapters" ADD COLUMN IF NOT EXISTS "language" text DEFAULT 'ar' NOT NULL`,
     `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "language" text DEFAULT 'ar' NOT NULL`,
     `ALTER TABLE "quiz_questions" ADD COLUMN IF NOT EXISTS "language" text DEFAULT 'ar' NOT NULL`,
+    `CREATE TABLE IF NOT EXISTS "book_teachers" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "book_id" integer NOT NULL REFERENCES "books"("id") ON DELETE CASCADE,
+      "name" text NOT NULL,
+      "title" text,
+      "bio" text,
+      "playlist_url" text,
+      "sort_order" integer DEFAULT 0 NOT NULL,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS "book_teachers_book_idx" ON "book_teachers" ("book_id")`,
+    `CREATE TABLE IF NOT EXISTS "lesson_videos" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "book_id" integer NOT NULL REFERENCES "books"("id") ON DELETE CASCADE,
+      "teacher_id" integer NOT NULL REFERENCES "book_teachers"("id") ON DELETE CASCADE,
+      "chapter_id" integer REFERENCES "study_chapters"("id") ON DELETE SET NULL,
+      "topic_id" integer REFERENCES "study_topics"("id") ON DELETE SET NULL,
+      "title" text NOT NULL,
+      "source_type" text DEFAULT 'youtube' NOT NULL,
+      "video_url" text NOT NULL,
+      "youtube_id" text,
+      "start_seconds" integer DEFAULT 0 NOT NULL,
+      "end_seconds" integer,
+      "duration_seconds" integer,
+      "notes" text,
+      "sort_order" integer DEFAULT 0 NOT NULL,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS "lesson_videos_book_idx" ON "lesson_videos" ("book_id")`,
+    `CREATE INDEX IF NOT EXISTS "lesson_videos_teacher_idx" ON "lesson_videos" ("teacher_id")`,
+    `CREATE INDEX IF NOT EXISTS "lesson_videos_chapter_idx" ON "lesson_videos" ("chapter_id")`,
+    `CREATE INDEX IF NOT EXISTS "lesson_videos_topic_idx" ON "lesson_videos" ("topic_id")`,
   ];
 
   for (const sql of statements) {
     await pool.query(sql);
   }
-  console.log("Schema columns verified cleanly (translations + study language).");
+  console.log("Schema columns & video tables verified cleanly.");
 }
 
 ensureSchema()
