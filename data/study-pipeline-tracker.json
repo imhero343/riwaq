@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T06:21:30+03:00",
+  "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
     "totalBooks": 38,
-    "completedBooks": 22,
-    "remainingBooks": 16
+    "completedBooks": 28,
+    "remainingBooks": 10
   },
   "books": [
     {
@@ -448,7 +448,17 @@
       "volumes": 1,
       "pages": 466,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 15,
+      "questions": 100,
+      "byType": {
+        "mcq": 25,
+        "true_false": 25,
+        "fill_blank": 25,
+        "short_answer": 25
+      },
+      "sha256": "02bfec73f9e8994e"
     },
     {
       "wave": 5,
@@ -458,7 +468,17 @@
       "volumes": 1,
       "pages": 561,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 19,
+      "questions": 120,
+      "byType": {
+        "mcq": 30,
+        "true_false": 30,
+        "fill_blank": 30,
+        "short_answer": 30
+      },
+      "sha256": "a66d9687e61ff8ea"
     },
     {
       "wave": 5,
@@ -468,7 +488,17 @@
       "volumes": 2,
       "pages": 586,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 16,
+      "questions": 108,
+      "byType": {
+        "mcq": 27,
+        "true_false": 27,
+        "fill_blank": 27,
+        "short_answer": 27
+      },
+      "sha256": "4e083c08cf1255cd"
     },
     {
       "wave": 5,
@@ -478,7 +508,17 @@
       "volumes": 2,
       "pages": 831,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 17,
+      "questions": 112,
+      "byType": {
+        "mcq": 28,
+        "true_false": 28,
+        "fill_blank": 28,
+        "short_answer": 28
+      },
+      "sha256": "ee52427325d2fcf1"
     },
     {
       "wave": 5,
@@ -488,7 +528,17 @@
       "volumes": 1,
       "pages": 874,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 16,
+      "questions": 108,
+      "byType": {
+        "mcq": 27,
+        "true_false": 27,
+        "fill_blank": 27,
+        "short_answer": 27
+      },
+      "sha256": "a92623c9e6bb6041"
     },
     {
       "wave": 5,
@@ -498,7 +548,17 @@
       "volumes": 2,
       "pages": 916,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "deployed_live",
+      "chapters": 8,
+      "topics": 16,
+      "questions": 108,
+      "byType": {
+        "mcq": 27,
+        "true_false": 27,
+        "fill_blank": 27,
+        "short_answer": 27
+      },
+      "sha256": "379dd45973d05496"
     },
     {
       "wave": 6,
