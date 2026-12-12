@@ -17,6 +17,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { normalizeArabic } from "@/lib/arabic";
 import {
   detectVideoSource,
   formatSeconds,
@@ -45,6 +46,7 @@ export interface AdminScholarOption {
   name: string;
   title: string | null;
   role: string;
+  youtubeUrl?: string | null;
 }
 
 interface SplitRowDraft {
@@ -102,8 +104,9 @@ export function BookVideosManager({
   const [editTeacherPlaylist, setEditTeacherPlaylist] = useState("");
 
   // Video Add / Multi-Topic Split Form
+  // Value format: "teacher:<bookTeacherId>" | "scholar:<scholarId>" | ""
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(
-    initialTeachers[0] ? String(initialTeachers[0].id) : ""
+    initialTeachers[0] ? `teacher:${initialTeachers[0].id}` : ""
   );
   const [videoUrl, setVideoUrl] = useState("");
   const [addMode, setAddMode] = useState<"single" | "split">("single");
@@ -133,6 +136,30 @@ export function BookVideosManager({
     () => new Map(teachers.map((t) => [t.id, t])),
     [teachers]
   );
+
+  // Scholars from «المؤلفون والأساتذة» NOT yet linked to this book — with teachers first!
+  const availableDirectoryGroups = useMemo(() => {
+    const linkedScholarIds = new Set(
+      teachers.map((t) => t.scholarId).filter((id): id is number => Boolean(id))
+    );
+    const linkedNormNames = new Set(teachers.map((t) => normalizeArabic(t.name)));
+
+    const unlinked = scholarsDirectory.filter(
+      (sc) =>
+        !linkedScholarIds.has(sc.id) &&
+        !linkedNormNames.has(normalizeArabic(sc.name))
+    );
+
+    return {
+      // Show newest-added dedicated teachers right at the top
+      teachersOnly: unlinked
+        .filter((s) => s.role === "teacher")
+        .sort((a, b) => b.id - a.id),
+      bothRole: unlinked.filter((s) => s.role === "both"),
+      authorsOnly: unlinked.filter((s) => s.role === "author"),
+    };
+  }, [scholarsDirectory, teachers]);
+
   const chapterMap = useMemo(
     () => new Map(chapters.map((c) => [c.id, c])),
     [chapters]
@@ -214,14 +241,51 @@ export function BookVideosManager({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "فشل إضافة الأستاذ");
       const created: BookTeacherView = json.teacher;
-      setTeachers((prev) => [...prev, created]);
-      if (!selectedTeacherId) setSelectedTeacherId(String(created.id));
+      setTeachers((prev) =>
+        prev.some((t) => t.id === created.id) ? prev : [...prev, created]
+      );
+      setSelectedTeacherId(`teacher:${created.id}`);
       setPickedScholarId("");
       setTeacherName("");
       setTeacherTitle("");
       setTeacherPlaylist("");
       setTeacherBio("");
-      showNotice(`تمت إضافة الأستاذ «${created.name}» بنجاح.`);
+      showNotice(
+        json.alreadyLinked
+          ? `الأستاذ «${created.name}» مرتبط بهذا الكتاب مسبقاً — تم تحديده للإضافة أدناه.`
+          : `تمت إضافة الأستاذ «${created.name}» للكتاب وتحديده لإضافة الفيديوهات أدناه.`
+      );
+    } catch (err) {
+      showError(err instanceof Error ? err.message : "خطأ غير متوقع");
+    } finally {
+      setSavingTeacher(false);
+    }
+  }
+
+  async function handleQuickLinkScholar(sc: AdminScholarOption) {
+    setSavingTeacher(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/admin/books/${bookId}/teachers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scholarId: sc.id,
+          name: sc.name,
+          title: sc.title || null,
+          playlistUrl: sc.youtubeUrl || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "فشل ربط الأستاذ بالكتاب");
+      const created: BookTeacherView = json.teacher;
+      setTeachers((prev) =>
+        prev.some((t) => t.id === created.id) ? prev : [...prev, created]
+      );
+      setSelectedTeacherId(`teacher:${created.id}`);
+      showNotice(
+        `تم ربط الأستاذ «${created.name}» بهذا الكتاب وتحديده جاهزاً لإضافة الدروس المرئية أدناه.`
+      );
     } catch (err) {
       showError(err instanceof Error ? err.message : "خطأ غير متوقع");
     } finally {
@@ -271,9 +335,9 @@ export function BookVideosManager({
       }
       setTeachers((prev) => prev.filter((item) => item.id !== t.id));
       setVideos((prev) => prev.filter((v) => v.teacherId !== t.id));
-      if (selectedTeacherId === String(t.id)) {
+      if (selectedTeacherId === `teacher:${t.id}`) {
         const nextFirst = teachers.find((item) => item.id !== t.id);
-        setSelectedTeacherId(nextFirst ? String(nextFirst.id) : "");
+        setSelectedTeacherId(nextFirst ? `teacher:${nextFirst.id}` : "");
       }
       if (previewVideo?.teacherId === t.id) setPreviewVideo(null);
       showNotice(`تم حذف الأستاذ «${t.name}».`);
@@ -308,9 +372,22 @@ export function BookVideosManager({
 
   async function handleSubmitVideos(e: React.FormEvent) {
     e.preventDefault();
-    const tid = Number(selectedTeacherId);
-    if (!Number.isInteger(tid) || tid <= 0) {
-      showError("يرجى إضافة أو اختيار أستاذ أولاً.");
+    let payloadTeacherId: number | null = null;
+    let payloadScholarId: number | null = null;
+
+    if (selectedTeacherId.startsWith("teacher:")) {
+      const id = Number(selectedTeacherId.slice(8));
+      if (Number.isInteger(id) && id > 0) payloadTeacherId = id;
+    } else if (selectedTeacherId.startsWith("scholar:")) {
+      const id = Number(selectedTeacherId.slice(8));
+      if (Number.isInteger(id) && id > 0) payloadScholarId = id;
+    } else if (selectedTeacherId) {
+      const id = Number(selectedTeacherId);
+      if (Number.isInteger(id) && id > 0) payloadTeacherId = id;
+    }
+
+    if (!payloadTeacherId && !payloadScholarId) {
+      showError("يرجى اختيار الأستاذ الشارح أولاً.");
       return;
     }
     if (!videoUrl.trim()) {
@@ -371,13 +448,24 @@ export function BookVideosManager({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          teacherId: tid,
+          ...(payloadTeacherId ? { teacherId: payloadTeacherId } : {}),
+          ...(payloadScholarId ? { scholarId: payloadScholarId } : {}),
           videoUrl: videoUrl.trim(),
           segments: segmentsPayload,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "فشل حفظ الدروس المرئية");
+
+      if (json.teacher) {
+        const resolvedTeacher: BookTeacherView = json.teacher;
+        setTeachers((prev) =>
+          prev.some((t) => t.id === resolvedTeacher.id)
+            ? prev
+            : [...prev, resolvedTeacher]
+        );
+        setSelectedTeacherId(`teacher:${resolvedTeacher.id}`);
+      }
 
       const added: LessonVideoView[] = (json.videos ?? []).map(
         (v: LessonVideoView) => ({
@@ -391,10 +479,14 @@ export function BookVideosManager({
       setVideoUrl("");
       setRows([makeEmptyRow("00:00")]);
       if (added[0]) setPreviewVideo(added[0]);
+      const linkedPrefix =
+        json.teacherCreated && json.teacher?.name
+          ? `تم ربط الأستاذ «${json.teacher.name}» بالكتاب و`
+          : "";
       showNotice(
         added.length > 1
-          ? `تم حفظ وتقسيم الفيديو إلى (${added.length}) أجزاء ومواضيع بنجاح!`
-          : `تمت إضافة الدرس المرئي «${added[0]?.title}» بنجاح!`
+          ? `${linkedPrefix}تم حفظ وتقسيم الفيديو إلى (${added.length}) أجزاء ومواضيع بنجاح!`
+          : `${linkedPrefix}تمت إضافة الدرس المرئي «${added[0]?.title}» بنجاح!`
       );
     } catch (err) {
       showError(err instanceof Error ? err.message : "خطأ أثناء الحفظ");
@@ -674,8 +766,36 @@ export function BookVideosManager({
           </div>
         )}
 
+        {/* Quick 1-click link for Teachers registered in «المؤلفون والأساتذة» */}
+        {availableDirectoryGroups.teachersOnly.length > 0 && (
+          <div className="riwaq-pill-soft rounded-2xl p-3 space-y-2 border border-[var(--gold)]/30">
+            <div className="text-[11px] font-bold text-[var(--gold-dark)]">
+              أساتذة مسجّلون في «المؤلفون والأساتذة» — اضغط لربط الأستاذ بهذا الكتاب فوراً (أو اختره مباشرةً من القائمة في الخطوة 2):
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {availableDirectoryGroups.teachersOnly.map((sc) => (
+                <button
+                  key={sc.id}
+                  type="button"
+                  disabled={savingTeacher}
+                  onClick={() => handleQuickLinkScholar(sc)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold riwaq-pill hover:border-[var(--gold)] hover:text-[var(--gold-dark)] inline-flex items-center gap-1.5 cursor-pointer transition disabled:opacity-50"
+                >
+                  <Plus className="w-3.5 h-3.5 text-[var(--gold)]" />
+                  <span>{sc.name}</span>
+                  {sc.title && (
+                    <span className="text-[10px] text-[var(--text-muted)]">
+                      ({sc.title})
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Add Teacher Form */}
-        <form onSubmit={handleAddTeacher} className="space-y-2.5 pt-2">
+        <form onSubmit={handleAddTeacher} className="space-y-2.5 pt-1">
           {scholarsDirectory.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <select
@@ -689,7 +809,8 @@ export function BookVideosManager({
                     );
                     if (sc) {
                       setTeacherName(sc.name);
-                      if (sc.title) setTeacherTitle(sc.title);
+                      setTeacherTitle(sc.title ?? "");
+                      if (sc.youtubeUrl) setTeacherPlaylist(sc.youtubeUrl);
                     }
                   }
                 }}
@@ -698,12 +819,36 @@ export function BookVideosManager({
                 <option value="">
                   — اختر أستاذاً من دليل الأعلام (أو اكتب اسماً جديداً أدناه) —
                 </option>
-                {scholarsDirectory.map((sc) => (
-                  <option key={sc.id} value={sc.id}>
-                    {sc.name}
-                    {sc.title ? ` — ${sc.title}` : ""}
-                  </option>
-                ))}
+                {availableDirectoryGroups.teachersOnly.length > 0 && (
+                  <optgroup label="الأساتذة المسجّلون (تدريس)">
+                    {availableDirectoryGroups.teachersOnly.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name}
+                        {sc.title ? ` — ${sc.title}` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {availableDirectoryGroups.bothRole.length > 0 && (
+                  <optgroup label="مؤلفون وأساتذة">
+                    {availableDirectoryGroups.bothRole.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name}
+                        {sc.title ? ` — ${sc.title}` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {availableDirectoryGroups.authorsOnly.length > 0 && (
+                  <optgroup label="مؤلفون وأعلام آخرون">
+                    {availableDirectoryGroups.authorsOnly.map((sc) => (
+                      <option key={sc.id} value={sc.id}>
+                        {sc.name}
+                        {sc.title ? ` — ${sc.title}` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
               <span className="text-[11px] text-[var(--text-muted)]">
                 أي أستاذ جديد يُضاف هنا يُنشأ له ملف تلقائياً في قسم «المؤلفون والأساتذة»
@@ -791,7 +936,7 @@ export function BookVideosManager({
           </div>
         </div>
 
-        {teachers.length === 0 ? (
+        {teachers.length === 0 && scholarsDirectory.length === 0 ? (
           <div className="rounded-2xl p-4 text-xs text-[var(--text-muted)] bg-[var(--gold-soft)] border border-[var(--gold)]/30">
             أضف أستاذاً واحداً على الأقل في الخطوة (1) أعلاه لتتمكن من ربط الدروس المرئية به.
           </div>
@@ -809,12 +954,46 @@ export function BookVideosManager({
                   required
                 >
                   <option value="">اختر الأستاذ...</option>
-                  {teachers.map((tr) => (
-                    <option key={tr.id} value={tr.id}>
-                      {tr.name}
-                      {tr.title ? ` (${tr.title})` : ""}
-                    </option>
-                  ))}
+                  {teachers.length > 0 && (
+                    <optgroup label="أساتذة هذا الكتاب">
+                      {teachers.map((tr) => (
+                        <option key={`t-${tr.id}`} value={`teacher:${tr.id}`}>
+                          {tr.name}
+                          {tr.title ? ` (${tr.title})` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {availableDirectoryGroups.teachersOnly.length > 0 && (
+                    <optgroup label="أساتذة من «المؤلفون والأساتذة» (يُربط بالكتاب تلقائياً)">
+                      {availableDirectoryGroups.teachersOnly.map((sc) => (
+                        <option key={`s-${sc.id}`} value={`scholar:${sc.id}`}>
+                          ★ {sc.name}
+                          {sc.title ? ` (${sc.title})` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {availableDirectoryGroups.bothRole.length > 0 && (
+                    <optgroup label="مؤلفون وأساتذة من الدليل (يُربط تلقائياً)">
+                      {availableDirectoryGroups.bothRole.map((sc) => (
+                        <option key={`sb-${sc.id}`} value={`scholar:${sc.id}`}>
+                          {sc.name}
+                          {sc.title ? ` (${sc.title})` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {availableDirectoryGroups.authorsOnly.length > 0 && (
+                    <optgroup label="مؤلفون وأعلام آخرون من الدليل">
+                      {availableDirectoryGroups.authorsOnly.map((sc) => (
+                        <option key={`sa-${sc.id}`} value={`scholar:${sc.id}`}>
+                          {sc.name}
+                          {sc.title ? ` (${sc.title})` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </div>
 

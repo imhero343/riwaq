@@ -71,12 +71,11 @@ export async function POST(
     }
 
     const d = parsed.data;
-    const existingCount = (
-      await db
-        .select({ id: bookTeachers.id })
-        .from(bookTeachers)
-        .where(eq(bookTeachers.bookId, bookId))
-    ).length;
+    const existingBookTeachers = await db
+      .select()
+      .from(bookTeachers)
+      .where(eq(bookTeachers.bookId, bookId));
+    const existingCount = existingBookTeachers.length;
 
     // Resolve or auto-create unified scholar profile so teacher immediately appears in /scholars!
     let resolvedScholarId: number | null = d.scholarId ?? null;
@@ -96,12 +95,13 @@ export async function POST(
       }
     }
 
+    const normName = normalizeArabic(d.name);
+
     if (!resolvedScholarId) {
-      const norm = normalizeArabic(d.name);
       const [matched] = await db
         .select({ id: scholars.id, role: scholars.role })
         .from(scholars)
-        .where(eq(scholars.normalizedName, norm))
+        .where(eq(scholars.normalizedName, normName))
         .limit(1);
 
       if (matched) {
@@ -134,11 +134,35 @@ export async function POST(
             title: d.title || null,
             bio: d.bio || null,
             youtubeUrl: d.playlistUrl || null,
-            normalizedName: norm,
+            normalizedName: normName,
           })
           .returning({ id: scholars.id });
         resolvedScholarId = newScholar?.id ?? null;
       }
+    }
+
+    // Prevent duplicate teacher link on the same book
+    const alreadyOnBook = existingBookTeachers.find(
+      (t) =>
+        (resolvedScholarId !== null && t.scholarId === resolvedScholarId) ||
+        normalizeArabic(t.name) === normName
+    );
+    if (alreadyOnBook) {
+      if (resolvedScholarId && !alreadyOnBook.scholarId) {
+        const [linked] = await db
+          .update(bookTeachers)
+          .set({ scholarId: resolvedScholarId })
+          .where(eq(bookTeachers.id, alreadyOnBook.id))
+          .returning();
+        return NextResponse.json(
+          { teacher: linked ?? alreadyOnBook, alreadyLinked: true },
+          { status: 200 }
+        );
+      }
+      return NextResponse.json(
+        { teacher: alreadyOnBook, alreadyLinked: true },
+        { status: 200 }
+      );
     }
 
     const [teacher] = await db

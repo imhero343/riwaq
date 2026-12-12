@@ -104,6 +104,7 @@ export default async function AdminEditBookPage({
         name: scholars.name,
         title: scholars.title,
         role: scholars.role,
+        youtubeUrl: scholars.youtubeUrl,
       })
       .from(scholars)
       .orderBy(asc(scholars.sortOrder), asc(scholars.id)),
@@ -136,6 +137,7 @@ export default async function AdminEditBookPage({
   const initialTeachers: BookTeacherView[] = teachersRows.map((tr) => ({
     id: tr.id,
     bookId: tr.bookId,
+    scholarId: tr.scholarId,
     name: tr.name,
     title: tr.title,
     bio: tr.bio,

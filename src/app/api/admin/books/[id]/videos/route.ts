@@ -6,10 +6,12 @@ import {
   books,
   bookTeachers,
   lessonVideos,
+  scholars,
   studyChapters,
   studyTopics,
 } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
+import { normalizeArabic } from "@/lib/arabic";
 import { detectVideoSource } from "@/lib/video";
 
 const segmentSchema = z.object({
@@ -23,11 +25,16 @@ const segmentSchema = z.object({
   sortOrder: z.number().int().min(0).optional(),
 });
 
-const createVideosPayloadSchema = z.object({
-  teacherId: z.number().int().positive("يرجى اختيار الأستاذ"),
-  videoUrl: z.string().trim().min(5, "يرجى إدخال رابط فيديو صحيح"),
-  segments: z.array(segmentSchema).min(1, "يرجى إضافة مقطع واحد على الأقل"),
-});
+const createVideosPayloadSchema = z
+  .object({
+    teacherId: z.number().int().positive().optional().nullable(),
+    scholarId: z.number().int().positive().optional().nullable(),
+    videoUrl: z.string().trim().min(5, "يرجى إدخال رابط فيديو صحيح"),
+    segments: z.array(segmentSchema).min(1, "يرجى إضافة مقطع واحد على الأقل"),
+  })
+  .refine((d) => Boolean(d.teacherId || d.scholarId), {
+    message: "يرجى اختيار الأستاذ الشارح",
+  });
 
 export async function GET(
   _request: NextRequest,
@@ -80,6 +87,7 @@ export async function POST(
       ? body
       : {
           teacherId: body?.teacherId,
+          scholarId: body?.scholarId,
           videoUrl: body?.videoUrl,
           segments: [
             {
@@ -103,20 +111,92 @@ export async function POST(
       );
     }
 
-    const { teacherId, videoUrl, segments } = parsed.data;
+    const { teacherId, scholarId, videoUrl, segments } = parsed.data;
 
-    // Verify teacher belongs to this book
-    const [teacher] = await db
-      .select({ id: bookTeachers.id })
-      .from(bookTeachers)
-      .where(and(eq(bookTeachers.id, teacherId), eq(bookTeachers.bookId, bookId)))
-      .limit(1);
-    if (!teacher) {
+    // Resolve teacher on this book — or auto-link a scholar from «المؤلفون والأساتذة»!
+    let resolvedTeacher: typeof bookTeachers.$inferSelect | null = null;
+    let teacherCreated = false;
+
+    if (teacherId) {
+      const [found] = await db
+        .select()
+        .from(bookTeachers)
+        .where(and(eq(bookTeachers.id, teacherId), eq(bookTeachers.bookId, bookId)))
+        .limit(1);
+      if (!found) {
+        return NextResponse.json(
+          { error: "الأستاذ المحدد غير مرتبط بهذا الكتاب" },
+          { status: 400 }
+        );
+      }
+      resolvedTeacher = found;
+    } else if (scholarId) {
+      const [sc] = await db
+        .select()
+        .from(scholars)
+        .where(eq(scholars.id, scholarId))
+        .limit(1);
+      if (!sc) {
+        return NextResponse.json(
+          { error: "الأستاذ المحدد غير موجود في دليل الأعلام" },
+          { status: 404 }
+        );
+      }
+
+      const existingBookTeachers = await db
+        .select()
+        .from(bookTeachers)
+        .where(eq(bookTeachers.bookId, bookId));
+
+      const scNorm = normalizeArabic(sc.name);
+      const matched = existingBookTeachers.find(
+        (t) => t.scholarId === sc.id || normalizeArabic(t.name) === scNorm
+      );
+
+      if (matched) {
+        if (!matched.scholarId) {
+          const [updated] = await db
+            .update(bookTeachers)
+            .set({ scholarId: sc.id })
+            .where(eq(bookTeachers.id, matched.id))
+            .returning();
+          resolvedTeacher = updated ?? matched;
+        } else {
+          resolvedTeacher = matched;
+        }
+      } else {
+        const [createdTeacher] = await db
+          .insert(bookTeachers)
+          .values({
+            bookId,
+            scholarId: sc.id,
+            name: sc.name,
+            title: sc.title || sc.hawza || null,
+            bio: sc.bio || null,
+            playlistUrl: sc.youtubeUrl || null,
+            sortOrder: existingBookTeachers.length,
+          })
+          .returning();
+        resolvedTeacher = createdTeacher ?? null;
+        teacherCreated = true;
+      }
+
+      if (sc.role === "author") {
+        await db
+          .update(scholars)
+          .set({ role: "both", updatedAt: new Date() })
+          .where(eq(scholars.id, sc.id));
+      }
+    }
+
+    if (!resolvedTeacher) {
       return NextResponse.json(
-        { error: "الأستاذ المحدد غير مرتبط بهذا الكتاب" },
+        { error: "تعذّر تحديد الأستاذ الشارح لهذا الكتاب" },
         { status: 400 }
       );
     }
+
+    const resolvedTeacherId = resolvedTeacher.id;
 
     const detected = detectVideoSource(videoUrl);
 
@@ -171,7 +251,7 @@ export async function POST(
 
       valuesToInsert.push({
         bookId,
-        teacherId,
+        teacherId: resolvedTeacherId,
         chapterId: resolvedChapterId,
         topicId: resolvedTopicId,
         title: seg.title,
@@ -193,7 +273,10 @@ export async function POST(
       .values(valuesToInsert)
       .returning();
 
-    return NextResponse.json({ videos: inserted }, { status: 201 });
+    return NextResponse.json(
+      { videos: inserted, teacher: resolvedTeacher, teacherCreated },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Create lesson video error:", err);
     return NextResponse.json({ error: "فشل حفظ الفيديو" }, { status: 500 });

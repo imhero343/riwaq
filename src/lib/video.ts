@@ -164,6 +164,7 @@ export function getYouTubeThumbnail(youtubeId: string): string {
 export interface BookTeacherView {
   id: number;
   bookId: number;
+  scholarId?: number | null;
   name: string;
   title: string | null;
   bio: string | null;
