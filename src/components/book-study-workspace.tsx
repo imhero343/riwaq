@@ -528,7 +528,7 @@ export function BookStudyWorkspace({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Active Video Player Column */}
-            <div className="lg:col-span-8 riwaq-card p-3 sm:p-6 space-y-3.5 sm:space-y-4">
+            <div className="lg:col-span-8 riwaq-card p-4 sm:p-6 space-y-3.5 sm:space-y-4">
               {activeTabVideo ? (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -747,7 +747,7 @@ export function BookStudyWorkspace({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Active Audio Player Column */}
-            <div className="lg:col-span-8 riwaq-card p-3 sm:p-6 space-y-3.5 sm:space-y-4">
+            <div className="lg:col-span-8 riwaq-card p-4 sm:p-6 space-y-3.5 sm:space-y-4">
               {activeTabAudio ? (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-3">

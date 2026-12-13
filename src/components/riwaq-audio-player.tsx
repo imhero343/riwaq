@@ -105,6 +105,11 @@ export function RiwaqAudioPlayer({
   });
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveTickRef = useRef(0);
+  const [isLongPressBoost, setIsLongPressBoost] = useState(false);
+  const isLongPressBoostRef = useRef(false);
+  const preBoostRateRef = useRef<number>(1);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const clipModeRef = useRef(clipMode);
   const audioDataRef = useRef(audio);
@@ -192,6 +197,7 @@ export function RiwaqAudioPlayer({
     return () => {
       if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
       if (seekFeedbackTimerRef.current) clearTimeout(seekFeedbackTimerRef.current);
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     };
   }, []);
 
@@ -435,9 +441,82 @@ export function RiwaqAudioPlayer({
     }
   }, [audio.title, teacherName, teacherTitle, seekBySeconds]);
 
-  // Touch + mouse stage gestures: double-tap left/right (±10s), single-tap Play/Pause
+  const endLongPressBoost = useCallback(() => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressOriginRef.current = null;
+    if (isLongPressBoostRef.current) {
+      isLongPressBoostRef.current = false;
+      setIsLongPressBoost(false);
+      const restore = preBoostRateRef.current || playbackRateRef.current || 1;
+      if (audioRef.current) audioRef.current.playbackRate = restore;
+      return true;
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    const release = () => {
+      endLongPressBoost();
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", release);
+    };
+  }, [endLongPressBoost]);
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (isPlayingRef.current && !segmentEnded && !loadError) {
+      longPressOriginRef.current = { x: e.clientX, y: e.clientY };
+      longPressTimerRef.current = setTimeout(() => {
+        longPressTimerRef.current = null;
+        if (!isPlayingRef.current) return;
+        preBoostRateRef.current = playbackRateRef.current;
+        isLongPressBoostRef.current = true;
+        setIsLongPressBoost(true);
+        if (audioRef.current) audioRef.current.playbackRate = 2;
+        try {
+          navigator.vibrate?.(12);
+        } catch {
+          // ignore
+        }
+      }, 360);
+    }
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const origin = longPressOriginRef.current;
+    if (origin && longPressTimerRef.current) {
+      if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 14) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+        longPressOriginRef.current = null;
+      }
+    }
+  };
+
+  // Touch + mouse stage gestures: long-press 2x, double-tap left/right (±10s), single-tap Play/Pause
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (endLongPressBoost()) {
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+        singleTapTimerRef.current = null;
+      }
+      lastTapRef.current.time = 0;
+      return;
+    }
 
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
@@ -546,7 +625,7 @@ export function RiwaqAudioPlayer({
   const speedPct = ((playbackRate - 0.5) / 1.5) * 100;
 
   return (
-    <div className="space-y-2.5 min-w-0">
+    <div className="space-y-2.5 min-w-0 px-1.5 sm:px-0">
       {/* Main Mobile-First Riwaq Audio Player Card */}
       <div
         tabIndex={0}
@@ -693,12 +772,33 @@ export function RiwaqAudioPlayer({
           </div>
         </div>
 
-        {/* 2. Interactive Double-Tap Waveform Stage (±10s left/right) */}
+        {/* 2. Interactive Double-Tap + Long-Press (2x) Waveform Stage */}
         <div
           dir="ltr"
+          onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
           onPointerUp={handleStagePointerUp}
-          className="relative px-3.5 sm:px-5 py-3.5 sm:py-4 cursor-pointer"
+          onPointerCancel={() => endLongPressBoost()}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{
+            WebkitTouchCallout: "none",
+            WebkitUserSelect: "none",
+            touchAction: "pan-y",
+          }}
+          className="relative px-4 sm:px-5 py-3.5 sm:py-4 cursor-pointer"
         >
+          {isLongPressBoost && (
+            <div
+              dir="rtl"
+              className="mb-2 mx-auto w-fit px-3 py-1 rounded-full bg-black/75 border border-[#E3C582]/60 text-white inline-flex items-center gap-1.5 text-[11px] font-bold"
+            >
+              <FastForward className="w-3.5 h-3.5 text-[#E3C582]" />
+              <span dir="ltr" className="font-mono text-[#E3C582]">
+                2x
+              </span>
+              <span>تسريع مؤقت</span>
+            </div>
+          )}
           <div
             dir="rtl"
             className="flex flex-col items-center sm:flex-row sm:items-center sm:justify-between gap-2.5 text-center sm:text-start"

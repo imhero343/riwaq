@@ -252,7 +252,13 @@ export function RiwaqVideoPlayer({
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [cssFullscreen, setCssFullscreen] = useState<boolean>(false);
+  const [videoOrientation, setVideoOrientation] = useState<
+    "landscape" | "portrait"
+  >(() => (video.videoUrl.includes("/shorts/") ? "portrait" : "landscape"));
+  const [viewportIsPortrait, setViewportIsPortrait] = useState<boolean>(false);
+  const [manualCssRotate, setManualCssRotate] = useState<boolean | null>(null);
   const [controlsVisible, setControlsVisible] = useState<boolean>(true);
+  const [isLongPressBoost, setIsLongPressBoost] = useState<boolean>(false);
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
   const [scrubPreview, setScrubPreview] = useState<{
     pct: number;
@@ -265,6 +271,10 @@ export function RiwaqVideoPlayer({
   const lastPointerTypeRef = useRef<string>("mouse");
   const lastTouchTimeRef = useRef<number>(0);
   const stageDownHudVisibleRef = useRef<boolean>(true);
+  const isLongPressBoostRef = useRef<boolean>(false);
+  const preBoostRateRef = useRef<number>(1);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     isScrubbingRef.current = isScrubbing;
   }, [isScrubbing]);
@@ -354,6 +364,51 @@ export function RiwaqVideoPlayer({
     }
   }, []);
 
+  // Detect viewport orientation for smart fullscreen rotation
+  useEffect(() => {
+    const syncViewport = () => {
+      if (typeof window !== "undefined") {
+        const isPort = window.innerHeight > window.innerWidth;
+        setViewportIsPortrait(isPort);
+        if (!isPort) setManualCssRotate(null);
+      }
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    window.addEventListener("orientationchange", syncViewport);
+    return () => {
+      window.removeEventListener("resize", syncViewport);
+      window.removeEventListener("orientationchange", syncViewport);
+    };
+  }, []);
+
+  // Detect video intrinsic aspect orientation (Portrait vs Landscape)
+  useEffect(() => {
+    const hintPortrait = video.videoUrl.includes("/shorts/");
+    setVideoOrientation(hintPortrait ? "portrait" : "landscape");
+
+    if (video.sourceType === "youtube" && video.youtubeId) {
+      let aborted = false;
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(
+        `https://www.youtube.com/watch?v=${video.youtubeId}`
+      )}&format=json`;
+      fetch(oembedUrl)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (aborted || !data) return;
+          const w = Number(data.width);
+          const h = Number(data.height);
+          if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+            setVideoOrientation(h > w ? "portrait" : "landscape");
+          }
+        })
+        .catch(() => {});
+      return () => {
+        aborted = true;
+      };
+    }
+  }, [video.sourceType, video.youtubeId, video.videoUrl]);
+
   // Reset segment state cleanly whenever video item changes
   useEffect(() => {
     const clipped = video.startSeconds > 0 || video.endSeconds !== null;
@@ -414,6 +469,35 @@ export function RiwaqVideoPlayer({
       }, 6000);
     }
   }, []);
+
+  const applyEngineRateOnly = useCallback((rate: number) => {
+    if (effectiveSourceTypeRef.current === "youtube" && ytPlayerRef.current) {
+      try {
+        ytPlayerRef.current.setPlaybackRate(rate);
+      } catch {
+        // ignore
+      }
+    } else if (htmlVideoRef.current) {
+      htmlVideoRef.current.playbackRate = rate;
+    }
+  }, []);
+
+  const endLongPressBoost = useCallback(() => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressOriginRef.current = null;
+    if (isLongPressBoostRef.current) {
+      isLongPressBoostRef.current = false;
+      setIsLongPressBoost(false);
+      const restore = preBoostRateRef.current || playbackRateRef.current || 1;
+      applyEngineRateOnly(restore);
+      setActualRate(restore);
+      return true;
+    }
+    return false;
+  }, [applyEngineRateOnly]);
 
   const applyPlaybackRate = useCallback((rate: number) => {
     const clamped = Math.round(Math.max(0.5, Math.min(2, rate)) * 20) / 20;
@@ -874,6 +958,7 @@ export function RiwaqVideoPlayer({
       if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
       if (seekFeedbackTimerRef.current) clearTimeout(seekFeedbackTimerRef.current);
       if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     };
   }, []);
 
@@ -1005,17 +1090,46 @@ export function RiwaqVideoPlayer({
     el.muted = isMuted;
   }, [effectiveSourceType, resolvedDirectVideoUrl, volume, isMuted]);
 
-  // Sync fullscreen state with browser events + iOS CSS cinema fullscreen lock
+  const anyFullscreen = isFullscreen || cssFullscreen;
+  const shouldRotateLandscapeCss =
+    cssFullscreen &&
+    viewportIsPortrait &&
+    (manualCssRotate !== null
+      ? manualCssRotate
+      : videoOrientation === "landscape");
+
+  // Sync fullscreen state with browser events + auto-unlock screen orientation on exit
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(document.fullscreenElement === containerRef.current);
+      const active = document.fullscreenElement === containerRef.current;
+      setIsFullscreen(active);
+      if (!active) {
+        setManualCssRotate(null);
+        try {
+          (
+            screen.orientation as ScreenOrientation & { unlock?: () => void }
+          )?.unlock?.();
+        } catch {
+          // ignore
+        }
+      }
     };
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
   useEffect(() => {
-    if (!cssFullscreen) return;
+    if (!cssFullscreen) {
+      setManualCssRotate(null);
+      try {
+        (
+          screen.orientation as ScreenOrientation & { unlock?: () => void }
+        )?.unlock?.();
+      } catch {
+        // ignore
+      }
+      return;
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onEsc = (e: KeyboardEvent) => {
@@ -1028,8 +1142,6 @@ export function RiwaqVideoPlayer({
     };
   }, [cssFullscreen]);
 
-  const anyFullscreen = isFullscreen || cssFullscreen;
-
   // Auto-hide controls smoothly only after 6s of true inactivity (never while paused, buffering, scrubbing, or adjusting speed!)
   useEffect(() => {
     if (!isPlaying || isBuffering || isScrubbing || speedOpen) {
@@ -1040,9 +1152,30 @@ export function RiwaqVideoPlayer({
     }
   }, [isPlaying, isBuffering, isScrubbing, speedOpen, wakeControls]);
 
+  const tryLockOrientationForVideo = useCallback(
+    async (orient: "portrait" | "landscape"): Promise<boolean> => {
+      try {
+        const so = screen.orientation as ScreenOrientation & {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (so && typeof so.lock === "function") {
+          await so.lock(orient);
+          return true;
+        }
+      } catch {
+        // iOS Safari / desktop may throw NotSupportedError — handled gracefully by CSS fallback
+      }
+      return false;
+    },
+    []
+  );
+
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current;
     if (!el) return;
+
+    const targetOrient: "portrait" | "landscape" =
+      videoOrientation === "portrait" ? "portrait" : "landscape";
 
     if (cssFullscreen) {
       setCssFullscreen(false);
@@ -1056,6 +1189,18 @@ export function RiwaqVideoPlayer({
       }
       if (typeof el.requestFullscreen === "function") {
         await el.requestFullscreen();
+        const locked = await tryLockOrientationForVideo(targetOrient);
+        // On iOS/browsers that grant fullscreen without honoring orientation lock:
+        // if video is landscape on an upright phone, fall back to rotated CSS Cinema Fullscreen!
+        if (
+          !locked &&
+          targetOrient === "landscape" &&
+          typeof window !== "undefined" &&
+          window.innerHeight > window.innerWidth
+        ) {
+          await document.exitFullscreen().catch(() => {});
+          setCssFullscreen(true);
+        }
         return;
       }
       const webkitEl = el as HTMLElement & {
@@ -1063,24 +1208,17 @@ export function RiwaqVideoPlayer({
       };
       if (typeof webkitEl.webkitRequestFullscreen === "function") {
         await webkitEl.webkitRequestFullscreen();
+        await tryLockOrientationForVideo(targetOrient);
         return;
       }
-      // iOS Safari native video fullscreen fallback for direct MP4
-      if (effectiveSourceTypeRef.current === "direct" && htmlVideoRef.current) {
-        const iosVid = htmlVideoRef.current as HTMLVideoElement & {
-          webkitEnterFullscreen?: () => void;
-        };
-        if (typeof iosVid.webkitEnterFullscreen === "function") {
-          iosVid.webkitEnterFullscreen();
-          return;
-        }
-      }
     } catch {
-      // Fall back cleanly to full-viewport CSS Cinema Fullscreen (works on iPhone Safari!)
+      // Fall back cleanly to CSS Cinema Fullscreen (handles iPhone Safari upright/landscape smoothly!)
     }
 
+    // Also attempt orientation lock in installed PWA mode alongside CSS fullscreen
+    tryLockOrientationForVideo(targetOrient);
     setCssFullscreen(true);
-  }, [cssFullscreen]);
+  }, [cssFullscreen, videoOrientation, tryLockOrientationForVideo]);
 
   const handleVolumeChange = useCallback((nextVol: number) => {
     const clamped = Math.max(0, Math.min(1, nextVol));
@@ -1135,21 +1273,84 @@ export function RiwaqVideoPlayer({
     }
   }, [isMuted, volume]);
 
+  // Ensure long-press boost safely restores normal speed if finger lifts outside container or window loses focus
+  useEffect(() => {
+    const handleGlobalRelease = () => {
+      endLongPressBoost();
+    };
+    window.addEventListener("pointerup", handleGlobalRelease);
+    window.addEventListener("pointercancel", handleGlobalRelease);
+    window.addEventListener("blur", handleGlobalRelease);
+    return () => {
+      window.removeEventListener("pointerup", handleGlobalRelease);
+      window.removeEventListener("pointercancel", handleGlobalRelease);
+      window.removeEventListener("blur", handleGlobalRelease);
+    };
+  }, [endLongPressBoost]);
+
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     lastPointerTypeRef.current = e.pointerType || "touch";
     if (e.pointerType === "touch") {
       lastTouchTimeRef.current = Date.now();
     }
     // Capture HUD state BEFORE synthetic mousemove/click events can mutate it
     stageDownHudVisibleRef.current = controlsVisibleRef.current;
+
+    // Start 360ms Long-Press detector for temporary 2x speed while finger is held!
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (hasStarted && isPlayingRef.current && !segmentEnded && !loadError) {
+      longPressOriginRef.current = { x: e.clientX, y: e.clientY };
+      longPressTimerRef.current = setTimeout(() => {
+        longPressTimerRef.current = null;
+        if (!isPlayingRef.current || !mountedRef.current) return;
+        preBoostRateRef.current = playbackRateRef.current;
+        isLongPressBoostRef.current = true;
+        setIsLongPressBoost(true);
+        applyEngineRateOnly(2);
+        setActualRate(2);
+        try {
+          navigator.vibrate?.(12);
+        } catch {
+          // ignore
+        }
+      }, 360);
+    }
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const origin = longPressOriginRef.current;
+    if (origin && longPressTimerRef.current) {
+      const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
+      if (dist > 14) {
+        // User is scrolling/dragging — cancel long-press 2x timer
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+        longPressOriginRef.current = null;
+      }
+    }
   };
 
   // Mobile-first touch & desktop mouse gesture handler:
+  // - Long-press (≥360ms): temporary 2x speed until finger lifts
   // - Double-tap left/right (±10s seek) on BOTH touch and mouse
   // - On touch while playing: single-tap toggles HUD controls reliably (6s auto-hide)
   // - On desktop mouse (or before first play / while paused): single-tap toggles Play/Pause
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    if (endLongPressBoost()) {
+      // Just released from 2x temporary speed boost — don't toggle Play/Pause or HUD!
+      if (singleTapTimerRef.current) {
+        clearTimeout(singleTapTimerRef.current);
+        singleTapTimerRef.current = null;
+      }
+      lastTapRef.current.time = 0;
+      return;
+    }
 
     if (!hasStarted || (!isPlayingRef.current && !isBuffering)) {
       setSpeedOpen(false);
@@ -1166,7 +1367,9 @@ export function RiwaqVideoPlayer({
     const wasHudVisible = stageDownHudVisibleRef.current;
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const relX = shouldRotateLandscapeCss
+      ? (e.clientY - rect.top) / Math.max(1, rect.height)
+      : (e.clientX - rect.left) / Math.max(1, rect.width);
     const side: "left" | "right" = relX >= 0.5 ? "right" : "left";
     const now = Date.now();
 
@@ -1237,18 +1440,20 @@ export function RiwaqVideoPlayer({
     }
   };
 
-  // Pointer-capture touch + mouse drag scrubbing on timeline
-  const calcScrubFromClientX = (clientX: number) => {
+  // Pointer-capture touch + mouse drag scrubbing on timeline (works in both normal & 90° rotated fullscreen!)
+  const calcScrubFromPointer = (clientX: number, clientY: number) => {
     const bar = progressBarRef.current;
     if (!bar || displayDuration <= 0) return null;
     const rect = bar.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ratio = shouldRotateLandscapeCss
+      ? Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)))
+      : Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
     return { pct: ratio * 100, sec: effectiveStart + ratio * displayDuration };
   };
 
   const handleScrubPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
-    const pos = calcScrubFromClientX(e.clientX);
+    const pos = calcScrubFromPointer(e.clientX, e.clientY);
     if (!pos) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -1261,7 +1466,7 @@ export function RiwaqVideoPlayer({
   };
 
   const handleScrubPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const pos = calcScrubFromClientX(e.clientX);
+    const pos = calcScrubFromPointer(e.clientX, e.clientY);
     if (!pos) return;
     if (isScrubbingRef.current || e.pointerType === "mouse") {
       setScrubPreview(pos);
@@ -1271,7 +1476,7 @@ export function RiwaqVideoPlayer({
   const handleScrubPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isScrubbingRef.current) return;
     e.stopPropagation();
-    const pos = calcScrubFromClientX(e.clientX) ?? scrubPreview;
+    const pos = calcScrubFromPointer(e.clientX, e.clientY) ?? scrubPreview;
     setIsScrubbing(false);
     setScrubPreview(null);
     if (pos) {
@@ -1393,48 +1598,62 @@ export function RiwaqVideoPlayer({
 
   return (
     <div className="space-y-2.5 min-w-0">
-      {/* Main Riwaq Cinema Player Container (Supports native + iOS CSS Cinema Fullscreen!) */}
-      <div
-        ref={containerRef}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseMove={(e) => {
-          // Ignore synthetic mousemove fired by mobile browsers after touch taps
-          if (Date.now() - lastTouchTimeRef.current < 900) return;
-          if (e.movementX !== 0 || e.movementY !== 0) {
-            lastPointerTypeRef.current = "mouse";
-            wakeControls();
-          }
-        }}
-        onMouseLeave={() => {
-          if (Date.now() - lastTouchTimeRef.current < 1200) return;
-          // Only auto-hide on mouse leave for genuine desktop mouse — never kill mobile touch HUD!
-          if (
-            lastPointerTypeRef.current === "mouse" &&
-            isPlaying &&
-            !isBuffering &&
-            !isScrubbingRef.current &&
-            !speedOpenRef.current
-          ) {
-            if (hideControlsTimerRef.current) {
-              clearTimeout(hideControlsTimerRef.current);
+      {/* Fullscreen dark backdrop (ensures zero background peek behind rotated iOS screen) */}
+      {cssFullscreen && (
+        <div
+          className="fixed inset-0 z-40 bg-[#070e1a]"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Comfortable outer mobile breathing margin when inline (not hugging screen edges) */}
+      <div className={anyFullscreen ? "" : "px-1.5 sm:px-0"}>
+        {/* Main Riwaq Cinema Player Container (Supports native + iOS CSS Cinema Fullscreen + Auto Orientation!) */}
+        <div
+          ref={containerRef}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onMouseMove={(e) => {
+            // Ignore synthetic mousemove fired by mobile browsers after touch taps
+            if (Date.now() - lastTouchTimeRef.current < 900) return;
+            if (e.movementX !== 0 || e.movementY !== 0) {
+              lastPointerTypeRef.current = "mouse";
+              wakeControls();
             }
-            hideControlsTimerRef.current = setTimeout(() => {
-              if (!isScrubbingRef.current && !speedOpenRef.current) {
-                setControlsVisible(false);
+          }}
+          onMouseLeave={() => {
+            if (Date.now() - lastTouchTimeRef.current < 1200) return;
+            // Only auto-hide on mouse leave for genuine desktop mouse — never kill mobile touch HUD!
+            if (
+              lastPointerTypeRef.current === "mouse" &&
+              isPlaying &&
+              !isBuffering &&
+              !isScrubbingRef.current &&
+              !speedOpenRef.current
+            ) {
+              if (hideControlsTimerRef.current) {
+                clearTimeout(hideControlsTimerRef.current);
               }
-            }, 900);
-          }
-        }}
-        className={`relative w-full overflow-hidden bg-[#0b1526] select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
-          cssFullscreen
-            ? "fixed inset-0 z-50 h-dvh w-screen rounded-none"
-            : isFullscreen
-            ? "h-screen w-screen rounded-none"
-            : "aspect-video rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shadow-lg"
-        }`}
-      >
-        {/* Underlying Media Engine (Pointer-events disabled so Riwaq overlay handles ALL clicks/double-taps!) */}
+              hideControlsTimerRef.current = setTimeout(() => {
+                if (!isScrubbingRef.current && !speedOpenRef.current) {
+                  setControlsVisible(false);
+                }
+              }, 900);
+            }
+          }}
+          className={`relative overflow-hidden bg-[#0b1526] select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
+            shouldRotateLandscapeCss
+              ? "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 w-[100dvh] h-[100dvw] z-50 rounded-none"
+              : cssFullscreen
+              ? "fixed inset-0 z-50 h-dvh w-screen rounded-none"
+              : isFullscreen
+              ? "w-full h-screen rounded-none"
+              : videoOrientation === "portrait"
+              ? "aspect-[9/16] w-full max-w-[340px] max-h-[70dvh] mx-auto rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shadow-lg"
+              : "w-full aspect-video rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shadow-lg"
+          }`}
+        >
+        {/* Underlying Media Engine (Pointer-events disabled so Riwaq overlay handles ALL clicks/double-taps/long-press!) */}
         {effectiveSourceType === "youtube" ? (
           <div
             ref={ytHostRef}
@@ -1451,6 +1670,11 @@ export function RiwaqVideoPlayer({
               const el = e.currentTarget;
               if (Number.isFinite(el.duration) && el.duration > 0) {
                 setMediaDuration(el.duration);
+              }
+              if (el.videoWidth > 0 && el.videoHeight > 0) {
+                setVideoOrientation(
+                  el.videoHeight > el.videoWidth ? "portrait" : "landscape"
+                );
               }
               el.currentTime = currentTime;
               el.playbackRate = playbackRateRef.current;
@@ -1500,13 +1724,34 @@ export function RiwaqVideoPlayer({
           />
         )}
 
-        {/* Interactive Full-Stage Gesture Layer (LTR coordinates: Left=-10s, Right=+10s) */}
+        {/* Interactive Full-Stage Gesture Layer (LTR coordinates: Left=-10s, Right=+10s, LongPress=2x) */}
         <div
           dir="ltr"
           onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
           onPointerUp={handleStagePointerUp}
+          onPointerCancel={() => endLongPressBoost()}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{
+            WebkitTouchCallout: "none",
+            WebkitUserSelect: "none",
+            touchAction: anyFullscreen ? "none" : "pan-y",
+          }}
           className="absolute inset-0 z-10 cursor-pointer"
         >
+          {/* Floating Long-Press 2x Temporary Speed Boost Pill */}
+          {isLongPressBoost && (
+            <div
+              dir="rtl"
+              className="absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-3.5 py-1.5 rounded-full bg-black/82 border border-[#E3C582]/65 text-white shadow-xl backdrop-blur-md inline-flex items-center gap-1.5 text-xs font-bold"
+            >
+              <FastForward className="w-3.5 h-3.5 text-[#E3C582]" />
+              <span dir="ltr" className="font-mono text-[#E3C582]">
+                2x
+              </span>
+              <span>تسريع مؤقت</span>
+            </div>
+          )}
           {/* Pre-play Poster OR Paused Cover (Cleanly hides YouTube's pause/related suggestions!) */}
           {(!hasStarted || (!isPlaying && !isBuffering && !segmentEnded)) &&
             !loadError && (
@@ -1749,7 +1994,7 @@ export function RiwaqVideoPlayer({
           )}
         </div>
 
-        {/* Top Floating Info Bar (Title + Clip/Full Video Switcher) */}
+        {/* Top Floating Info Bar (Title + Orientation Toggle in iOS Fullscreen + Clip/Full Video Switcher) */}
         <div
           dir="rtl"
           onPointerDown={(e) => {
@@ -1757,7 +2002,11 @@ export function RiwaqVideoPlayer({
             wakeControls();
           }}
           onPointerUp={(e) => e.stopPropagation()}
-          className={`absolute top-0 inset-x-0 z-20 px-2.5 sm:px-4 pt-2 sm:pt-2.5 pb-4 sm:pb-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between gap-1.5 sm:gap-2 transition-opacity duration-200 ${
+          className={`absolute top-0 inset-x-0 z-20 ${
+            anyFullscreen
+              ? "px-[max(1.25rem,env(safe-area-inset-top))] pt-[max(0.9rem,env(safe-area-inset-top))] pb-6"
+              : "px-3.5 sm:px-4 pt-3 pb-5 sm:pb-6"
+          } bg-gradient-to-b from-black/82 via-black/45 to-transparent flex items-center justify-between gap-2 transition-opacity duration-200 ${
             controlsVisible || !isPlaying
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
@@ -1824,7 +2073,11 @@ export function RiwaqVideoPlayer({
             e.stopPropagation();
             wakeControls();
           }}
-          className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-4 pb-2 sm:pb-3 pt-6 sm:pt-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
+          className={`absolute bottom-0 inset-x-0 z-20 ${
+            anyFullscreen
+              ? "px-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-8"
+              : "px-3.5 sm:px-4 pb-2.5 sm:pb-3 pt-6 sm:pt-8"
+          } bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
             controlsVisible || !isPlaying || isScrubbing || speedOpen
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
@@ -2005,6 +2258,23 @@ export function RiwaqVideoPlayer({
                 <span>{playbackRate.toFixed(2).replace(/\.00$/, "")}x</span>
               </button>
 
+              {cssFullscreen && viewportIsPortrait && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setManualCssRotate((prev) =>
+                      prev !== null ? !prev : !shouldRotateLandscapeCss
+                    )
+                  }
+                  title="تدوير الشاشة (بالطول / بالعرض)"
+                  aria-label="تدوير الشاشة"
+                  className="px-2 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center gap-1 cursor-pointer transition text-[11px] font-semibold"
+                >
+                  <RotateCw className="w-3.5 h-3.5 text-[#E3C582]" />
+                  <span className="hidden xs:inline">تدوير</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={toggleFullscreen}
@@ -2019,6 +2289,7 @@ export function RiwaqVideoPlayer({
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
