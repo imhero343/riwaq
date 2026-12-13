@@ -5,9 +5,7 @@ import Link from "next/link";
 import {
   CheckCircle2,
   CloudDownload,
-  ExternalLink,
   FolderDown,
-  Info,
   Loader2,
   Smartphone,
   Trash2,
@@ -164,31 +162,9 @@ export function MediaDownloadBar({
 
   const sizeLabel = formatAudioFileSize(fileSizeBytes);
 
-  // YouTube-only video (no direct MP4 uploaded/attached yet)
+  // Embedded stream without uploaded MP4 file yet — keep student UI 100% clean (no YouTube banner/link)
   if (!mediaUrl) {
-    if (!youtubeFallbackUrl) return null;
-    return (
-      <div
-        dir="rtl"
-        className="riwaq-pill-soft rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-[var(--border-soft)]"
-      >
-        <div className="flex items-center gap-2 text-[var(--text-muted)] min-w-0">
-          <Info className="w-4 h-4 text-[var(--gold)] shrink-0" />
-          <span className="leading-relaxed">
-            هذا الدرس مرتبط بيوتيوب (لا يسمح يوتيوب بالتنزيل المباشر من المتصفح) — للتحميل داخل التطبيق والهاتف يمكن رفع ملف MP4 من لوحة التحكم.
-          </span>
-        </div>
-        <a
-          href={youtubeFallbackUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-3 py-1.5 rounded-xl text-[11px] font-semibold riwaq-pill hover:border-[var(--gold)] text-[var(--gold-dark)] inline-flex items-center gap-1.5 shrink-0 transition"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-          <span>فتح في يوتيوب</span>
-        </a>
-      </div>
-    );
+    return null;
   }
 
   return (

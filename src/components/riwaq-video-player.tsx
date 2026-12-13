@@ -854,6 +854,16 @@ export function RiwaqVideoPlayer({
           events: {
             onReady: (ev) => {
               if (!mountedRef.current) return;
+              // Ensure iOS/Android WebKit never routes touches or focus directly into YouTube's iframe
+              try {
+                const iframe = ytHostRef.current?.querySelector("iframe");
+                if (iframe) {
+                  iframe.style.pointerEvents = "none";
+                  iframe.setAttribute("tabindex", "-1");
+                }
+              } catch {
+                // ignore
+              }
               const dur = ev.target.getDuration?.() ?? 0;
               if (dur > 0) setMediaDuration(dur);
               try {
@@ -922,7 +932,7 @@ export function RiwaqVideoPlayer({
                 setIsPlaying(false);
                 isPlayingRef.current = false;
                 setLoadError(
-                  "تعذّر تشغيل فيديو يوتيوب (قد يكون الرابط خاصاً أو تم تعطيل التضمين على هذا الفيديو)."
+                  "تعذّر تشغيل هذا الدرس المرئي حالياً (قد يكون المصدر خاصاً أو معطّلاً خارجياً)."
                 );
               }
             },
@@ -931,7 +941,7 @@ export function RiwaqVideoPlayer({
       })
       .catch(() => {
         if (!effectAborted && mountedRef.current) {
-          setLoadError("تعذّر تحميل مشغّل يوتيوب، تحقق من اتصالك بالإنترنت.");
+          setLoadError("تعذّر تحميل مشغّل الفيديو، تحقق من اتصالك بالإنترنت.");
         }
       });
 
@@ -1374,7 +1384,7 @@ export function RiwaqVideoPlayer({
     const now = Date.now();
 
     if (
-      now - lastTapRef.current.time < 280 &&
+      now - lastTapRef.current.time < 340 &&
       lastTapRef.current.side === side
     ) {
       if (singleTapTimerRef.current) {
@@ -1590,7 +1600,7 @@ export function RiwaqVideoPlayer({
       {effectiveSourceType === "youtube" &&
         Math.abs(actualRate - playbackRate) > 0.04 && (
           <div className="text-[11px] text-amber-200/85 leading-snug">
-            تم تطبيق أقرب سرعة مدعومة من يوتيوب ({actualRate}x).
+            تم تطبيق أقرب سرعة مدعومة من المصدر ({actualRate}x).
           </div>
         )}
     </div>
@@ -1657,7 +1667,7 @@ export function RiwaqVideoPlayer({
         {effectiveSourceType === "youtube" ? (
           <div
             ref={ytHostRef}
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className="absolute inset-0 w-full h-full pointer-events-none select-none [&_iframe]:pointer-events-none [&_iframe]:select-none"
           />
         ) : (
           <video
