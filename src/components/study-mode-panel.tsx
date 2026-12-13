@@ -1027,7 +1027,7 @@ export function StudyModePanel({
 
               {/* Teaching Video Explanation Section (Multi-Teacher Switcher + Split Video Segments + Custom Riwaq Player) */}
               {activeVideo && activeTeacher && (
-                <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-soft,var(--pill-soft))] p-3.5 sm:p-4 space-y-3">
+                <div className="rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-soft,var(--pill-soft))] p-2.5 sm:p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -1164,7 +1164,7 @@ export function StudyModePanel({
 
               {/* In-Topic Uploaded Audio Lectures (Multi-Teacher + Multi-Topic Split) */}
               {activeAudio && activeAudioTeacher && (
-                <div className="rounded-3xl p-4 sm:p-5 border border-[var(--gold)]/35 bg-[var(--gold-soft)]/35 space-y-3.5">
+                <div className="rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 border border-[var(--gold)]/35 bg-[var(--gold-soft)]/35 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span

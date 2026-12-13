@@ -251,10 +251,21 @@ export function RiwaqVideoPlayer({
   const [volume, setVolume] = useState<number>(1);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [cssFullscreen, setCssFullscreen] = useState<boolean>(false);
   const [controlsVisible, setControlsVisible] = useState<boolean>(true);
-  const [hoverTime, setHoverTime] = useState<{ pct: number; sec: number } | null>(
-    null
-  );
+  const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
+  const [scrubPreview, setScrubPreview] = useState<{
+    pct: number;
+    sec: number;
+  } | null>(null);
+  const isScrubbingRef = useRef(false);
+  const controlsVisibleRef = useRef(true);
+  useEffect(() => {
+    isScrubbingRef.current = isScrubbing;
+  }, [isScrubbing]);
+  useEffect(() => {
+    controlsVisibleRef.current = controlsVisible;
+  }, [controlsVisible]);
 
   // Double-tap / double-click ±10s visual feedback
   const [seekFeedback, setSeekFeedback] = useState<{
@@ -976,7 +987,7 @@ export function RiwaqVideoPlayer({
     el.muted = isMuted;
   }, [effectiveSourceType, resolvedDirectVideoUrl, volume, isMuted]);
 
-  // Sync fullscreen state with browser events
+  // Sync fullscreen state with browser events + iOS CSS cinema fullscreen lock
   useEffect(() => {
     const onFsChange = () => {
       setIsFullscreen(document.fullscreenElement === containerRef.current);
@@ -984,6 +995,22 @@ export function RiwaqVideoPlayer({
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
+
+  useEffect(() => {
+    if (!cssFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCssFullscreen(false);
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [cssFullscreen]);
+
+  const anyFullscreen = isFullscreen || cssFullscreen;
 
   // Auto-hide controls while playing
   useEffect(() => {
@@ -998,16 +1025,44 @@ export function RiwaqVideoPlayer({
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current;
     if (!el) return;
+
+    if (cssFullscreen) {
+      setCssFullscreen(false);
+      return;
+    }
+
     try {
       if (document.fullscreenElement === el) {
         await document.exitFullscreen();
-      } else {
+        return;
+      }
+      if (typeof el.requestFullscreen === "function") {
         await el.requestFullscreen();
+        return;
+      }
+      const webkitEl = el as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      if (typeof webkitEl.webkitRequestFullscreen === "function") {
+        await webkitEl.webkitRequestFullscreen();
+        return;
+      }
+      // iOS Safari native video fullscreen fallback for direct MP4
+      if (effectiveSourceTypeRef.current === "direct" && htmlVideoRef.current) {
+        const iosVid = htmlVideoRef.current as HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+        };
+        if (typeof iosVid.webkitEnterFullscreen === "function") {
+          iosVid.webkitEnterFullscreen();
+          return;
+        }
       }
     } catch {
-      // ignore if unsupported
+      // Fall back cleanly to full-viewport CSS Cinema Fullscreen (works on iPhone Safari!)
     }
-  }, []);
+
+    setCssFullscreen(true);
+  }, [cssFullscreen]);
 
   const handleVolumeChange = useCallback((nextVol: number) => {
     const clamped = Math.max(0, Math.min(1, nextVol));
@@ -1062,17 +1117,21 @@ export function RiwaqVideoPlayer({
     }
   }, [isMuted, volume]);
 
-  // Unified mouse + touch single-tap (Play/Pause) & double-tap (±10s seek) handler
+  // Mobile-first touch & desktop mouse gesture handler:
+  // - Double-tap left/right (±10s seek) on BOTH touch and mouse
+  // - On touch while playing: single-tap toggles HUD controls (YouTube Mobile UX!)
+  // - On desktop mouse (or before first play / while paused): single-tap toggles Play/Pause
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    setSpeedOpen(false);
 
-    if (!hasStarted) {
+    if (!hasStarted || (!isPlayingRef.current && !isBuffering)) {
+      setSpeedOpen(false);
       togglePlay();
       wakeControls();
       return;
     }
 
+    const isTouch = e.pointerType === "touch";
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
     const side: "left" | "right" = relX >= 0.5 ? "right" : "left";
@@ -1082,7 +1141,6 @@ export function RiwaqVideoPlayer({
       now - lastTapRef.current.time < 280 &&
       lastTapRef.current.side === side
     ) {
-      // Double-tap / double-click detected!
       if (singleTapTimerRef.current) {
         clearTimeout(singleTapTimerRef.current);
         singleTapTimerRef.current = null;
@@ -1096,8 +1154,21 @@ export function RiwaqVideoPlayer({
     if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
     singleTapTimerRef.current = setTimeout(() => {
       singleTapTimerRef.current = null;
-      togglePlay();
-      wakeControls();
+      if (isTouch) {
+        if (controlsVisibleRef.current) {
+          setControlsVisible(false);
+          setSpeedOpen(false);
+          if (hideControlsTimerRef.current) {
+            clearTimeout(hideControlsTimerRef.current);
+          }
+        } else {
+          wakeControls();
+        }
+      } else {
+        setSpeedOpen(false);
+        togglePlay();
+        wakeControls();
+      }
     }, 240);
   };
 
@@ -1133,24 +1204,56 @@ export function RiwaqVideoPlayer({
     }
   };
 
-  const handleTimelineClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
+  // Pointer-capture touch + mouse drag scrubbing on timeline
+  const calcScrubFromClientX = (clientX: number) => {
     const bar = progressBarRef.current;
-    if (!bar || displayDuration <= 0) return;
+    if (!bar || displayDuration <= 0) return null;
     const rect = bar.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const targetSec = effectiveStart + pct * displayDuration;
-    setHasStarted(true);
-    seekToAbsolute(targetSec);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return { pct: ratio * 100, sec: effectiveStart + ratio * displayDuration };
+  };
+
+  const handleScrubPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const pos = calcScrubFromClientX(e.clientX);
+    if (!pos) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    setIsScrubbing(true);
+    setScrubPreview(pos);
     wakeControls();
   };
 
-  const handleTimelineHover = (e: React.MouseEvent<HTMLDivElement>) => {
-    const bar = progressBarRef.current;
-    if (!bar || displayDuration <= 0) return;
-    const rect = bar.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    setHoverTime({ pct: pct * 100, sec: effectiveStart + pct * displayDuration });
+  const handleScrubPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pos = calcScrubFromClientX(e.clientX);
+    if (!pos) return;
+    if (isScrubbingRef.current || e.pointerType === "mouse") {
+      setScrubPreview(pos);
+    }
+  };
+
+  const handleScrubPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbingRef.current) return;
+    e.stopPropagation();
+    const pos = calcScrubFromClientX(e.clientX) ?? scrubPreview;
+    setIsScrubbing(false);
+    setScrubPreview(null);
+    if (pos) {
+      setHasStarted(true);
+      hasStartedRef.current = true;
+      seekToAbsolute(pos.sec);
+      wakeControls();
+    }
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
   };
 
   const posterUrl =
@@ -1159,23 +1262,119 @@ export function RiwaqVideoPlayer({
       : null;
 
   const speedPct = ((playbackRate - 0.5) / 1.5) * 100;
+  const activeProgressPct =
+    isScrubbing && scrubPreview ? scrubPreview.pct : progressPct;
+  const shownElapsed =
+    isScrubbing && scrubPreview
+      ? Math.max(0, scrubPreview.sec - effectiveStart)
+      : displayElapsed;
+
+  const renderSpeedPanel = (inFullscreenOverlay: boolean) => (
+    <div
+      dir="rtl"
+      onPointerUp={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      className={`rounded-2xl bg-[#0e1a2e]/98 border border-[#C6A15B]/45 p-3.5 shadow-2xl backdrop-blur-md space-y-3 text-white ${
+        inFullscreenOverlay
+          ? "absolute bottom-20 inset-x-3 sm:left-auto sm:right-4 sm:w-80 z-30"
+          : "w-full"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+          <Gauge className="w-4 h-4 text-[#E3C582]" />
+          <span>سرعة الفيديو</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {playbackRate !== 1 && (
+            <button
+              type="button"
+              onClick={() => applyPlaybackRate(1)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 cursor-pointer"
+            >
+              1x افتراضي
+            </button>
+          )}
+          <span
+            dir="ltr"
+            className="px-2.5 py-1 rounded-lg text-xs font-bold font-mono text-[#142033]"
+            style={{ backgroundColor: "#E3C582" }}
+          >
+            {playbackRate.toFixed(2).replace(/\.00$/, ".0")}x
+          </span>
+        </div>
+      </div>
+
+      {/* Continuous Slider 0.5 → 2.0 */}
+      <div dir="ltr" className="space-y-1.5">
+        <input
+          type="range"
+          min={0.5}
+          max={2}
+          step={0.05}
+          value={playbackRate}
+          aria-label="تغيير سرعة الفيديو من 0.5 إلى 2"
+          onChange={(e) => applyPlaybackRate(Number(e.target.value))}
+          className="w-full h-2.5 rounded-full appearance-none cursor-pointer accent-[#D2B06B]"
+          style={{
+            background: `linear-gradient(to right, #D2B06B ${speedPct}%, rgba(255,255,255,0.22) ${speedPct}%)`,
+          }}
+        />
+        <div className="flex items-center justify-between text-[10px] font-mono text-white/65 px-0.5">
+          <span>0.5x</span>
+          <span>1.0x</span>
+          <span>1.5x</span>
+          <span>2.0x</span>
+        </div>
+      </div>
+
+      {/* Quick Speed Presets (Thumb-friendly 4-col on mobile, 7-col on desktop) */}
+      <div dir="ltr" className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+        {SPEED_PRESETS.map((preset) => {
+          const active = Math.abs(playbackRate - preset) < 0.03;
+          return (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => applyPlaybackRate(preset)}
+              className={`py-2 rounded-xl text-xs font-bold font-mono cursor-pointer transition ${
+                active
+                  ? "bg-[#D2B06B] text-[#142033]"
+                  : "bg-white/10 text-white/85 hover:bg-white/20"
+              }`}
+            >
+              {preset}x
+            </button>
+          );
+        })}
+      </div>
+
+      {effectiveSourceType === "youtube" &&
+        Math.abs(actualRate - playbackRate) > 0.04 && (
+          <div className="text-[11px] text-amber-200/85 leading-snug">
+            تم تطبيق أقرب سرعة مدعومة من يوتيوب ({actualRate}x).
+          </div>
+        )}
+    </div>
+  );
 
   return (
-    <div className="space-y-2.5">
-      {/* Main Riwaq Cinema Player Container */}
+    <div className="space-y-2.5 min-w-0">
+      {/* Main Riwaq Cinema Player Container (Supports native + iOS CSS Cinema Fullscreen!) */}
       <div
         ref={containerRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseMove={wakeControls}
         onMouseLeave={() => {
-          if (isPlaying) {
+          if (isPlaying && !isScrubbingRef.current) {
             setControlsVisible(false);
-            setSpeedOpen(false);
           }
         }}
         className={`relative w-full overflow-hidden bg-[#0b1526] select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
-          isFullscreen
+          cssFullscreen
+            ? "fixed inset-0 z-50 h-dvh w-screen rounded-none"
+            : isFullscreen
             ? "h-screen w-screen rounded-none"
             : "aspect-video rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shadow-lg"
         }`}
@@ -1271,21 +1470,21 @@ export function RiwaqVideoPlayer({
                 )}
 
                 {!hasStarted ? (
-                  <div className="flex flex-col items-center gap-3 px-4 text-center">
+                  <div className="flex flex-col items-center gap-2 sm:gap-3 px-4 text-center">
                     <div
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/25 transition-transform duration-200 hover:scale-105"
+                      className="w-14 h-14 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/25 transition-transform duration-200 hover:scale-105 active:scale-95"
                       style={{
                         background:
                           "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
                       }}
                     >
-                      <Play className="w-7 h-7 sm:w-9 sm:h-9 text-white fill-white translate-x-0.5" />
+                      <Play className="w-6 h-6 sm:w-9 sm:h-9 text-white fill-white translate-x-0.5" />
                     </div>
                     <div dir="rtl" className="space-y-1 max-w-md">
-                      <div className="text-sm sm:text-base font-bold text-white drop-shadow">
+                      <div className="text-xs sm:text-base font-bold text-white drop-shadow line-clamp-1 sm:line-clamp-2">
                         {video.title}
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-white/80">
+                      <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 text-xs text-white/80">
                         {teacherName && (
                           <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs">
                             {teacherName}
@@ -1303,15 +1502,15 @@ export function RiwaqVideoPlayer({
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] sm:text-[11px] text-white/60 pt-1">
+                      <div className="hidden sm:block text-[11px] text-white/60 pt-1">
                         ضغطتان يميناً للتقديم 10 ثوانٍ • ضغطتان يساراً للترجيع 10 ثوانٍ
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-2.5 px-4 text-center">
+                  <div className="flex flex-col items-center gap-2 px-4 text-center">
                     <div
-                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30 transition-transform duration-200 hover:scale-105"
+                      className="w-13 h-13 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30 transition-transform duration-200 hover:scale-105 active:scale-95"
                       style={{
                         background:
                           "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
@@ -1321,12 +1520,59 @@ export function RiwaqVideoPlayer({
                     </div>
                     <span
                       dir="rtl"
-                      className="px-3 py-1 rounded-full bg-black/55 border border-white/15 text-[11px] font-semibold text-white/90"
+                      className="hidden sm:inline-block px-3 py-1 rounded-full bg-black/55 border border-white/15 text-[11px] font-semibold text-white/90"
                     >
                       متوقف مؤقتاً — اضغط للمتابعة
                     </span>
                   </div>
                 )}
+              </div>
+            )}
+
+          {/* YouTube-Mobile Centered Thumb Controls (-10s | Pause | +10s) when HUD is visible while playing */}
+          {hasStarted &&
+            isPlaying &&
+            controlsVisible &&
+            !isBuffering &&
+            !segmentEnded &&
+            !loadError && (
+              <div
+                onPointerUp={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                className="sm:hidden absolute inset-0 flex items-center justify-center gap-6 pointer-events-none"
+              >
+                <button
+                  type="button"
+                  onClick={() => seekBySeconds(-10, "left")}
+                  aria-label="ترجيع 10 ثوانٍ"
+                  className="pointer-events-auto w-11 h-11 rounded-full bg-black/60 border border-white/20 text-white flex flex-col items-center justify-center active:scale-90 transition shadow-lg"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span className="text-[9px] font-bold font-mono leading-none mt-0.5">
+                    10
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label="إيقاف مؤقت"
+                  className="pointer-events-auto w-13 h-13 rounded-full bg-black/65 border border-[#E3C582]/55 text-white flex items-center justify-center active:scale-90 transition shadow-xl"
+                >
+                  <Pause className="w-6 h-6 fill-white" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => seekBySeconds(10, "right")}
+                  aria-label="تقديم 10 ثوانٍ"
+                  className="pointer-events-auto w-11 h-11 rounded-full bg-black/60 border border-white/20 text-white flex flex-col items-center justify-center active:scale-90 transition shadow-lg"
+                >
+                  <RotateCw className="w-4 h-4" />
+                  <span className="text-[9px] font-bold font-mono leading-none mt-0.5">
+                    10
+                  </span>
+                </button>
               </div>
             )}
 
@@ -1451,20 +1697,20 @@ export function RiwaqVideoPlayer({
         <div
           dir="rtl"
           onPointerUp={(e) => e.stopPropagation()}
-          className={`absolute top-0 inset-x-0 z-20 px-3 sm:px-4 pt-2.5 pb-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between gap-2 transition-opacity duration-200 ${
+          className={`absolute top-0 inset-x-0 z-20 px-2.5 sm:px-4 pt-2 sm:pt-2.5 pb-4 sm:pb-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between gap-1.5 sm:gap-2 transition-opacity duration-200 ${
             controlsVisible || !isPlaying
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
           }`}
         >
-          <div className="min-w-0 flex items-center gap-2">
+          <div className="min-w-0 flex items-center gap-1.5 sm:gap-2">
             <span
-              className="px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#142033] shrink-0"
+              className="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-bold text-[#142033] shrink-0"
               style={{ backgroundColor: "#E3C582" }}
             >
-              مشغّل رِواق
+              رِواق
             </span>
-            <span className="text-xs font-semibold text-white truncate">
+            <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
               {video.title}
             </span>
             {teacherTitle && (
@@ -1474,11 +1720,11 @@ export function RiwaqVideoPlayer({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {offlineBlobUrl && (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 inline-flex items-center gap-1">
+              <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" />
-                <span>بدون إنترنت</span>
+                <span className="hidden sm:inline">بدون إنترنت</span>
               </span>
             )}
             {isClipped && (
@@ -1492,7 +1738,7 @@ export function RiwaqVideoPlayer({
                     seekToAbsolute(video.startSeconds);
                   }
                 }}
-                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
+                className={`shrink-0 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
                   clipMode
                     ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
                     : "bg-white/10 border-white/20 text-white/85 hover:bg-white/20"
@@ -1511,116 +1757,40 @@ export function RiwaqVideoPlayer({
           dir="ltr"
           onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className={`absolute bottom-0 inset-x-0 z-20 px-3 sm:px-4 pb-2.5 sm:pb-3 pt-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
-            controlsVisible || !isPlaying || speedOpen
+          className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-4 pb-2 sm:pb-3 pt-6 sm:pt-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
+            controlsVisible || !isPlaying || isScrubbing
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
           }`}
         >
-          {/* Floating Speed Slider Popover (0.5x – 2.0x) */}
-          {speedOpen && (
-            <div
-              dir="rtl"
-              className="absolute bottom-14 sm:bottom-16 right-3 sm:right-4 w-64 sm:w-72 rounded-2xl bg-[#0e1a2e]/96 border border-[#C6A15B]/40 p-3.5 shadow-2xl backdrop-blur-md space-y-3 z-30"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                  <Gauge className="w-4 h-4 text-[#E3C582]" />
-                  <span>سرعة التشغيل</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {playbackRate !== 1 && (
-                    <button
-                      type="button"
-                      onClick={() => applyPlaybackRate(1)}
-                      className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white/85 cursor-pointer"
-                    >
-                      1x افتراضي
-                    </button>
-                  )}
-                  <span
-                    dir="ltr"
-                    className="px-2 py-0.5 rounded-lg text-xs font-bold font-mono text-[#142033]"
-                    style={{ backgroundColor: "#E3C582" }}
-                  >
-                    {playbackRate.toFixed(2).replace(/\.00$/, ".0")}x
-                  </span>
-                </div>
-              </div>
+          {/* In Fullscreen Mode, overlay speed drawer cleanly inside fullscreen */}
+          {anyFullscreen && speedOpen && renderSpeedPanel(true)}
 
-              {/* Continuous Slider 0.5 → 2.0 */}
-              <div dir="ltr" className="space-y-1.5">
-                <input
-                  type="range"
-                  min={0.5}
-                  max={2}
-                  step={0.05}
-                  value={playbackRate}
-                  aria-label="تغيير سرعة الفيديو من 0.5 إلى 2"
-                  onChange={(e) => applyPlaybackRate(Number(e.target.value))}
-                  className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#D2B06B]"
-                  style={{
-                    background: `linear-gradient(to right, #D2B06B ${speedPct}%, rgba(255,255,255,0.22) ${speedPct}%)`,
-                  }}
-                />
-                <div className="flex items-center justify-between text-[10px] font-mono text-white/65 px-0.5">
-                  <span>0.5x</span>
-                  <span>1.0x</span>
-                  <span>1.5x</span>
-                  <span>2.0x</span>
-                </div>
-              </div>
-
-              {/* Quick Speed Presets */}
-              <div dir="ltr" className="grid grid-cols-7 gap-1">
-                {SPEED_PRESETS.map((preset) => {
-                  const active = Math.abs(playbackRate - preset) < 0.03;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => applyPlaybackRate(preset)}
-                      className={`py-1 rounded-lg text-[10px] font-bold font-mono cursor-pointer transition ${
-                        active
-                          ? "bg-[#D2B06B] text-[#142033]"
-                          : "bg-white/10 text-white/80 hover:bg-white/20"
-                      }`}
-                    >
-                      {preset}x
-                    </button>
-                  );
-                })}
-              </div>
-
-              {effectiveSourceType === "youtube" &&
-                Math.abs(actualRate - playbackRate) > 0.04 && (
-                  <div className="text-[10px] text-amber-200/85 leading-snug">
-                    تم تطبيق أقرب سرعة مدعومة من يوتيوب ({actualRate}x).
-                  </div>
-                )}
-            </div>
-          )}
-
-          {/* Custom Seek Progress Bar */}
+          {/* Touch-Friendly Draggable Seek Progress Bar (32px–36px touch hit area) */}
           <div
             ref={progressBarRef}
-            onClick={handleTimelineClick}
-            onMouseMove={handleTimelineHover}
-            onMouseLeave={() => setHoverTime(null)}
-            className="group relative w-full h-5 flex items-center cursor-pointer mb-1"
+            onPointerDown={handleScrubPointerDown}
+            onPointerMove={handleScrubPointerMove}
+            onPointerUp={handleScrubPointerUp}
+            onPointerCancel={handleScrubPointerUp}
+            onPointerLeave={() => {
+              if (!isScrubbingRef.current) setScrubPreview(null);
+            }}
+            className="group relative w-full h-8 sm:h-6 flex items-center cursor-pointer touch-none -mb-0.5 sm:mb-1"
           >
-            {/* Hover Timestamp Tooltip */}
-            {hoverTime && (
+            {/* Hover / Drag Timestamp Tooltip */}
+            {scrubPreview && (
               <div
-                style={{ left: `${Math.max(6, Math.min(94, hoverTime.pct))}%` }}
-                className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/90 border border-white/15 text-[10px] font-mono text-white pointer-events-none"
+                style={{
+                  left: `${Math.max(8, Math.min(92, scrubPreview.pct))}%`,
+                }}
+                className="absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/90 border border-[#E3C582]/40 text-[11px] font-bold font-mono text-[#F4E3BC] pointer-events-none shadow"
               >
-                {formatSeconds(hoverTime.sec)}
+                {formatSeconds(Math.max(0, scrubPreview.sec - effectiveStart))}
               </div>
             )}
 
-            <div className="relative w-full h-1.5 group-hover:h-2 transition-all rounded-full bg-white/25 overflow-hidden">
-              {/* Buffered bar */}
+            <div className="relative w-full h-1.5 sm:h-1.5 group-hover:h-2 transition-all rounded-full bg-white/25 overflow-hidden">
               {!clipMode && bufferedRatio > 0 && (
                 <div
                   className="absolute inset-y-0 left-0 bg-white/30"
@@ -1628,7 +1798,6 @@ export function RiwaqVideoPlayer({
                 />
               )}
 
-              {/* Segment Highlight Markers when in Full Video mode */}
               {!clipMode &&
                 mediaDuration > 0 &&
                 siblingSegments.map((seg) => {
@@ -1643,33 +1812,35 @@ export function RiwaqVideoPlayer({
                   );
                 })}
 
-              {/* Active Gold Fill */}
               <div
                 className="absolute inset-y-0 left-0 rounded-full"
                 style={{
-                  width: `${progressPct}%`,
+                  width: `${activeProgressPct}%`,
                   background: "linear-gradient(90deg, #B89146 0%, #E8CC8C 100%)",
                 }}
               />
             </div>
 
-            {/* Draggable Visual Thumb */}
             <div
-              style={{ left: `${progressPct}%` }}
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#F2D99B] border-2 border-[#0b1526] shadow-md scale-90 group-hover:scale-110 transition-transform pointer-events-none"
+              style={{ left: `${activeProgressPct}%` }}
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F2D99B] border-2 border-[#0b1526] shadow-md transition-transform pointer-events-none ${
+                isScrubbing
+                  ? "w-4.5 h-4.5 scale-115"
+                  : "w-3.5 h-3.5 group-hover:scale-110"
+              }`}
             />
           </div>
 
-          {/* Controls Row */}
+          {/* Zero-Crowding Mobile-First Controls Row */}
           <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-white">
-            {/* Left Group: Play/Pause, -10s, +10s, Volume, Time */}
+            {/* Left Group: Play/Pause, Desktop -10/+10 & Volume, Clean Time */}
             <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
               <button
                 type="button"
                 onClick={togglePlay}
                 disabled={Boolean(loadError)}
                 aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center cursor-pointer transition disabled:opacity-50"
+                className="w-9 h-9 rounded-xl bg-white/12 hover:bg-white/22 active:scale-95 flex items-center justify-center cursor-pointer transition disabled:opacity-50 shrink-0"
               >
                 {isPlaying ? (
                   <Pause className="w-4 h-4 fill-white" />
@@ -1678,12 +1849,13 @@ export function RiwaqVideoPlayer({
                 )}
               </button>
 
+              {/* -10s / +10s inline on tablet/desktop (on mobile they live in the spacious center thumb overlay + double-tap!) */}
               <button
                 type="button"
                 onClick={() => seekBySeconds(-10, "left")}
                 title="ترجيع 10 ثوانٍ (أو ضغطتين يساراً)"
                 aria-label="ترجيع 10 ثوانٍ"
-                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
+                className="hidden sm:inline-flex px-2 h-9 rounded-xl bg-white/8 hover:bg-white/20 items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>10</span>
@@ -1694,13 +1866,13 @@ export function RiwaqVideoPlayer({
                 onClick={() => seekBySeconds(10, "right")}
                 title="تقديم 10 ثوانٍ (أو ضغطتين يميناً)"
                 aria-label="تقديم 10 ثوانٍ"
-                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
+                className="hidden sm:inline-flex px-2 h-9 rounded-xl bg-white/8 hover:bg-white/20 items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
               >
                 <span>10</span>
                 <RotateCw className="w-3.5 h-3.5" />
               </button>
 
-              {/* Volume Control */}
+              {/* Volume Control (Desktop) */}
               <div className="hidden sm:flex items-center gap-1 group/vol ms-0.5">
                 <button
                   type="button"
@@ -1726,23 +1898,23 @@ export function RiwaqVideoPlayer({
                 />
               </div>
 
-              {/* Time Display */}
-              <span className="text-[11px] sm:text-xs font-mono text-white/90 ms-1 tabular-nums truncate">
-                {formatSeconds(displayElapsed)}
-                <span className="text-white/45 mx-1">/</span>
+              {/* Clean Never-Truncated Time Display */}
+              <span className="text-[11px] sm:text-xs font-mono text-white/95 ms-1 tabular-nums whitespace-nowrap">
+                {formatSeconds(shownElapsed)}
+                <span className="text-white/45 mx-0.5 sm:mx-1">/</span>
                 <span className="text-white/75">
                   {displayDuration > 0 ? formatSeconds(displayDuration) : "--:--"}
                 </span>
               </span>
             </div>
 
-            {/* Right Group: Speed Slider Button, Mobile Mute, Fullscreen */}
+            {/* Right Group: Mobile Mute, Speed Slider Button, Fullscreen */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
-                className="sm:hidden w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                className="sm:hidden w-9 h-9 rounded-xl bg-white/8 hover:bg-white/20 active:scale-95 flex items-center justify-center cursor-pointer"
               >
                 {isMuted || volume === 0 ? (
                   <VolumeX className="w-4 h-4 text-white/75" />
@@ -1756,7 +1928,7 @@ export function RiwaqVideoPlayer({
                 type="button"
                 onClick={() => setSpeedOpen((o) => !o)}
                 title="تغيير سرعة التشغيل (0.5x – 2.0x)"
-                className={`px-2.5 h-8 sm:h-9 rounded-xl text-[11px] sm:text-xs font-bold font-mono inline-flex items-center gap-1 cursor-pointer transition border ${
+                className={`px-2.5 h-9 rounded-xl text-[11px] sm:text-xs font-bold font-mono inline-flex items-center gap-1 cursor-pointer active:scale-95 transition border ${
                   speedOpen || playbackRate !== 1
                     ? "bg-[#D2B06B] text-[#142033] border-[#E8CC8C]"
                     : "bg-white/10 text-white border-white/15 hover:bg-white/20"
@@ -1769,10 +1941,10 @@ export function RiwaqVideoPlayer({
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                aria-label={isFullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 flex items-center justify-center cursor-pointer transition"
+                aria-label={anyFullscreen ? "الخروج من ملء الشاشة" : "ملء الشاشة"}
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center cursor-pointer transition"
               >
-                {isFullscreen ? (
+                {anyFullscreen ? (
                   <Minimize className="w-4 h-4" />
                 ) : (
                   <Maximize className="w-4 h-4" />
@@ -1782,6 +1954,9 @@ export function RiwaqVideoPlayer({
           </div>
         </div>
       </div>
+
+      {/* Unclipped Inline Speed Slider Drawer directly beneath video when NOT in fullscreen */}
+      {!anyFullscreen && speedOpen && renderSpeedPanel(false)}
 
       {/* Dual Download Controls: Save Inside App (Offline) + Save to Phone */}
       {!hideDownloadBar && (

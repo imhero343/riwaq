@@ -84,9 +84,13 @@ export function RiwaqAudioPlayer({
   const [speedOpen, setSpeedOpen] = useState(false);
   const [volume, setVolume] = useState<number>(1);
   const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [hoverTime, setHoverTime] = useState<{ pct: number; sec: number } | null>(
-    null
-  );
+
+  // Touch & mouse scrubbing state
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const [scrubPreview, setScrubPreview] = useState<{
+    pct: number;
+    sec: number;
+  } | null>(null);
 
   // Double-tap / double-click ±10s visual feedback
   const [seekFeedback, setSeekFeedback] = useState<{
@@ -106,6 +110,7 @@ export function RiwaqAudioPlayer({
   const audioDataRef = useRef(audio);
   const playbackRateRef = useRef(playbackRate);
   const isPlayingRef = useRef(isPlaying);
+  const isScrubbingRef = useRef(isScrubbing);
 
   useEffect(() => {
     clipModeRef.current = clipMode;
@@ -119,13 +124,16 @@ export function RiwaqAudioPlayer({
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
+  useEffect(() => {
+    isScrubbingRef.current = isScrubbing;
+  }, [isScrubbing]);
 
   const resolvedSrc = useMemo(
     () => getFileUrl(audio.filePath) ?? audio.filePath,
     [audio.filePath]
   );
 
-  // Automatically play from local In-App Cache Storage if this audio was saved offline!
+  // Automatically play from local In-App Cache Storage if this audio was saved offline
   const [offlineBlobUrl, setOfflineBlobUrl] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -195,16 +203,18 @@ export function RiwaqAudioPlayer({
     setLoadError(null);
     setSpeedOpen(false);
 
-    // Check saved resume position inside this segment
     let initialPos = audio.startSeconds;
     try {
-      const savedPos = Number(localStorage.getItem(`riwaq-audio-pos-${audio.id}`));
-      if (
-        Number.isFinite(savedPos) &&
-        savedPos > audio.startSeconds + 3 &&
-        (audio.endSeconds === null || savedPos < audio.endSeconds - 3)
-      ) {
-        initialPos = savedPos;
+      const rawPos = localStorage.getItem(`riwaq-audio-pos-${audio.id}`);
+      if (rawPos !== null && rawPos !== "") {
+        const savedPos = Number(rawPos);
+        if (
+          Number.isFinite(savedPos) &&
+          savedPos > audio.startSeconds + 3 &&
+          (audio.endSeconds === null || savedPos < audio.endSeconds - 3)
+        ) {
+          initialPos = savedPos;
+        }
       }
     } catch {
       // ignore
@@ -218,7 +228,6 @@ export function RiwaqAudioPlayer({
     loadedFilePathRef.current = audio.filePath;
 
     if (sameFile && el.readyState >= 1) {
-      // Same uploaded audio file split across topics -> instant zero-buffer jump!
       try {
         el.currentTime = initialPos;
         el.playbackRate = playbackRateRef.current;
@@ -231,7 +240,7 @@ export function RiwaqAudioPlayer({
     } else {
       shouldResumeAfterLoadRef.current = isPlayingRef.current;
       el.playbackRate = playbackRateRef.current;
-      el.volume = volume;
+      el.volume = volume > 0 ? volume : 1;
       el.muted = isMuted;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -249,10 +258,17 @@ export function RiwaqAudioPlayer({
     0,
     Math.min(displayDuration || Infinity, currentTime - effectiveStart)
   );
-  const progressPct =
-    displayDuration > 0
+  const activePct =
+    isScrubbing && scrubPreview
+      ? scrubPreview.pct
+      : displayDuration > 0
       ? Math.max(0, Math.min(100, (displayElapsed / displayDuration) * 100))
       : 0;
+
+  const shownElapsedSeconds =
+    isScrubbing && scrubPreview
+      ? Math.max(0, scrubPreview.sec - effectiveStart)
+      : displayElapsed;
 
   const applyPlaybackRate = useCallback((rate: number) => {
     const clamped = Math.round(Math.max(0.5, Math.min(2, rate)) * 20) / 20;
@@ -306,6 +322,10 @@ export function RiwaqAudioPlayer({
       const restartAt = clipModeRef.current ? audioDataRef.current.startSeconds : 0;
       el.currentTime = restartAt;
       setCurrentTime(restartAt);
+      if (!isMuted) {
+        el.muted = false;
+        el.volume = volume > 0 ? volume : 1;
+      }
       el.playbackRate = playbackRateRef.current;
       el.play().catch(() => {});
       return;
@@ -415,10 +435,9 @@ export function RiwaqAudioPlayer({
     }
   }, [audio.title, teacherName, teacherTitle, seekBySeconds]);
 
-  // Unified stage gesture handler: single-tap (Play/Pause) & double-tap (±10s)
+  // Touch + mouse stage gestures: double-tap left/right (±10s), single-tap Play/Pause
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    setSpeedOpen(false);
 
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
@@ -444,6 +463,56 @@ export function RiwaqAudioPlayer({
       singleTapTimerRef.current = null;
       togglePlay();
     }, 220);
+  };
+
+  // Pointer-capture touch + mouse drag scrubbing on timeline
+  const calcScrubFromClientX = (clientX: number) => {
+    const bar = progressBarRef.current;
+    if (!bar || displayDuration <= 0) return null;
+    const rect = bar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return { pct: ratio * 100, sec: effectiveStart + ratio * displayDuration };
+  };
+
+  const handleScrubPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const pos = calcScrubFromClientX(e.clientX);
+    if (!pos) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    setIsScrubbing(true);
+    setScrubPreview(pos);
+  };
+
+  const handleScrubPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const pos = calcScrubFromClientX(e.clientX);
+    if (!pos) return;
+    if (isScrubbingRef.current) {
+      setScrubPreview(pos);
+    } else if (e.pointerType === "mouse") {
+      setScrubPreview(pos);
+    }
+  };
+
+  const handleScrubPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbingRef.current) return;
+    e.stopPropagation();
+    const pos = calcScrubFromClientX(e.clientX) ?? scrubPreview;
+    setIsScrubbing(false);
+    setScrubPreview(null);
+    if (pos) {
+      seekToAbsolute(pos.sec);
+    }
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -474,35 +543,17 @@ export function RiwaqAudioPlayer({
     }
   };
 
-  const handleTimelineClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    const bar = progressBarRef.current;
-    if (!bar || displayDuration <= 0) return;
-    const rect = bar.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const targetSec = effectiveStart + pct * displayDuration;
-    seekToAbsolute(targetSec);
-  };
-
-  const handleTimelineHover = (e: React.MouseEvent<HTMLDivElement>) => {
-    const bar = progressBarRef.current;
-    if (!bar || displayDuration <= 0) return;
-    const rect = bar.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    setHoverTime({ pct: pct * 100, sec: effectiveStart + pct * displayDuration });
-  };
-
   const speedPct = ((playbackRate - 0.5) / 1.5) * 100;
 
   return (
-    <div className="space-y-2.5">
-      {/* Main Riwaq Custom Audio Player Card */}
+    <div className="space-y-2.5 min-w-0">
+      {/* Main Mobile-First Riwaq Audio Player Card */}
       <div
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-[#C6A15B]/30 bg-gradient-to-br from-[#0d192c] via-[#13233b] to-[#0a1424] text-white shadow-lg select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
       >
-        {/* Hidden Native HTML5 Audio Engine */}
+        {/* Native HTML5 Audio Engine */}
         <audio
           ref={audioRef}
           src={effectiveAudioSrc}
@@ -513,7 +564,7 @@ export function RiwaqAudioPlayer({
               setMediaDuration(el.duration);
             }
             el.playbackRate = playbackRateRef.current;
-            el.volume = volume;
+            el.volume = volume > 0 ? volume : 1;
             el.muted = isMuted;
             if (currentTime > 0 && currentTime < (el.duration || Infinity)) {
               try {
@@ -544,7 +595,9 @@ export function RiwaqAudioPlayer({
           onTimeUpdate={(e) => {
             const el = e.currentTarget;
             const t = el.currentTime;
-            setCurrentTime(t);
+            if (!isScrubbingRef.current) {
+              setCurrentTime(t);
+            }
 
             if (el.buffered.length > 0 && el.duration > 0) {
               setBufferedRatio(
@@ -552,7 +605,6 @@ export function RiwaqAudioPlayer({
               );
             }
 
-            // Persist resume position every ~3 seconds while playing
             saveTickRef.current++;
             if (!el.paused && saveTickRef.current % 10 === 0) {
               try {
@@ -565,7 +617,6 @@ export function RiwaqAudioPlayer({
               }
             }
 
-            // Enforce segment endSeconds boundary in clipMode
             if (
               clipModeRef.current &&
               audioDataRef.current.endSeconds !== null &&
@@ -585,152 +636,125 @@ export function RiwaqAudioPlayer({
           onError={() => {
             setIsPlaying(false);
             setIsBuffering(false);
-            setLoadError("تعذّر تحميل الملف الصوتي. تأكد من اتصالك بالإنترنت أو جرّب التحميل المباشر.");
+            setLoadError(
+              "تعذّر تحميل الملف الصوتي. تأكد من اتصالك بالإنترنت أو جرّب التنزيل المباشر."
+            );
           }}
         />
 
-        {/* Top Info Header */}
+        {/* 1. Compact Mobile-First Header */}
         <div
           dir="rtl"
-          className="px-4 sm:px-5 pt-3.5 pb-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/10"
+          className="px-3.5 sm:px-5 pt-3.5 pb-2.5 space-y-2 border-b border-white/10"
         >
-          <div className="min-w-0 flex items-center gap-2">
-            <span
-              className="px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#142033] shrink-0 inline-flex items-center gap-1"
-              style={{ backgroundColor: "#E3C582" }}
-            >
-              <Headphones className="w-3 h-3" />
-              <span>صوت رِواق</span>
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-white truncate">
-              {audio.title}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {isClipped && (
-              <button
-                type="button"
-                onClick={() => {
-                  const nextClip = !clipMode;
-                  setClipMode(nextClip);
-                  setSegmentEnded(false);
-                  if (nextClip && currentTime < audio.startSeconds) {
-                    seekToAbsolute(audio.startSeconds);
-                  }
-                }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
-                  clipMode
-                    ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
-                    : "bg-white/10 border-white/20 text-white/85 hover:bg-white/20"
-                }`}
-                title="التبديل بين المقطع المخصص لهذا الموضوع والملف الصوتي الكامل"
-              >
-                <Scissors className="w-3 h-3" />
-                <span>{clipMode ? "نطاق الموضوع" : "الصوت الكامل"}</span>
-              </button>
-            )}
-
-            {offlineBlobUrl && (
-              <span
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 inline-flex items-center gap-1"
-                title="يعمل الآن من الذاكرة المحلية داخل التطبيق بدون إنترنت"
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                <span>بدون إنترنت</span>
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Interactive Stage (Double-Tap Left = -10s, Right = +10s, Single-Tap = Play/Pause) */}
-        <div
-          dir="ltr"
-          onPointerUp={handleStagePointerUp}
-          className="relative px-4 sm:px-6 py-5 sm:py-6 cursor-pointer"
-        >
-          <div
-            dir="rtl"
-            className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-start"
-          >
-            {/* Central Play/Pause Disc + Equalizer Ring */}
-            <div className="relative shrink-0">
-              <div
-                className={`w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full flex items-center justify-center shadow-xl border-2 border-white/25 transition-transform duration-200 ${
-                  isPlaying ? "scale-105" : "hover:scale-105"
-                }`}
-                style={{
-                  background:
-                    "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
-                }}
-              >
-                {isBuffering ? (
-                  <Loader2 className="w-7 h-7 text-white animate-spin" />
-                ) : isPlaying ? (
-                  <Pause className="w-7 h-7 text-white fill-white" />
-                ) : (
-                  <Play className="w-7 h-7 text-white fill-white translate-x-0.5" />
-                )}
-              </div>
-              {isPlaying && (
-                <span className="absolute -inset-1.5 rounded-full border border-[#E3C582]/45 animate-ping pointer-events-none" />
-              )}
-            </div>
-
-            {/* Metadata + Animated Soundwave Visualizer */}
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                {teacherName && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/12 text-xs font-semibold text-[#F4E3BC]">
-                    {teacherName}
-                  </span>
-                )}
-                {teacherTitle && (
-                  <span className="text-[11px] text-white/65 truncate">
-                    {teacherTitle}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className="px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#142033] shrink-0 inline-flex items-center gap-1"
+                  style={{ backgroundColor: "#E3C582" }}
+                >
+                  <Headphones className="w-3 h-3" />
+                  <span>صوت رِواق</span>
+                </span>
+                {offlineBlobUrl && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>بدون إنترنت</span>
                   </span>
                 )}
                 {isClipped && (
-                  <span
-                    className="px-2 py-0.5 rounded-full bg-[var(--gold)]/25 text-[#F4E3BC] text-[11px] font-mono"
-                    dir="ltr"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextClip = !clipMode;
+                      setClipMode(nextClip);
+                      setSegmentEnded(false);
+                      if (nextClip && currentTime < audio.startSeconds) {
+                        seekToAbsolute(audio.startSeconds);
+                      }
+                    }}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition border ${
+                      clipMode
+                        ? "bg-[var(--gold)]/25 border-[#E3C582]/60 text-[#F6E2B3]"
+                        : "bg-white/10 border-white/20 text-white/85"
+                    }`}
                   >
-                    {formatSeconds(audio.startSeconds)}
-                    {audio.endSeconds !== null
-                      ? ` – ${formatSeconds(audio.endSeconds)}`
-                      : " →"}
-                  </span>
+                    <Scissors className="w-2.5 h-2.5" />
+                    <span>{clipMode ? "نطاق الموضوع" : "الصوت الكامل"}</span>
+                  </button>
                 )}
               </div>
 
-              {/* Subtle Decorative Audio Bars */}
-              <div
-                dir="ltr"
-                className="flex items-end justify-center sm:justify-start gap-1 h-5 pt-0.5"
-                aria-hidden="true"
-              >
-                {[35, 70, 50, 95, 65, 40, 85, 60, 100, 55, 75, 45, 90, 50, 65, 35].map(
-                  (h, i) => (
-                    <span
-                      key={i}
-                      className={`w-1 rounded-full transition-all duration-300 ${
-                        isPlaying
-                          ? "bg-[#E3C582] animate-pulse"
-                          : "bg-white/25"
-                      }`}
-                      style={{
-                        height: `${isPlaying ? h : Math.max(22, Math.round(h * 0.45))}%`,
-                        animationDelay: `${(i % 5) * 110}ms`,
-                      }}
-                    />
-                  )
-                )}
-              </div>
-
-              <div className="text-[10px] sm:text-[11px] text-white/55">
-                ضغطتان يميناً للتقديم 10 ثوانٍ • ضغطتان يساراً للترجيع 10 ثوانٍ
+              <div className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
+                {audio.title}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* 2. Interactive Double-Tap Waveform Stage (±10s left/right) */}
+        <div
+          dir="ltr"
+          onPointerUp={handleStagePointerUp}
+          className="relative px-3.5 sm:px-5 py-3.5 sm:py-4 cursor-pointer"
+        >
+          <div
+            dir="rtl"
+            className="flex flex-col items-center sm:flex-row sm:items-center sm:justify-between gap-2.5 text-center sm:text-start"
+          >
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 min-w-0">
+              {teacherName && (
+                <span className="px-2.5 py-0.5 rounded-full bg-white/12 text-xs font-semibold text-[#F4E3BC]">
+                  {teacherName}
+                </span>
+              )}
+              {teacherTitle && (
+                <span className="text-[11px] text-white/65 truncate max-w-[200px] sm:max-w-xs">
+                  {teacherTitle}
+                </span>
+              )}
+              {isClipped && (
+                <span
+                  className="px-2 py-0.5 rounded-full bg-[var(--gold)]/25 text-[#F4E3BC] text-[10px] font-mono"
+                  dir="ltr"
+                >
+                  {formatSeconds(audio.startSeconds)}
+                  {audio.endSeconds !== null
+                    ? ` – ${formatSeconds(audio.endSeconds)}`
+                    : " →"}
+                </span>
+              )}
+            </div>
+
+            {/* Animated Golden Soundwave Visualizer */}
+            <div
+              dir="ltr"
+              className="flex items-end justify-center gap-1 h-5 shrink-0"
+              aria-hidden="true"
+            >
+              {[35, 70, 50, 95, 65, 40, 85, 60, 100, 55, 75, 45, 90, 50, 65, 35].map(
+                (h, i) => (
+                  <span
+                    key={i}
+                    className={`w-1 rounded-full transition-all duration-300 ${
+                      isPlaying ? "bg-[#E3C582] animate-pulse" : "bg-white/25"
+                    }`}
+                    style={{
+                      height: `${isPlaying ? h : Math.max(24, Math.round(h * 0.45))}%`,
+                      animationDelay: `${(i % 5) * 110}ms`,
+                    }}
+                  />
+                )
+              )}
+            </div>
+          </div>
+
+          <div
+            dir="rtl"
+            className="text-center text-[10px] text-white/45 mt-2 hidden sm:block"
+          >
+            ضغطتان يميناً للتقديم 10 ثوانٍ • ضغطتان يساراً للترجيع 10 ثوانٍ
           </div>
 
           {/* Double-Tap ±10s Animated Ripple Feedback */}
@@ -743,19 +767,16 @@ export function RiwaqAudioPlayer({
                   : "left-0 rounded-r-full bg-gradient-to-r from-white/20 to-transparent"
               }`}
             >
-              <div className="flex flex-col items-center gap-0.5 px-3.5 py-2 rounded-2xl bg-black/70 border border-white/20 text-white shadow-xl">
+              <div className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl bg-black/75 border border-white/20 text-white shadow-xl">
                 {seekFeedback.side === "right" ? (
-                  <FastForward className="w-5 h-5 text-[#E6C987]" />
+                  <FastForward className="w-4 h-4 text-[#E6C987]" />
                 ) : (
-                  <Rewind className="w-5 h-5 text-[#E6C987]" />
+                  <Rewind className="w-4 h-4 text-[#E6C987]" />
                 )}
                 <span className="text-xs font-bold font-mono" dir="ltr">
                   {seekFeedback.delta > 0
                     ? `+${seekFeedback.delta}s`
                     : `${seekFeedback.delta}s`}
-                </span>
-                <span dir="rtl" className="text-[10px] text-white/80">
-                  {seekFeedback.delta > 0 ? "تقديم" : "ترجيع"}
                 </span>
               </div>
             </div>
@@ -766,13 +787,13 @@ export function RiwaqAudioPlayer({
             <div
               dir="rtl"
               onPointerUp={(e) => e.stopPropagation()}
-              className="absolute inset-0 z-20 bg-[#0b1526]/92 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4 text-center"
+              className="absolute inset-0 z-20 bg-[#0b1526]/94 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 p-3 text-center"
             >
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--gold)]/25 text-[#F0D9A3]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[var(--gold)]/25 text-[#F0D9A3]">
                 <Scissors className="w-3.5 h-3.5" />
                 <span>
                   {clipMode && audio.endSeconds !== null
-                    ? "انتهى المقطع الصوتي المخصص لهذا الموضوع"
+                    ? "انتهى مقطع هذا الموضوع"
                     : "انتهى الدرس الصوتي"}
                 </span>
               </span>
@@ -780,26 +801,26 @@ export function RiwaqAudioPlayer({
                 <button
                   type="button"
                   onClick={() => seekToAbsolute(effectiveStart, true)}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1.5 cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>إعادة المقطع</span>
+                  <span>إعادة</span>
                 </button>
                 {clipMode && audio.endSeconds !== null && (
                   <button
                     type="button"
                     onClick={resumeFullAudio}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/12 hover:bg-white/20 text-white inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    <span>إكمال الصوت كاملاً</span>
+                    <span>إكمال الكل</span>
                   </button>
                 )}
                 {hasNextTopic && onNextTopic && (
                   <button
                     type="button"
                     onClick={onNextTopic}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer transition shadow-md"
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1 cursor-pointer"
                     style={{ backgroundColor: "var(--gold)" }}
                   >
                     <span>الموضوع التالي</span>
@@ -815,15 +836,13 @@ export function RiwaqAudioPlayer({
             <div
               dir="rtl"
               onPointerUp={(e) => e.stopPropagation()}
-              className="absolute inset-0 z-20 bg-[#0b1526]/95 flex flex-col items-center justify-center gap-2.5 p-4 text-center"
+              className="absolute inset-0 z-20 bg-[#0b1526]/95 flex flex-col items-center justify-center gap-2 p-3 text-center"
             >
-              <div className="text-xs sm:text-sm font-bold text-amber-300">
-                {loadError}
-              </div>
+              <div className="text-xs font-bold text-amber-300">{loadError}</div>
               <button
                 type="button"
                 onClick={() => saveMediaToPhone(resolvedSrc, audio.title, "audio")}
-                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer"
                 style={{ backgroundColor: "var(--gold)" }}
               >
                 تنزيل الملف الصوتي داخل الهاتف
@@ -832,18 +851,178 @@ export function RiwaqAudioPlayer({
           )}
         </div>
 
-        {/* Bottom Controls Bar (LTR timeline & controls) */}
+        {/* 3. Touch-Friendly Timeline + Unified Ergonomic Thumb Transport Deck */}
         <div
           dir="ltr"
           onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="relative px-4 sm:px-5 pb-3.5 pt-1 bg-black/25 border-t border-white/10"
+          className="px-3.5 sm:px-5 pb-4 pt-1 bg-black/25 border-t border-white/10 space-y-2"
         >
-          {/* Floating Speed Slider Popover (0.5x – 2.0x) */}
+          {/* Draggable Touch Timeline Scrubber (36px hit area) */}
+          <div className="space-y-0.5">
+            <div
+              ref={progressBarRef}
+              onPointerDown={handleScrubPointerDown}
+              onPointerMove={handleScrubPointerMove}
+              onPointerUp={handleScrubPointerUp}
+              onPointerCancel={handleScrubPointerUp}
+              onPointerLeave={() => {
+                if (!isScrubbingRef.current) setScrubPreview(null);
+              }}
+              className="group relative w-full h-9 flex items-center cursor-pointer touch-none"
+            >
+              {scrubPreview && (
+                <div
+                  style={{
+                    left: `${Math.max(8, Math.min(92, scrubPreview.pct))}%`,
+                  }}
+                  className="absolute -top-6 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/90 border border-[#E3C582]/40 text-[11px] font-bold font-mono text-[#F4E3BC] pointer-events-none shadow-md"
+                >
+                  {formatSeconds(Math.max(0, scrubPreview.sec - effectiveStart))}
+                </div>
+              )}
+
+              <div className="relative w-full h-2 rounded-full bg-white/20 overflow-hidden">
+                {!clipMode && bufferedRatio > 0 && (
+                  <div
+                    className="absolute inset-y-0 left-0 bg-white/30"
+                    style={{ width: `${Math.min(100, bufferedRatio * 100)}%` }}
+                  />
+                )}
+
+                {!clipMode &&
+                  mediaDuration > 0 &&
+                  siblingSegments.map((seg) => {
+                    const leftPct = (seg.startSeconds / mediaDuration) * 100;
+                    return (
+                      <div
+                        key={seg.audioId}
+                        style={{ left: `${Math.min(99, leftPct)}%` }}
+                        className="absolute inset-y-0 w-0.5 bg-white/80 z-10"
+                        title={seg.title}
+                      />
+                    );
+                  })}
+
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full"
+                  style={{
+                    width: `${activePct}%`,
+                    background:
+                      "linear-gradient(90deg, #B89146 0%, #E8CC8C 100%)",
+                  }}
+                />
+              </div>
+
+              <div
+                style={{ left: `${activePct}%` }}
+                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F2D99B] border-2 border-[#0b1526] shadow-md transition-transform pointer-events-none ${
+                  isScrubbing ? "w-5 h-5 scale-110" : "w-4 h-4"
+                }`}
+              />
+            </div>
+
+            {/* Clean Split Timestamps (NEVER truncated on any mobile width!) */}
+            <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-white/80 -mt-1.5 px-0.5">
+              <span>{formatSeconds(shownElapsedSeconds)}</span>
+              <span className="text-white/60">
+                {displayDuration > 0 ? formatSeconds(displayDuration) : "--:--"}
+              </span>
+            </div>
+          </div>
+
+          {/* Unified Centered Mobile-First Transport Controls (Large Thumb Targets!) */}
+          <div className="flex items-center justify-between sm:justify-center gap-2 sm:gap-4 pt-1">
+            {/* Speed Button */}
+            <button
+              type="button"
+              onClick={() => setSpeedOpen((o) => !o)}
+              aria-label="تغيير سرعة الصوت"
+              className={`h-10 min-w-[54px] px-2.5 rounded-xl text-xs font-bold font-mono inline-flex items-center justify-center gap-1 cursor-pointer transition border active:scale-95 ${
+                speedOpen || playbackRate !== 1
+                  ? "bg-[#D2B06B] text-[#142033] border-[#E8CC8C]"
+                  : "bg-white/10 text-white border-white/15 hover:bg-white/20"
+              }`}
+            >
+              <Gauge className="w-3.5 h-3.5 shrink-0" />
+              <span>{playbackRate.toFixed(2).replace(/\.00$/, "")}x</span>
+            </button>
+
+            {/* Center Transport Cluster: -10s | Play/Pause (52px!) | +10s */}
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => seekBySeconds(-10, "left")}
+                aria-label="ترجيع 10 ثوانٍ"
+                className="h-11 px-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 inline-flex items-center justify-center gap-1 text-xs font-bold font-mono cursor-pointer transition"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>10</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={togglePlay}
+                disabled={Boolean(loadError)}
+                aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
+                className="relative w-[52px] h-[52px] rounded-full flex items-center justify-center shadow-xl border-2 border-white/25 active:scale-95 transition cursor-pointer disabled:opacity-50 shrink-0"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #D2B06B 0%, #A9833C 100%)",
+                }}
+              >
+                {isBuffering ? (
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
+                ) : isPlaying ? (
+                  <Pause className="w-6 h-6 text-white fill-white" />
+                ) : (
+                  <Play className="w-6 h-6 text-white fill-white translate-x-0.5" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => seekBySeconds(10, "right")}
+                aria-label="تقديم 10 ثوانٍ"
+                className="h-11 px-3 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 inline-flex items-center justify-center gap-1 text-xs font-bold font-mono cursor-pointer transition"
+              >
+                <span>10</span>
+                <RotateCw className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Volume / Mute Control */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
+                className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center cursor-pointer transition"
+              >
+                {isMuted || volume === 0 ? (
+                  <VolumeX className="w-4 h-4 text-white/75" />
+                ) : (
+                  <Volume2 className="w-4 h-4" />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={isMuted ? 0 : volume}
+                aria-label="مستوى الصوت"
+                onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                className="hidden sm:block w-16 h-1.5 rounded-full appearance-none cursor-pointer accent-[#E3C582] bg-white/30"
+              />
+            </div>
+          </div>
+
+          {/* 4. Inline Expandable Speed Drawer (NEVER clipped on mobile!) */}
           {speedOpen && (
             <div
               dir="rtl"
-              className="absolute bottom-14 sm:bottom-16 right-4 w-64 sm:w-72 rounded-2xl bg-[#0e1a2e]/98 border border-[#C6A15B]/45 p-3.5 shadow-2xl backdrop-blur-md space-y-3 z-30"
+              className="mt-2 rounded-2xl bg-[#0a1424]/95 border border-[#C6A15B]/40 p-3.5 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -855,14 +1034,14 @@ export function RiwaqAudioPlayer({
                     <button
                       type="button"
                       onClick={() => applyPlaybackRate(1)}
-                      className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-white/20 text-white/85 cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 cursor-pointer"
                     >
                       1x افتراضي
                     </button>
                   )}
                   <span
                     dir="ltr"
-                    className="px-2 py-0.5 rounded-lg text-xs font-bold font-mono text-[#142033]"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold font-mono text-[#142033]"
                     style={{ backgroundColor: "#E3C582" }}
                   >
                     {playbackRate.toFixed(2).replace(/\.00$/, ".0")}x
@@ -879,7 +1058,7 @@ export function RiwaqAudioPlayer({
                   value={playbackRate}
                   aria-label="تغيير سرعة الصوت من 0.5 إلى 2"
                   onChange={(e) => applyPlaybackRate(Number(e.target.value))}
-                  className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#D2B06B]"
+                  className="w-full h-2.5 rounded-full appearance-none cursor-pointer accent-[#D2B06B]"
                   style={{
                     background: `linear-gradient(to right, #D2B06B ${speedPct}%, rgba(255,255,255,0.22) ${speedPct}%)`,
                   }}
@@ -892,7 +1071,7 @@ export function RiwaqAudioPlayer({
                 </div>
               </div>
 
-              <div dir="ltr" className="grid grid-cols-7 gap-1">
+              <div dir="ltr" className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                 {SPEED_PRESETS.map((preset) => {
                   const active = Math.abs(playbackRate - preset) < 0.03;
                   return (
@@ -900,10 +1079,10 @@ export function RiwaqAudioPlayer({
                       key={preset}
                       type="button"
                       onClick={() => applyPlaybackRate(preset)}
-                      className={`py-1 rounded-lg text-[10px] font-bold font-mono cursor-pointer transition ${
+                      className={`py-2 rounded-xl text-xs font-bold font-mono cursor-pointer transition ${
                         active
                           ? "bg-[#D2B06B] text-[#142033]"
-                          : "bg-white/10 text-white/80 hover:bg-white/20"
+                          : "bg-white/10 text-white/85 hover:bg-white/20"
                       }`}
                     >
                       {preset}x
@@ -913,163 +1092,6 @@ export function RiwaqAudioPlayer({
               </div>
             </div>
           )}
-
-          {/* Custom Seek Progress Bar */}
-          <div
-            ref={progressBarRef}
-            onClick={handleTimelineClick}
-            onMouseMove={handleTimelineHover}
-            onMouseLeave={() => setHoverTime(null)}
-            className="group relative w-full h-5 flex items-center cursor-pointer mb-1"
-          >
-            {hoverTime && (
-              <div
-                style={{ left: `${Math.max(6, Math.min(94, hoverTime.pct))}%` }}
-                className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/90 border border-white/15 text-[10px] font-mono text-white pointer-events-none"
-              >
-                {formatSeconds(hoverTime.sec)}
-              </div>
-            )}
-
-            <div className="relative w-full h-1.5 group-hover:h-2 transition-all rounded-full bg-white/20 overflow-hidden">
-              {!clipMode && bufferedRatio > 0 && (
-                <div
-                  className="absolute inset-y-0 left-0 bg-white/30"
-                  style={{ width: `${Math.min(100, bufferedRatio * 100)}%` }}
-                />
-              )}
-
-              {!clipMode &&
-                mediaDuration > 0 &&
-                siblingSegments.map((seg) => {
-                  const leftPct = (seg.startSeconds / mediaDuration) * 100;
-                  return (
-                    <div
-                      key={seg.audioId}
-                      style={{ left: `${Math.min(99, leftPct)}%` }}
-                      className="absolute inset-y-0 w-0.5 bg-white/80 z-10"
-                      title={seg.title}
-                    />
-                  );
-                })}
-
-              <div
-                className="absolute inset-y-0 left-0 rounded-full"
-                style={{
-                  width: `${progressPct}%`,
-                  background: "linear-gradient(90deg, #B89146 0%, #E8CC8C 100%)",
-                }}
-              />
-            </div>
-
-            <div
-              style={{ left: `${progressPct}%` }}
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#F2D99B] border-2 border-[#0b1526] shadow-md scale-90 group-hover:scale-110 transition-transform pointer-events-none"
-            />
-          </div>
-
-          {/* Controls Row */}
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-white">
-            <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={togglePlay}
-                disabled={Boolean(loadError)}
-                aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/12 hover:bg-white/22 flex items-center justify-center cursor-pointer transition disabled:opacity-50"
-              >
-                {isPlaying ? (
-                  <Pause className="w-4 h-4 fill-white" />
-                ) : (
-                  <Play className="w-4 h-4 fill-white translate-x-0.5" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => seekBySeconds(-10, "left")}
-                title="ترجيع 10 ثوانٍ (أو ضغطتين يساراً)"
-                aria-label="ترجيع 10 ثوانٍ"
-                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>10</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => seekBySeconds(10, "right")}
-                title="تقديم 10 ثوانٍ (أو ضغطتين يميناً)"
-                aria-label="تقديم 10 ثوانٍ"
-                className="px-2 h-8 sm:h-9 rounded-xl bg-white/8 hover:bg-white/20 inline-flex items-center gap-0.5 text-[11px] font-bold font-mono cursor-pointer transition"
-              >
-                <span>10</span>
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
-
-              <div className="hidden sm:flex items-center gap-1 ms-0.5">
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
-                  className="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center cursor-pointer transition"
-                >
-                  {isMuted || volume === 0 ? (
-                    <VolumeX className="w-4 h-4 text-white/75" />
-                  ) : (
-                    <Volume2 className="w-4 h-4" />
-                  )}
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={isMuted ? 0 : volume}
-                  aria-label="مستوى الصوت"
-                  onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                  className="w-16 h-1 rounded-full appearance-none cursor-pointer accent-[#E3C582] bg-white/30"
-                />
-              </div>
-
-              <span className="text-[11px] sm:text-xs font-mono text-white/90 ms-1 tabular-nums truncate">
-                {formatSeconds(displayElapsed)}
-                <span className="text-white/45 mx-1">/</span>
-                <span className="text-white/75">
-                  {displayDuration > 0 ? formatSeconds(displayDuration) : "--:--"}
-                </span>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? "إلغاء كتم الصوت" : "كتم الصوت"}
-                className="sm:hidden w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center cursor-pointer"
-              >
-                {isMuted || volume === 0 ? (
-                  <VolumeX className="w-4 h-4 text-white/75" />
-                ) : (
-                  <Volume2 className="w-4 h-4" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSpeedOpen((o) => !o)}
-                title="تغيير سرعة الصوت (0.5x – 2.0x)"
-                className={`px-2.5 h-8 sm:h-9 rounded-xl text-[11px] sm:text-xs font-bold font-mono inline-flex items-center gap-1 cursor-pointer transition border ${
-                  speedOpen || playbackRate !== 1
-                    ? "bg-[#D2B06B] text-[#142033] border-[#E8CC8C]"
-                    : "bg-white/10 text-white border-white/15 hover:bg-white/20"
-                }`}
-              >
-                <Gauge className="w-3.5 h-3.5" />
-                <span>{playbackRate.toFixed(2).replace(/\.00$/, "")}x</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1098,16 +1120,16 @@ export function RiwaqAudioPlayer({
       {/* Sibling Split-Audio Segments Strip */}
       {siblingSegments.length > 1 && (
         <div className="riwaq-pill rounded-2xl p-3 space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--gold-dark)]">
-              <Layers className="w-3.5 h-3.5" />
-              <span>تقسيمات هذا الملف الصوتي ({siblingSegments.length} أجزاء ومواضيع)</span>
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span>تقسيمات هذا الملف ({siblingSegments.length})</span>
             </div>
             <span className="text-[11px] text-[var(--text-muted)]">
-              اضغط للانتقال المباشر للموضوع
+              اضغط للانتقال للموضوع
             </span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex gap-2 overflow-x-auto pb-1 snap-x">
             {siblingSegments.map((seg) => {
               const isActive = seg.audioId === audio.id;
               return (
@@ -1123,7 +1145,7 @@ export function RiwaqAudioPlayer({
                       seekToAbsolute(seg.startSeconds, true);
                     }
                   }}
-                  className={`shrink-0 max-w-[230px] text-start rounded-xl px-3 py-2 text-xs transition cursor-pointer border space-y-0.5 ${
+                  className={`shrink-0 snap-start max-w-[210px] sm:max-w-[230px] text-start rounded-xl px-3 py-2 text-xs transition cursor-pointer border space-y-0.5 ${
                     isActive
                       ? "bg-[var(--gold)] text-white border-[var(--gold)] font-semibold shadow-xs"
                       : "riwaq-pill-soft text-[var(--text-main)] hover:border-[var(--gold)]"

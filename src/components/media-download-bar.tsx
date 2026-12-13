@@ -195,10 +195,10 @@ export function MediaDownloadBar({
     <div
       dir="rtl"
       className={`riwaq-pill-soft rounded-2xl border border-[var(--border-soft)] ${
-        compact ? "px-3 py-2" : "px-3.5 py-2.5"
-      } space-y-2`}
+        compact ? "p-2.5" : "p-3"
+      } space-y-2.5`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
           <FolderDown className="w-3.5 h-3.5 text-[var(--gold)] shrink-0" />
           <span>
@@ -207,37 +207,39 @@ export function MediaDownloadBar({
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           {/* 1. In-App Offline Download Button / Progress / Saved State */}
           {cacheSupported && (
             <>
               {downloadingInApp ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--gold-soft)] border border-[var(--gold)]/40 text-xs font-bold text-[var(--gold-dark)]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>جاري الحفظ داخل التطبيق... {progressPct}%</span>
+                <div className="col-span-2 sm:col-span-1 inline-flex items-center justify-between sm:justify-center gap-2 px-3 h-10 rounded-xl bg-[var(--gold-soft)] border border-[var(--gold)]/40 text-xs font-bold text-[var(--gold-dark)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>جاري الحفظ... {progressPct}%</span>
+                  </span>
                   <button
                     type="button"
                     onClick={handleCancelDownload}
-                    className="p-0.5 rounded-full hover:bg-black/10 cursor-pointer"
+                    className="p-1 rounded-full hover:bg-black/10 cursor-pointer"
                     title="إلغاء التنزيل"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : savedInApp ? (
-                <div className="inline-flex items-center gap-1">
+                <div className="flex items-center gap-1 min-w-0">
                   <Link
                     href="/downloads"
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5 hover:bg-emerald-500/20 transition"
+                    className="flex-1 sm:flex-none justify-center px-2.5 sm:px-3 h-10 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1 hover:bg-emerald-500/20 transition truncate"
                     title="عرض كل الدروس المحفوظة بدون إنترنت"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>محفوظ داخل التطبيق</span>
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">محفوظ بالتطبيق</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleRemoveFromApp}
-                    className="p-1.5 rounded-xl riwaq-pill hover:border-rose-400 text-rose-500 cursor-pointer transition"
+                    className="w-10 h-10 shrink-0 rounded-xl riwaq-pill hover:border-rose-400 text-rose-500 inline-flex items-center justify-center cursor-pointer transition"
                     title="حذف من تنزيلات التطبيق"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -247,11 +249,11 @@ export function MediaDownloadBar({
                 <button
                   type="button"
                   onClick={handleSaveInApp}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition shadow-xs"
+                  className="px-2.5 sm:px-3.5 h-10 rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 active:scale-95 transition shadow-xs"
                   style={{ backgroundColor: "var(--navy)" }}
                 >
-                  <CloudDownload className="w-3.5 h-3.5 text-[#E3C582]" />
-                  <span>تنزيل داخل التطبيق</span>
+                  <CloudDownload className="w-4 h-4 text-[#E3C582] shrink-0" />
+                  <span className="truncate">داخل التطبيق</span>
                 </button>
               )}
             </>
@@ -262,16 +264,16 @@ export function MediaDownloadBar({
             type="button"
             disabled={savingToPhone}
             onClick={handleSaveToPhone}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer hover:opacity-95 transition shadow-xs disabled:opacity-60"
+            className="px-2.5 sm:px-3.5 h-10 rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 active:scale-95 transition shadow-xs disabled:opacity-60"
             style={{ backgroundColor: "var(--gold)" }}
           >
             {savingToPhone ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
             ) : (
-              <Smartphone className="w-3.5 h-3.5" />
+              <Smartphone className="w-4 h-4 shrink-0" />
             )}
-            <span>
-              {savingToPhone ? "جاري التحضير..." : "تنزيل داخل الهاتف"}
+            <span className="truncate">
+              {savingToPhone ? "جاري التحضير..." : "داخل الهاتف"}
             </span>
           </button>
         </div>
