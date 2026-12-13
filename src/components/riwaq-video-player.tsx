@@ -260,12 +260,23 @@ export function RiwaqVideoPlayer({
   } | null>(null);
   const isScrubbingRef = useRef(false);
   const controlsVisibleRef = useRef(true);
+  const speedOpenRef = useRef(false);
+  const isBufferingRef = useRef(false);
+  const lastPointerTypeRef = useRef<string>("mouse");
+  const lastTouchTimeRef = useRef<number>(0);
+  const stageDownHudVisibleRef = useRef<boolean>(true);
   useEffect(() => {
     isScrubbingRef.current = isScrubbing;
   }, [isScrubbing]);
   useEffect(() => {
     controlsVisibleRef.current = controlsVisible;
   }, [controlsVisible]);
+  useEffect(() => {
+    speedOpenRef.current = speedOpen;
+  }, [speedOpen]);
+  useEffect(() => {
+    isBufferingRef.current = isBuffering;
+  }, [isBuffering]);
 
   // Double-tap / double-click ±10s visual feedback
   const [seekFeedback, setSeekFeedback] = useState<{
@@ -389,11 +400,18 @@ export function RiwaqVideoPlayer({
   const wakeControls = useCallback(() => {
     setControlsVisible(true);
     if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
-    if (isPlayingRef.current) {
+    if (
+      isPlayingRef.current &&
+      !isBufferingRef.current &&
+      !isScrubbingRef.current &&
+      !speedOpenRef.current
+    ) {
       hideControlsTimerRef.current = setTimeout(() => {
+        if (isScrubbingRef.current || speedOpenRef.current || isBufferingRef.current) {
+          return;
+        }
         setControlsVisible(false);
-        setSpeedOpen(false);
-      }, 3200);
+      }, 6000);
     }
   }, []);
 
@@ -1012,15 +1030,15 @@ export function RiwaqVideoPlayer({
 
   const anyFullscreen = isFullscreen || cssFullscreen;
 
-  // Auto-hide controls while playing
+  // Auto-hide controls smoothly only after 6s of true inactivity (never while paused, buffering, scrubbing, or adjusting speed!)
   useEffect(() => {
-    if (!isPlaying) {
+    if (!isPlaying || isBuffering || isScrubbing || speedOpen) {
       setControlsVisible(true);
       if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
     } else {
       wakeControls();
     }
-  }, [isPlaying, wakeControls]);
+  }, [isPlaying, isBuffering, isScrubbing, speedOpen, wakeControls]);
 
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current;
@@ -1117,9 +1135,18 @@ export function RiwaqVideoPlayer({
     }
   }, [isMuted, volume]);
 
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    lastPointerTypeRef.current = e.pointerType || "touch";
+    if (e.pointerType === "touch") {
+      lastTouchTimeRef.current = Date.now();
+    }
+    // Capture HUD state BEFORE synthetic mousemove/click events can mutate it
+    stageDownHudVisibleRef.current = controlsVisibleRef.current;
+  };
+
   // Mobile-first touch & desktop mouse gesture handler:
   // - Double-tap left/right (±10s seek) on BOTH touch and mouse
-  // - On touch while playing: single-tap toggles HUD controls (YouTube Mobile UX!)
+  // - On touch while playing: single-tap toggles HUD controls reliably (6s auto-hide)
   // - On desktop mouse (or before first play / while paused): single-tap toggles Play/Pause
   const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1132,6 +1159,12 @@ export function RiwaqVideoPlayer({
     }
 
     const isTouch = e.pointerType === "touch";
+    lastPointerTypeRef.current = e.pointerType || "touch";
+    if (isTouch) {
+      lastTouchTimeRef.current = Date.now();
+    }
+    const wasHudVisible = stageDownHudVisibleRef.current;
+
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
     const side: "left" | "right" = relX >= 0.5 ? "right" : "left";
@@ -1155,7 +1188,7 @@ export function RiwaqVideoPlayer({
     singleTapTimerRef.current = setTimeout(() => {
       singleTapTimerRef.current = null;
       if (isTouch) {
-        if (controlsVisibleRef.current) {
+        if (wasHudVisible) {
           setControlsVisible(false);
           setSpeedOpen(false);
           if (hideControlsTimerRef.current) {
@@ -1365,10 +1398,32 @@ export function RiwaqVideoPlayer({
         ref={containerRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        onMouseMove={wakeControls}
+        onMouseMove={(e) => {
+          // Ignore synthetic mousemove fired by mobile browsers after touch taps
+          if (Date.now() - lastTouchTimeRef.current < 900) return;
+          if (e.movementX !== 0 || e.movementY !== 0) {
+            lastPointerTypeRef.current = "mouse";
+            wakeControls();
+          }
+        }}
         onMouseLeave={() => {
-          if (isPlaying && !isScrubbingRef.current) {
-            setControlsVisible(false);
+          if (Date.now() - lastTouchTimeRef.current < 1200) return;
+          // Only auto-hide on mouse leave for genuine desktop mouse — never kill mobile touch HUD!
+          if (
+            lastPointerTypeRef.current === "mouse" &&
+            isPlaying &&
+            !isBuffering &&
+            !isScrubbingRef.current &&
+            !speedOpenRef.current
+          ) {
+            if (hideControlsTimerRef.current) {
+              clearTimeout(hideControlsTimerRef.current);
+            }
+            hideControlsTimerRef.current = setTimeout(() => {
+              if (!isScrubbingRef.current && !speedOpenRef.current) {
+                setControlsVisible(false);
+              }
+            }, 900);
           }
         }}
         className={`relative w-full overflow-hidden bg-[#0b1526] select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
@@ -1448,6 +1503,7 @@ export function RiwaqVideoPlayer({
         {/* Interactive Full-Stage Gesture Layer (LTR coordinates: Left=-10s, Right=+10s) */}
         <div
           dir="ltr"
+          onPointerDown={handleStagePointerDown}
           onPointerUp={handleStagePointerUp}
           className="absolute inset-0 z-10 cursor-pointer"
         >
@@ -1696,6 +1752,10 @@ export function RiwaqVideoPlayer({
         {/* Top Floating Info Bar (Title + Clip/Full Video Switcher) */}
         <div
           dir="rtl"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            wakeControls();
+          }}
           onPointerUp={(e) => e.stopPropagation()}
           className={`absolute top-0 inset-x-0 z-20 px-2.5 sm:px-4 pt-2 sm:pt-2.5 pb-4 sm:pb-6 bg-gradient-to-b from-black/80 via-black/40 to-transparent flex items-center justify-between gap-1.5 sm:gap-2 transition-opacity duration-200 ${
             controlsVisible || !isPlaying
@@ -1755,10 +1815,17 @@ export function RiwaqVideoPlayer({
         {/* Bottom Custom Control Bar (dir="ltr" so timeline & volume progress left-to-right!) */}
         <div
           dir="ltr"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            wakeControls();
+          }}
           onPointerUp={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            wakeControls();
+          }}
           className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-4 pb-2 sm:pb-3 pt-6 sm:pt-8 bg-gradient-to-t from-black/92 via-black/65 to-transparent transition-opacity duration-200 ${
-            controlsVisible || !isPlaying || isScrubbing
+            controlsVisible || !isPlaying || isScrubbing || speedOpen
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
           }`}
