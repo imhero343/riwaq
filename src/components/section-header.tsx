@@ -10,12 +10,21 @@ interface SectionHeaderProps {
   href?: string;
   actionLabel?: string;
   icon?: React.ReactNode;
+  /** Use "h1" when the header is the page title. */
+  as?: "h1" | "h2";
 }
 
 /**
  * One consistent section header: icon + title on one side, "view all" on the other.
  */
-export function SectionHeader({ title, subtitle, href, actionLabel, icon }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  subtitle,
+  href,
+  actionLabel,
+  icon,
+  as: Heading = "h2",
+}: SectionHeaderProps) {
   const { isRtl, t } = useI18n();
   const label = actionLabel ?? t.common.viewAll;
 
@@ -32,7 +41,7 @@ export function SectionHeader({ title, subtitle, href, actionLabel, icon }: Sect
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-base sm:text-lg font-bold text-[var(--text-main)]">{title}</h2>
+          <Heading className="text-base sm:text-lg font-bold text-[var(--text-main)]">{title}</Heading>
           {subtitle && (
             <p className="text-xs text-[var(--text-muted)] truncate">{subtitle}</p>
           )}

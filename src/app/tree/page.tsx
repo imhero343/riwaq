@@ -34,6 +34,7 @@ export default async function TreeDirectoryPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="riwaq-card p-5 sm:p-6 space-y-5">
         <SectionHeader
+          as="h1"
           title={t.tree.pageTitle}
           subtitle={t.tree.pageSubtitle}
           icon={<GitBranch className="w-5 h-5" />}

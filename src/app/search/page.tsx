@@ -179,6 +179,7 @@ export default async function SearchPage({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5 overflow-x-clip">
+      <h1 className="sr-only">{t.nav.search}</h1>
       <SearchControls
         initialQuery={queryText}
         nodeSlug={nodeSlug}

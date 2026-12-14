@@ -35,6 +35,7 @@ export default async function SciencesPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="riwaq-card p-6 space-y-5">
         <SectionHeader
+          as="h1"
           title={t.sciences.pageTitle}
           subtitle={t.sciences.pageSubtitle}
           icon={<BookOpen className="w-5 h-5" />}

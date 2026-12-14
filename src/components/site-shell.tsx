@@ -24,7 +24,14 @@ import {
   OFFLINE_MEDIA_CHANGED_EVENT,
 } from "@/lib/offline-media";
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  children,
+  showAdminLinks = false,
+}: {
+  children: React.ReactNode;
+  /** Only true when the visitor has a session cookie; keeps admin links away from students. */
+  showAdminLinks?: boolean;
+}) {
   const pathname = usePathname();
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -41,12 +48,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const navItems = [
+  // Top bar: four short links. The drawer ("more") also lists downloads and search.
+  const primaryNav = [
     { href: "/", label: t.nav.home, icon: Home },
-    { href: "/tree", label: t.nav.tree, icon: GitBranch },
-    { href: "/sciences", label: t.nav.sciences, icon: BookOpen },
-    { href: "/scholars", label: "المؤلفون والأساتذة", icon: Users },
-    { href: "/downloads", label: "التنزيلات", icon: FolderDown },
+    { href: "/tree", label: t.nav.treeShort, icon: GitBranch },
+    { href: "/sciences", label: t.nav.sciencesShort, icon: BookOpen },
+    { href: "/scholars", label: t.nav.scholarsShort, icon: Users },
+  ];
+  const navItems = [
+    ...primaryNav,
+    { href: "/downloads", label: t.nav.downloads, icon: FolderDown },
     { href: "/search", label: t.nav.search, icon: Search },
   ];
 
@@ -65,40 +76,41 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav
-            className="hidden md:flex items-center gap-1.5"
+            className="hidden md:flex items-center gap-1"
             aria-label={t.nav.mainNavLabel}
           >
-            {navItems.map((item) => {
+            {primaryNav.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2",
+                    "px-3.5 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap",
                     active
-                      ? "bg-[var(--gold)] text-white shadow-xs"
+                      ? "bg-[var(--gold-soft)] text-[var(--gold-dark)] font-semibold"
                       : "text-[var(--text-main)] hover:bg-[var(--pill)]"
                   )}
                 >
-                  <span>{item.label}</span>
-                  {item.href === "/downloads" && downloadsCount > 0 && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
-                        active
-                          ? "bg-white/25 text-white"
-                          : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                      }`}
-                    >
-                      {downloadsCount}
-                    </span>
-                  )}
+                  {item.label}
                 </Link>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/search"
+              aria-label={t.nav.search}
+              title={t.nav.search}
+              className={cn(
+                "hidden md:flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition",
+                isActive("/search") && "border-[var(--gold)] text-[var(--gold-dark)]"
+              )}
+            >
+              <Search className="w-[18px] h-[18px]" aria-hidden />
+            </Link>
             <LanguageSwitcher compact />
             <ThemeToggle />
             {/* Desktop drawer trigger only — mobile uses the labeled bottom dock "More" button */}
@@ -106,9 +118,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t.nav.openMenu}
-              className="hidden md:flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition cursor-pointer"
+              className="relative hidden md:flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition cursor-pointer"
             >
               <Menu className="w-5 h-5 text-[var(--text-main)]" />
+              {downloadsCount > 0 && (
+                <span className="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-emerald-500" aria-hidden />
+              )}
             </button>
           </div>
         </div>
@@ -145,12 +160,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </li>
                 <li>
                   <Link href="/scholars" className="hover:text-white transition">
-                    المؤلفون والأساتذة
+                    {t.nav.scholarsShort}
                   </Link>
                 </li>
                 <li>
                   <Link href="/downloads" className="hover:text-white transition">
-                    تنزيلاتي (بدون إنترنت)
+                    {t.nav.downloads}
                   </Link>
                 </li>
                 <li>
@@ -161,6 +176,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
 
+            {showAdminLinks && (
             <div className="md:col-span-3 space-y-3">
               <h3 className="font-bold text-white text-sm">{t.footer.adminTitle}</h3>
               <ul className="space-y-2 text-sm text-[#B8C7DC]">
@@ -181,6 +197,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </li>
               </ul>
             </div>
+            )}
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#94A8C4]">
@@ -236,8 +253,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                           }}
                         />
                         <span>{item.label}</span>
+                        {item.href === "/downloads" && downloadsCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                            {downloadsCount}
+                          </span>
+                        )}
                       </div>
-                      <item.icon className="w-4 h-4 opacity-70" />
+                      <item.icon className="w-4 h-4 opacity-70" aria-hidden />
                     </Link>
                   );
                 })}
@@ -255,6 +277,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </span>
                 <ThemeToggle />
               </div>
+              {showAdminLinks && (
               <Link
                 href="/admin"
                 onClick={() => setDrawerOpen(false)}
@@ -263,6 +286,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <span>{t.nav.adminFull}</span>
                 <Settings className="w-4 h-4 text-[var(--gold)]" />
               </Link>
+              )}
             </div>
           </aside>
         </div>
@@ -302,6 +326,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
             className="py-1.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#A6A6AE] hover:text-white cursor-pointer transition"
           >
             <Menu className="w-[19px] h-[19px]" />

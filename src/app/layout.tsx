@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
@@ -85,6 +86,8 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getServerLocale();
+  // Cheap presence check (no DB hit): admin links are only a convenience, /admin still checks auth.
+  const hasSession = Boolean((await cookies()).get("riwaq_session")?.value);
   const dir = getLocaleDir(locale);
 
   return (
@@ -99,7 +102,7 @@ export default async function RootLayout({
       </head>
       <body className="antialiased">
         <I18nProvider initialLocale={locale}>
-          <SiteShell>{children}</SiteShell>
+          <SiteShell showAdminLinks={hasSession}>{children}</SiteShell>
           <PwaManager />
         </I18nProvider>
       </body>
