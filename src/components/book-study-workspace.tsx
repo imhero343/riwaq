@@ -103,7 +103,7 @@ export function BookStudyWorkspace({
   const hasAudios = lessonAudios.length > 0;
 
   const [activeTab, setActiveTab] = useState<
-    "study" | "videos" | "audios" | "pdf" | "supplements"
+    "study" | "videos" | "audios" | "pdf"
   >(hasStudyContent ? "study" : hasVideos ? "videos" : hasAudios ? "audios" : "pdf");
   const [selectedVolIdx, setSelectedVolIdx] = useState(
     firstWithPdf >= 0 ? firstWithPdf : 0
@@ -331,103 +331,74 @@ export function BookStudyWorkspace({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Main Tabs Bar — Mobile-friendly wrap & scroll */}
-      <div className="riwaq-card p-2.5 sm:p-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab("study")}
-          className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === "study"
-              ? "bg-[var(--gold)] text-white shadow-xs"
-              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
-          }`}
-        >
-          <GraduationCap className="w-4 h-4 shrink-0" />
-          <span>{t.book.tabStudy}</span>
-          {totalTopicsCount > 0 && (
-            <span className="text-xs opacity-85">({totalTopicsCount})</span>
-          )}
-        </button>
-
-        {hasVideos && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("videos")}
-            className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
-              activeTab === "videos"
-                ? "bg-[var(--gold)] text-white shadow-xs"
-                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
-            }`}
-          >
-            <Video className="w-4 h-4 shrink-0" />
-            <span>الدروس المرئية</span>
-            <span className="text-xs opacity-85">({lessonVideos.length})</span>
-          </button>
-        )}
-
-        {hasAudios && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("audios")}
-            className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
-              activeTab === "audios"
-                ? "bg-[var(--gold)] text-white shadow-xs"
-                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
-            }`}
-          >
-            <Headphones className="w-4 h-4 shrink-0" />
-            <span>الدروس الصوتية</span>
-            <span className="text-xs opacity-85">({lessonAudios.length})</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("pdf")}
-          className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === "pdf"
-              ? "bg-[var(--gold)] text-white shadow-xs"
-              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
-          }`}
-        >
-          <FileText className="w-4 h-4 shrink-0" />
-          <span>{t.book.tabPdf}</span>
-          <span className="text-xs opacity-85">({sortedVolumes.length})</span>
-        </button>
-
-        {supplements.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("supplements")}
-            className={`px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 ${
-              activeTab === "supplements"
-                ? "bg-[var(--gold)] text-white shadow-xs"
-                : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
-            }`}
-          >
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <span>{t.book.tabSupplements}</span>
-            <span className="text-xs opacity-85">({supplements.length})</span>
-          </button>
-        )}
+      {/* Main tabs: study / lectures (video + audio) / book PDF (+ supplements) */}
+      <div className="flex items-center gap-0.5 sm:gap-1 border-b border-[var(--border-soft)] overflow-x-auto">
+        {(
+          [
+            {
+              key: "study",
+              show: true,
+              active: activeTab === "study",
+              onClick: () => setActiveTab("study"),
+              icon: GraduationCap,
+              label: t.book.tabStudyShort,
+            },
+            {
+              key: "lectures",
+              show: hasVideos || hasAudios,
+              active: activeTab === "videos" || activeTab === "audios",
+              onClick: () => setActiveTab(hasVideos ? "videos" : "audios"),
+              icon: hasVideos ? Video : Headphones,
+              label: t.book.tabLectures,
+            },
+            {
+              key: "pdf",
+              show: true,
+              active: activeTab === "pdf",
+              onClick: () => setActiveTab("pdf"),
+              icon: FileText,
+              label: t.book.tabPdfShort,
+            },
+          ] as const
+        )
+          .filter((tab) => tab.show)
+          .map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={tab.onClick}
+              aria-current={tab.active ? "page" : undefined}
+              className={`shrink-0 px-2.5 sm:px-4 py-3 -mb-px border-b-2 text-[13px] sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                tab.active
+                  ? "border-[var(--gold)] text-[var(--text-main)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+            >
+              <tab.icon
+                className={`w-4 h-4 shrink-0 ${tab.active ? "text-[var(--gold)]" : ""}`}
+                aria-hidden
+              />
+              <span>{tab.label}</span>
+            </button>
+          ))}
 
         <button
           type="button"
           disabled={savingOffline}
           onClick={toggleSaveOffline}
           title={t.book.saveOfflineTitle}
-          className={`ms-auto px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60 ${
+          className={`ms-auto shrink-0 px-2.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60 ${
             offlineSaved
-              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
-              : "riwaq-pill text-[var(--text-main)] hover:border-[var(--gold)]"
+              ? "text-emerald-700 dark:text-emerald-300"
+              : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
           }`}
         >
           {offlineSaved ? (
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4" aria-hidden />
           ) : (
-            <CloudDownload className="w-4 h-4 text-[var(--gold)]" />
+            <CloudDownload className="w-4 h-4" aria-hidden />
           )}
-          <span>
+          <span className="hidden sm:inline">
             {savingOffline
               ? t.book.savingOffline
               : offlineSaved
@@ -436,6 +407,33 @@ export function BookStudyWorkspace({
           </span>
         </button>
       </div>
+
+      {/* Lectures: switch between video and audio when both exist */}
+      {(activeTab === "videos" || activeTab === "audios") && hasVideos && hasAudios && (
+        <div className="inline-flex p-1 rounded-xl riwaq-pill">
+          {(
+            [
+              { key: "videos", label: "فيديو", icon: Video, count: lessonVideos.length },
+              { key: "audios", label: "صوت", icon: Headphones, count: lessonAudios.length },
+            ] as const
+          ).map((k) => (
+            <button
+              key={k.key}
+              type="button"
+              onClick={() => setActiveTab(k.key)}
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                activeTab === k.key
+                  ? "bg-[var(--surface)] text-[var(--text-main)] shadow-xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              }`}
+            >
+              <k.icon className="w-3.5 h-3.5" aria-hidden />
+              <span>{k.label}</span>
+              <span className="opacity-70">({k.count})</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Tab 1: Interactive Study Mode */}
       {activeTab === "study" && (
@@ -466,15 +464,11 @@ export function BookStudyWorkspace({
               <div>
                 <div className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
                   <Video className="w-4 h-4 text-[var(--gold)]" />
-                  <span>أساتذة وشروح «{bookTitle}»</span>
+                  <span>اختر الأستاذ</span>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  اختر الأستاذ لاستعراض دروسه المرئية، ويمكنك التنقل بين الأساتذة على نفس الموضوع مباشرة
-                </p>
+                
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold riwaq-pill text-[var(--gold-dark)]">
-                {teachers.length} أستاذ • {lessonVideos.length} درس مرئي
-              </span>
+              
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -691,15 +685,11 @@ export function BookStudyWorkspace({
               <div>
                 <div className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
                   <Headphones className="w-4 h-4 text-[var(--gold)]" />
-                  <span>الدروس الصوتية لكتاب «{bookTitle}»</span>
+                  <span>اختر الأستاذ</span>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  اختر الأستاذ للاستماع المباشر عبر مشغّل صوت رِواق أو لتحميل الصوتيات والتنقل بين الأساتذة على نفس الموضوع
-                </p>
+                
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold riwaq-pill text-[var(--gold-dark)]">
-                {audioTeachersList.length} أستاذ • {lessonAudios.length} درس صوتي
-              </span>
+              
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -1123,9 +1113,13 @@ export function BookStudyWorkspace({
         </div>
       )}
 
-      {/* Tab 3: Supplements */}
-      {activeTab === "supplements" && (
+      {/* Supplements: shown under the book PDF */}
+      {activeTab === "pdf" && supplements.length > 0 && (
         <div className="riwaq-card p-5 sm:p-6 space-y-4">
+          <h2 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--gold)]" aria-hidden />
+            <span>{t.book.tabSupplements}</span>
+          </h2>
           {supplements.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-10 text-center space-y-2">
               <Sparkles className="w-10 h-10 mx-auto text-[var(--gold)] opacity-70" />

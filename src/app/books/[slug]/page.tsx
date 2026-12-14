@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, BookOpen, GitBranch, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, GitBranch } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
@@ -287,127 +287,78 @@ export default async function BookDetailPage({
         )}
       </div>
 
-      <section className="riwaq-card p-4 sm:p-7">
-        <div className="flex flex-row items-start gap-4 sm:gap-6">
-          {coverUrl ? (
-            <img
-              src={coverUrl}
-              alt={book.title}
-              className="w-20 h-28 sm:w-32 sm:h-44 object-cover rounded-2xl sm:rounded-3xl border border-[var(--border-soft)] shrink-0 shadow-sm"
-            />
-          ) : (
-            <div
-              className="w-20 h-28 sm:w-32 sm:h-44 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center gap-1.5 sm:gap-2 shrink-0 border border-[var(--border-soft)] text-center p-2.5 sm:p-4"
-              style={{
-                background:
-                  "linear-gradient(160deg, var(--navy) 0%, #143360 100%)",
-              }}
-            >
-              <BookOpen className="w-6 h-6 sm:w-9 sm:h-9 text-[#D2BE8F]" />
-              <span className="text-[10px] sm:text-xs font-bold text-white line-clamp-2">
-                {book.title}
-              </span>
-            </div>
-          )}
-
-          <div className="flex-1 min-w-0 space-y-2.5 sm:space-y-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              {science && (
-                <Link
-                  href={`/sciences/${science.slug}`}
-                  className="px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold text-white"
-                  style={{ backgroundColor: "var(--gold)" }}
-                >
-                  {science.name}
-                </Link>
-              )}
-            </div>
-
-            <div>
-              <h1 className="text-lg sm:text-3xl font-bold text-[var(--text-main)] leading-snug">
-                {book.title}
-              </h1>
-              {book.subtitle && (
-                <p className="text-xs sm:text-sm text-[var(--gold-dark)] mt-1">
-                  {book.subtitle}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] mt-1.5">
-                <span className="inline-flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold)]" />
-                  <span>{t.book.authorLabel}</span>
-                  {rawBook.authorScholar ? (
-                    <Link
-                      href={`/scholars/${rawBook.authorScholar.slug}`}
-                      className="font-semibold text-[var(--text-main)] hover:text-[var(--gold-dark)] underline decoration-[var(--gold)]/50 underline-offset-4 transition"
-                    >
-                      {book.author}
-                    </Link>
-                  ) : (
-                    <span>{book.author}</span>
-                  )}
-                </span>
-                {book.investigator && (
-                  <span>
-                    • {t.book.investigatorLabel} {book.investigator}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {book.description && (
-              <p className="hidden sm:block text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl">
-                {book.description}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Description on mobile + Tree paths cleanly below */}
-        {(book.description || treePaths.length > 0) && (
-          <div className="mt-4 pt-3.5 border-t border-[var(--border-soft)] space-y-3">
-            {book.description && (
-              <p className="sm:hidden text-xs text-[var(--text-muted)] leading-relaxed">
-                {book.description}
-              </p>
-            )}
-
-            {treePaths.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
-                  <GitBranch className="w-3.5 h-3.5 text-[var(--gold)]" />
-                  <span>{t.book.treeLocationLabel}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {treePaths.map((tp) => {
-                    const last = tp.ancestors[tp.ancestors.length - 1];
-                    if (!last) return null;
-                    return (
-                      <Link
-                        key={tp.id}
-                        href={`/tree/${last.slug}`}
-                        className="px-3 py-1 rounded-full text-[11px] sm:text-xs riwaq-pill hover:border-[var(--gold)] transition inline-flex items-center gap-1.5"
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: "var(--gold-dot)" }}
-                        />
-                        <span className="font-medium text-[var(--text-main)]">
-                          {tp.ancestors.map((a) => a.name).join(" › ")}
-                        </span>
-                        {tp.term && (
-                          <span className="text-[var(--gold-dark)]">
-                            ({tp.term})
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+      {/* Book header: cover, title, author, short description, curriculum location */}
+      <section className="flex flex-row items-start gap-4 sm:gap-6">
+        {coverUrl ? (
+          <img
+            src={coverUrl}
+            alt={book.title}
+            className="w-20 h-28 sm:w-28 sm:h-40 object-cover rounded-2xl border border-[var(--border-soft)] shrink-0 shadow-sm"
+          />
+        ) : (
+          <div
+            className="w-20 h-28 sm:w-28 sm:h-40 rounded-2xl flex flex-col items-center justify-center gap-1.5 shrink-0 border border-[var(--border-soft)] text-center p-2.5"
+            style={{
+              background: "linear-gradient(160deg, var(--navy) 0%, #143360 100%)",
+            }}
+          >
+            <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-[#D2BE8F]" />
+            <span className="text-[10px] sm:text-xs font-bold text-white line-clamp-2">
+              {book.title}
+            </span>
           </div>
         )}
+
+        <div className="flex-1 min-w-0 space-y-2">
+          <h1 className="text-xl sm:text-3xl font-bold text-[var(--text-main)] leading-snug">
+            {book.title}
+          </h1>
+          {book.subtitle && (
+            <p className="text-xs sm:text-sm text-[var(--gold-dark)]">{book.subtitle}</p>
+          )}
+          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+            <span>{t.book.authorLabel} </span>
+            {rawBook.authorScholar ? (
+              <Link
+                href={`/scholars/${rawBook.authorScholar.slug}`}
+                className="font-semibold text-[var(--text-main)] hover:text-[var(--gold-dark)] transition"
+              >
+                {book.author}
+              </Link>
+            ) : (
+              <span className="font-semibold text-[var(--text-main)]">{book.author}</span>
+            )}
+            {book.investigator && (
+              <span>
+                {" "}· {t.book.investigatorLabel} {book.investigator}
+              </span>
+            )}
+          </p>
+          {book.description && (
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-3xl line-clamp-3">
+              {book.description}
+            </p>
+          )}
+          {treePaths.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[var(--text-muted)] pt-0.5">
+              <GitBranch className="w-3.5 h-3.5 text-[var(--gold)] shrink-0" aria-hidden />
+              {treePaths.map((tp) => {
+                const last = tp.ancestors[tp.ancestors.length - 1];
+                if (!last) return null;
+                return (
+                  <Link
+                    key={tp.id}
+                    href={`/tree/${last.slug}`}
+                    className="hover:text-[var(--gold-dark)] transition"
+                  >
+                    {tp.ancestors.map((a) => a.name).join(" › ")}
+                    {tp.term ? ` (${tp.term})` : ""}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
       <BookStudyWorkspace
