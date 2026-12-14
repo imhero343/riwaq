@@ -59,7 +59,14 @@ const termSchema = z.object({
   definition: z.string().min(1),
 });
 
+const keySchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{1,64}$/, "المفتاح يجب أن يكون حروفاً لاتينية أو أرقاماً")
+  .optional();
+
 const topicInputSchema = z.object({
+  // Optional stable id; defaults to "<chapterKey>-t<n>"
+  key: keySchema,
   order: z.number().int().optional(),
   title: z.string().min(2, "عنوان الموضوع مطلوب"),
   page_start: z.number().int().positive().optional().nullable(),
@@ -73,6 +80,8 @@ const topicInputSchema = z.object({
 });
 
 const chapterInputSchema = z.object({
+  // Optional stable id; defaults to "c<n>"
+  key: keySchema,
   order: z.number().int().optional(),
   volume_number: z.number().int().positive().optional().nullable(),
   title: z.string().min(2, "عنوان الفصل مطلوب"),

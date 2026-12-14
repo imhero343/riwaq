@@ -1,14 +1,10 @@
 import "dotenv/config";
 import fs from "fs/promises";
 import path from "path";
-import { and, eq } from "drizzle-orm";
+import crypto from "crypto";
+import { eq } from "drizzle-orm";
 import { db, pool } from "../src/db";
-import {
-  books,
-  quizQuestions,
-  studyChapters,
-  studyTopics,
-} from "../src/db/schema";
+import { books } from "../src/db/schema";
 import { parseRiwaqStudyJson } from "../src/lib/study-schema";
 import { importStudyPackageToBook } from "../src/lib/study-import";
 
@@ -42,10 +38,7 @@ async function syncStudyPackages() {
     }
 
     const [book] = await db
-      .select({
-        id: books.id,
-        studyOverview: books.studyOverview,
-      })
+      .select({ id: books.id, hashes: books.studyPackageHashes })
       .from(books)
       .where(eq(books.slug, slug))
       .limit(1);
@@ -56,43 +49,22 @@ async function syncStudyPackages() {
     }
 
     const lang = parsed.data.language ?? "ar";
-
-    // Idempotency check: skip if DB already matches exact chapter/topic/question counts + overview
-    if (!force) {
-      const [chRows, tpRows, qRows] = await Promise.all([
-        db
-          .select({ id: studyChapters.id })
-          .from(studyChapters)
-          .where(and(eq(studyChapters.bookId, book.id), eq(studyChapters.language, lang))),
-        db
-          .select({ id: studyTopics.id })
-          .from(studyTopics)
-          .where(and(eq(studyTopics.bookId, book.id), eq(studyTopics.language, lang))),
-        db
-          .select({ id: quizQuestions.id })
-          .from(quizQuestions)
-          .where(and(eq(quizQuestions.bookId, book.id), eq(quizQuestions.language, lang))),
-      ]);
-
-      const overviewMatches =
-        !parsed.data.overview?.trim() ||
-        lang !== "ar" ||
-        book.studyOverview?.trim() === parsed.data.overview.trim();
-
-      if (
-        overviewMatches &&
-        chRows.length === parsed.summary.chaptersCount &&
-        tpRows.length === parsed.summary.topicsCount &&
-        qRows.length === parsed.summary.questionsCount
-      ) {
-        skipped++;
-        continue;
-      }
+    // Only touch the database when the package file itself changed.
+    const hash = crypto.createHash("sha256").update(raw).digest("hex");
+    if (!force && book.hashes?.[lang] === hash) {
+      skipped++;
+      continue;
     }
 
+    // Syncs in place: ids, student progress, lecture links and locked
+    // (edited / reviewed) content are preserved.
     const res = await importStudyPackageToBook(book.id, parsed.data, "replace", lang);
+    await db
+      .update(books)
+      .set({ studyPackageHashes: { ...(book.hashes ?? {}), [lang]: hash } })
+      .where(eq(books.id, book.id));
     console.log(
-      `  ✓ Imported ${slug} (${res.language}): ${res.chaptersAdded} chapters, ${res.topicsAdded} topics, ${res.questionsAdded} questions`
+      `  ✓ Synced ${slug} (${res.language}): ${res.inserted} new, ${res.updated} updated, ${res.removed} removed, ${res.lockedKept} locked kept`
     );
     synced++;
   }

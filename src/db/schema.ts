@@ -119,6 +119,11 @@ export const books = pgTable(
     }),
     telegramUrl: text("telegram_url"),
     studyOverview: text("study_overview"),
+    // sha256 of the last study package synced per language, e.g. { ar: "ab12…" }
+    studyPackageHashes: jsonb("study_package_hashes")
+      .$type<Partial<Record<"ar" | "fa" | "en", string>>>()
+      .notNull()
+      .default({}),
     translations: jsonb("translations")
       .$type<BookTranslationMap>()
       .notNull()
@@ -210,13 +215,18 @@ export const studyChapters = pgTable(
       .references(() => books.id, { onDelete: "cascade" }),
     language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
     volumeNumber: integer("volume_number"),
+    // Stable identity across re-imports (e.g. "c2"); lets syncs update in place.
+    key: text("key"),
     title: text("title").notNull(),
     summary: text("summary"),
     pageStart: integer("page_start"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [index("study_chapters_book_idx").on(table.bookId)]
+  (table) => [
+    index("study_chapters_book_idx").on(table.bookId),
+    uniqueIndex("study_chapters_key_idx").on(table.bookId, table.language, table.key),
+  ]
 );
 
 export const studyTopics = pgTable(
@@ -230,6 +240,11 @@ export const studyTopics = pgTable(
       .notNull()
       .references(() => studyChapters.id, { onDelete: "cascade" }),
     language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
+    // Stable identity across re-imports (e.g. "c2-t3").
+    key: text("key"),
+    // Set once the topic was edited in the app or approved by a reviewer:
+    // package syncs then leave its content alone.
+    contentLocked: boolean("content_locked").notNull().default(false),
     title: text("title").notNull(),
     pageStart: integer("page_start"),
     pageEnd: integer("page_end"),
@@ -247,6 +262,7 @@ export const studyTopics = pgTable(
   (table) => [
     index("study_topics_book_idx").on(table.bookId),
     index("study_topics_chapter_idx").on(table.chapterId),
+    uniqueIndex("study_topics_key_idx").on(table.bookId, table.language, table.key),
   ]
 );
 
@@ -271,6 +287,9 @@ export const quizQuestions = pgTable(
     }),
     language: text("language").notNull().default("ar"), // 'ar' | 'fa' | 'en'
     scope: text("scope").notNull().default("topic"), // 'topic' | 'chapter' | 'book'
+    // Stable identity across re-imports (e.g. "c2-t3-q1", "c2-exam-q4", "book-q7").
+    key: text("key"),
+    contentLocked: boolean("content_locked").notNull().default(false),
     type: text("type").notNull(), // 'mcq' | 'true_false' | 'fill_blank' | 'short_answer'
     difficulty: text("difficulty").notNull().default("medium"), // 'easy' | 'medium' | 'hard'
     question: text("question").notNull(),
@@ -283,6 +302,7 @@ export const quizQuestions = pgTable(
     index("quiz_questions_book_idx").on(table.bookId),
     index("quiz_questions_chapter_idx").on(table.chapterId),
     index("quiz_questions_topic_idx").on(table.topicId),
+    uniqueIndex("quiz_questions_key_idx").on(table.bookId, table.language, table.key),
   ]
 );
 
