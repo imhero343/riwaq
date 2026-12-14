@@ -105,14 +105,17 @@ export function SiteShell({
               aria-label={t.nav.search}
               title={t.nav.search}
               className={cn(
-                "hidden md:flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition",
+                "flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition",
                 isActive("/search") && "border-[var(--gold)] text-[var(--gold-dark)]"
               )}
             >
               <Search className="w-[18px] h-[18px]" aria-hidden />
             </Link>
-            <LanguageSwitcher compact />
-            <ThemeToggle />
+            {/* On phones these live in the "more" drawer to keep the header to logo + search */}
+            <div className="hidden md:flex items-center gap-2">
+              <LanguageSwitcher compact />
+              <ThemeToggle />
+            </div>
             {/* Desktop drawer trigger only — mobile uses the labeled bottom dock "More" button */}
             <button
               type="button"

@@ -145,19 +145,19 @@ export default async function HomePage() {
   const stageRoots = tree.filter((root) => root.totalUniqueBookIds.length > 0);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-8">
       {/* Hero: title, one line, search, quick roots */}
       <section
         className="text-white"
         style={{ background: "linear-gradient(180deg, var(--navy) 0%, #0A1F3E 100%)" }}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-4">
           <h1 className="text-2xl sm:text-4xl font-bold leading-tight">
             {t.home.heroTitlePrefix ? `${t.home.heroTitlePrefix} ` : ""}
             <span className="text-[#D4C08E]">{t.home.heroTitleBrand}</span>{" "}
             {t.home.heroTitleSuffix}
           </h1>
-          <p className="text-sm sm:text-base text-[#C4D3E6] max-w-2xl">{t.home.heroDesc}</p>
+          <p className="hidden sm:block text-base text-[#C4D3E6] max-w-2xl">{t.home.heroDesc}</p>
 
           <form action="/search" method="GET" role="search">
             <div
@@ -199,7 +199,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Only shows when the student has saved progress */}
         <ContinueStudyingStrip books={studyReadyBooks} />
 
@@ -207,7 +207,56 @@ export default async function HomePage() {
         {heroBook && (
           <Link
             href={`/books/${heroBook.slug}`}
-            className="group riwaq-card p-4 sm:p-6 flex flex-row items-start gap-4 sm:gap-6 hover:border-[var(--gold)] transition"
+            className="sm:hidden relative block -mx-4 h-[460px] overflow-hidden text-white"
+            style={{ backgroundColor: "var(--navy)" }}
+          >
+            {heroCover && (
+              <img
+                src={heroCover}
+                alt=""
+                aria-hidden
+                className="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55"
+              />
+            )}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(10,31,62,0.15) 0%, rgba(10,31,62,0.55) 45%, rgba(10,31,62,0.96) 100%)",
+              }}
+            />
+            <div className="relative h-full flex flex-col items-center justify-end gap-3 px-6 pb-7 text-center">
+              {heroCover ? (
+                <img
+                  src={heroCover}
+                  alt=""
+                  className="w-32 h-46 object-cover rounded-2xl shadow-2xl border border-white/15 mb-2"
+                />
+              ) : (
+                <BookOpen className="w-12 h-12 text-[#D2BE8F] mb-2" aria-hidden />
+              )}
+              <div className="text-xs text-[#DFD0A8]">
+                {[heroBook.science?.name, getBookBadge(heroBook)].filter(Boolean).join(" · ")}
+              </div>
+              <h2 className="text-2xl font-bold leading-snug">{heroBook.title}</h2>
+              <p className="text-sm text-[#C4D3E6]">{heroBook.author}</p>
+              <span
+                className="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold"
+                style={{ backgroundColor: "var(--gold)" }}
+              >
+                <GraduationCap className="w-4 h-4" aria-hidden />
+                <span>
+                  {heroBook.studyTopicsCount > 0 ? t.home.startStudyCta : t.common.browse} {arrow}
+                </span>
+              </span>
+            </div>
+          </Link>
+        )}
+
+        {heroBook && (
+          <Link
+            href={`/books/${heroBook.slug}`}
+            className="group hidden sm:flex riwaq-card p-6 flex-row items-start gap-6 hover:border-[var(--gold)] transition"
           >
             {heroCover ? (
               <img
@@ -302,9 +351,11 @@ export default async function HomePage() {
               actionLabel={t.home.allBooks}
               icon={<BookOpen className="w-4 h-4" />}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:overflow-visible">
               {gridBooks.map((book) => (
-                <BookCard key={book.id} book={{ ...book, primaryBadge: getBookBadge(book) }} />
+                <div key={book.id} className="shrink-0 w-[82%] snap-start sm:w-auto [&>a]:h-full">
+                  <BookCard book={{ ...book, primaryBadge: getBookBadge(book) }} />
+                </div>
               ))}
             </div>
           </section>
@@ -341,7 +392,7 @@ export default async function HomePage() {
               href="/scholars"
               icon={<Users className="w-4 h-4" />}
             />
-            <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
               {featuredScholars.map((sc) => {
                 const avatar = getFileUrl(sc.avatarPath);
                 const role = normalizeScholarRole(sc.role);
@@ -355,7 +406,7 @@ export default async function HomePage() {
                   <Link
                     key={sc.id}
                     href={`/scholars/${sc.slug}`}
-                    className="group shrink-0 w-56 riwaq-pill rounded-2xl p-3 flex items-center gap-3 hover:border-[var(--gold)] transition"
+                    className="group shrink-0 snap-start w-56 riwaq-pill rounded-2xl p-3 flex items-center gap-3 hover:border-[var(--gold)] transition"
                   >
                     {avatar ? (
                       <img
