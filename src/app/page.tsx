@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
 import { BookOpen, GitBranch, Search, Sparkles, Users } from "lucide-react";
 import { db } from "@/db";
@@ -27,10 +28,11 @@ import { ContinueStudyingStrip } from "@/components/continue-studying-strip";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const [locale, rawNodes, allLinks, rawSciences, rawBooks, topicRows, featuredScholars] =
-    await Promise.all([
-      getServerLocale(),
+// Catalog data changes rarely; cache it for 60s so the home page doesn't hit
+// the database on every visit. Admin edits show up within a minute.
+const getHomeCatalog = unstable_cache(
+  async () =>
+    Promise.all([
       db
         .select()
         .from(curriculumNodes)
@@ -60,7 +62,14 @@ export default async function HomePage() {
         .from(scholars)
         .orderBy(desc(scholars.isFeatured), asc(scholars.sortOrder), asc(scholars.id))
         .limit(8),
-    ]);
+    ]),
+  ["home-catalog-v1"],
+  { revalidate: 60, tags: ["catalog"] }
+);
+
+export default async function HomePage() {
+  const [locale, [rawNodes, allLinks, rawSciences, rawBooks, topicRows, featuredScholars]] =
+    await Promise.all([getServerLocale(), getHomeCatalog()]);
 
   const t = MESSAGES[locale];
   const isRtl = getLocaleDir(locale) === "rtl";
@@ -228,7 +237,13 @@ export default async function HomePage() {
               ))}
               {totalPdfs > 0 && (
                 <span className="hidden sm:inline ms-auto text-xs text-[#DFD0A8]">
-                  {totalPdfs} {t.home.pdfsReady}
+                  {locale === "ar"
+                    ? `${totalPdfs} ${
+                        totalPdfs % 100 >= 3 && totalPdfs % 100 <= 10
+                          ? "ملفات PDF جاهزة"
+                          : "ملفاً PDF جاهزاً"
+                      } للقراءة الفورية`
+                    : `${totalPdfs} ${t.home.pdfsReady}`}
                 </span>
               )}
             </div>

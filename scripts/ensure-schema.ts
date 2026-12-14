@@ -94,6 +94,11 @@ async function ensureSchema() {
     `CREATE INDEX IF NOT EXISTS "lesson_audios_teacher_idx" ON "lesson_audios" ("teacher_id")`,
     `CREATE INDEX IF NOT EXISTS "lesson_audios_chapter_idx" ON "lesson_audios" ("chapter_id")`,
     `CREATE INDEX IF NOT EXISTS "lesson_audios_topic_idx" ON "lesson_audios" ("topic_id")`,
+    `CREATE TABLE IF NOT EXISTS "login_attempts" (
+      "key" text PRIMARY KEY NOT NULL,
+      "failures" integer DEFAULT 0 NOT NULL,
+      "window_start" timestamp DEFAULT now() NOT NULL
+    )`,
   ];
 
   for (const sql of statements) {

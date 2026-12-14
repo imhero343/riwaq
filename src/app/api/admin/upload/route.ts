@@ -53,8 +53,11 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error("Upload error:", err);
+    // Only surface our own Arabic messages (e.g. Blob not enabled), not internal errors.
     const message =
-      err instanceof Error ? err.message : "تعذر حفظ الملف على السيرفر";
+      err instanceof Error && /[\u0600-\u06FF]/.test(err.message)
+        ? err.message
+        : "تعذر حفظ الملف على السيرفر";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

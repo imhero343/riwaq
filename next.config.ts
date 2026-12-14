@@ -13,6 +13,30 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // SAMEORIGIN (not DENY): the study page embeds our own PDFs in iframes.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+      {
+        // Pages only: /api/files sets its own stricter CSP (sandboxed SVGs),
+        // which a config header here would overwrite.
+        source: "/((?!api/files/).*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+          },
+        ],
+      },
+      {
         source: "/sw.js",
         headers: [
           {

@@ -81,10 +81,19 @@ export async function GET(
       "Content-Type": contentType,
       "Accept-Ranges": "bytes",
       "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
       "Content-Disposition": isDownload
         ? `attachment; filename*=UTF-8''${encodedName}`
         : `inline; filename*=UTF-8''${encodedName}`,
     };
+    if (ext === ".svg") {
+      // Uploaded SVGs can carry <script>. Still render fine inside <img>,
+      // but never execute when opened directly on our origin.
+      baseHeaders["Content-Security-Policy"] =
+        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox; frame-ancestors 'self'";
+    } else {
+      baseHeaders["Content-Security-Policy"] = "frame-ancestors 'self'";
+    }
 
     const rangeHeader = request.headers.get("range");
     if (rangeHeader) {

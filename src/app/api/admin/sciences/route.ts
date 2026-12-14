@@ -26,6 +26,10 @@ const scienceSchema = z.object({
 });
 
 export async function GET() {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  }
   const list = await db.select().from(sciences).orderBy(asc(sciences.sortOrder));
   return NextResponse.json({ sciences: list });
 }

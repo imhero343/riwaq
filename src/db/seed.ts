@@ -167,6 +167,9 @@ async function seed() {
 
   // 1. Admin User
   const adminEmail = process.env.ADMIN_EMAIL ?? "admin@riwaq.local";
+  if (!process.env.ADMIN_PASSWORD && process.env.VERCEL) {
+    throw new Error("ADMIN_PASSWORD must be set before seeding a deployed database.");
+  }
   const adminPassword = process.env.ADMIN_PASSWORD ?? "riwaq-admin-2026";
   const existingAdmin = await db
     .select()

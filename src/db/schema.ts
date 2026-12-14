@@ -31,6 +31,13 @@ export const sessions = pgTable("sessions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Failed-login counters (by IP and by email) used to slow down password guessing.
+export const loginAttempts = pgTable("login_attempts", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").default(0).notNull(),
+  windowStart: timestamp("window_start").defaultNow().notNull(),
+});
+
 export type NodeTranslationMap = Partial<
   Record<"fa" | "en", { name?: string; nodeType?: string; description?: string }>
 >;

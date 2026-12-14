@@ -28,6 +28,10 @@ const createNodeSchema = z.object({
 });
 
 export async function GET() {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  }
   const [nodes, links] = await Promise.all([
     db
       .select()
