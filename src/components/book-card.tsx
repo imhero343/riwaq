@@ -1,14 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  BookOpen,
-  Clock,
-  FileText,
-  GraduationCap,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Layers } from "lucide-react";
 import { getFileUrl } from "@/lib/files";
 import { useI18n } from "./i18n-provider";
 
@@ -26,113 +19,75 @@ export interface BookCardData {
   studyTopicsCount?: number;
 }
 
+/**
+ * Calm book card: cover, one muted context line (science · stage), title,
+ * author, two-line description, and a footer with what the book offers.
+ */
 export function BookCard({ book }: { book: BookCardData }) {
   const { isRtl, t } = useI18n();
   const volumeCount = book.volumes?.length ?? 0;
   const pdfCount = book.volumes?.filter((v) => Boolean(v.pdfPath)).length ?? 0;
-  const supplementCount = book.supplements?.length ?? 0;
   const studyTopicsCount = book.studyTopicsCount ?? 0;
   const hasStudy = studyTopicsCount > 0;
   const isComingSoon = !hasStudy && pdfCount === 0;
   const coverUrl = getFileUrl(book.coverPath);
+  const context = [book.science?.name, book.primaryBadge].filter(Boolean).join(" · ");
 
   return (
     <Link
       href={`/books/${book.slug}`}
-      className={`group riwaq-pill rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-[var(--gold)] transition-all duration-200 hover:-translate-y-0.5 ${
-        isComingSoon ? "opacity-85 hover:opacity-100" : ""
+      className={`group riwaq-pill rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--gold)] transition ${
+        isComingSoon ? "opacity-80 hover:opacity-100" : ""
       }`}
     >
-      <div className="space-y-3">
-        {/* Top Metadata & Clear Readiness Badges */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            {book.primaryBadge && (
-              <span
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-white max-w-[175px] truncate"
-                style={{ backgroundColor: "var(--gold)" }}
-              >
-                {book.primaryBadge}
-              </span>
-            )}
-            {book.science && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium riwaq-pill-soft text-[var(--text-muted)]">
-                {book.science.name}
-              </span>
-            )}
+      <div className="flex items-start gap-3.5">
+        {coverUrl ? (
+          <img
+            src={coverUrl}
+            alt=""
+            loading="lazy"
+            className="w-14 h-20 object-cover rounded-xl border border-[var(--border-soft)] shrink-0"
+          />
+        ) : (
+          <div
+            className="w-14 h-20 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-soft)]"
+            style={{ backgroundColor: "var(--gold-soft)" }}
+          >
+            <BookOpen className="w-5 h-5 text-[var(--gold)]" aria-hidden />
           </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {hasStudy && (
-              <span
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white"
-                style={{ backgroundColor: "var(--navy)" }}
-              >
-                <GraduationCap className="w-3 h-3 text-[#DFD0A8]" />
-                <span>{t.home.studyReadyBadge}</span>
-              </span>
-            )}
-            {pdfCount > 0 && (
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-[var(--gold-dark)]"
-                style={{ backgroundColor: "var(--gold-soft)" }}
-              >
-                <FileText className="w-3 h-3" />
-                <span>PDF</span>
-              </span>
-            )}
-            {isComingSoon && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium riwaq-pill-soft text-[var(--text-muted)]">
-                <Clock className="w-3 h-3" />
-                <span>{t.home.comingSoonBadge}</span>
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3.5">
-          {coverUrl ? (
-            <img
-              src={coverUrl}
-              alt={book.title}
-              className="w-14 h-20 object-cover rounded-2xl border border-[var(--border-soft)] shrink-0"
-            />
-          ) : (
-            <div
-              className="w-12 h-16 rounded-2xl flex items-center justify-center shrink-0 border border-[var(--border-soft)]"
-              style={{ backgroundColor: "var(--gold-soft)" }}
-            >
-              <BookOpen className="w-5 h-5 text-[var(--gold)]" />
-            </div>
-          )}
-
-          <div className="min-w-0 space-y-1">
-            <h3 className="font-bold text-base leading-snug text-[var(--text-main)] group-hover:text-[var(--gold-dark)] transition line-clamp-2">
-              {book.title}
-            </h3>
-            <p className="text-xs text-[var(--text-muted)] truncate">{book.author}</p>
-          </div>
-        </div>
-
-        {book.description && (
-          <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
-            {book.description}
-          </p>
         )}
+
+        <div className="min-w-0 space-y-1">
+          {context && (
+            <div className="text-[11px] text-[var(--gold-dark)] truncate">{context}</div>
+          )}
+          <h3 className="font-bold text-base leading-snug text-[var(--text-main)] group-hover:text-[var(--gold-dark)] transition line-clamp-2">
+            {book.title}
+          </h3>
+          <p className="text-xs text-[var(--text-muted)] truncate">{book.author}</p>
+        </div>
       </div>
 
-      <div className="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-        <div className="flex flex-wrap items-center gap-2.5">
+      {book.description && (
+        <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
+          {book.description}
+        </p>
+      )}
+
+      <div className="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-3 min-w-0">
           {hasStudy ? (
-            <span className="inline-flex items-center gap-1 text-[var(--text-main)] font-medium">
-              <GraduationCap className="w-3.5 h-3.5 text-[var(--gold)]" />
+            <span className="inline-flex items-center gap-1 text-[var(--text-main)]">
+              <GraduationCap className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden />
               <span>
                 {studyTopicsCount} {t.study.topicsShort}
               </span>
             </span>
+          ) : isComingSoon ? (
+            <span>{t.home.comingSoonBadge}</span>
           ) : volumeCount > 0 ? (
             <span className="inline-flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-[var(--gold)]" />
+              <Layers className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden />
               <span>
                 {volumeCount === 1
                   ? t.common.oneVolume
@@ -140,23 +95,18 @@ export function BookCard({ book }: { book: BookCardData }) {
               </span>
             </span>
           ) : null}
-          {supplementCount > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-              <span>
-                {supplementCount} {t.common.supplementSuffix}
-              </span>
+          {pdfCount > 0 && (
+            <span className="inline-flex items-center gap-1" title="PDF">
+              <FileText className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden />
+              <span>PDF</span>
             </span>
           )}
         </div>
-        <span
-          className={`font-semibold text-[var(--gold-dark)] transition-transform shrink-0 ${
-            isRtl ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"
-          }`}
-        >
-          {hasStudy ? t.home.startStudyCta : t.common.browse}{" "}
-          {isRtl ? "←" : "→"}
-        </span>
+        {!isComingSoon && (
+          <span className="font-semibold text-[var(--gold-dark)] shrink-0">
+            {hasStudy ? t.home.startStudyCta : t.common.browse} {isRtl ? "←" : "→"}
+          </span>
+        )}
       </div>
     </Link>
   );

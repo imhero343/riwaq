@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
-import { BookOpen, GitBranch, Search, Sparkles, Users } from "lucide-react";
+import { BookOpen, GitBranch, GraduationCap, Search, Sparkles, Users } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
@@ -116,7 +116,6 @@ export default async function HomePage() {
     });
 
   const tree = buildHierarchyTree(allNodes, allLinks);
-  const featuredBooks = allBooks.slice(0, 6);
   const studyReadyBooks = allBooks
     .filter((b) => b.studyTopicsCount > 0)
     .map((b) => ({
@@ -128,10 +127,6 @@ export default async function HomePage() {
       studyTopicsCount: b.studyTopicsCount,
     }));
 
-  const totalPdfs = allBooks.reduce(
-    (acc, b) => acc + b.volumes.filter((v) => Boolean(v.pdfPath)).length,
-    0
-  );
 
   function getBookBadge(book: (typeof allBooks)[number]): string | null {
     const firstLink = book.nodeBooks[0];
@@ -143,258 +138,194 @@ export default async function HomePage() {
     return anc[0]?.name ?? null;
   }
 
+  const heroBook = allBooks[0] ?? null;
+  const heroCover = heroBook ? getFileUrl(heroBook.coverPath) : null;
+  const gridBooks = allBooks.slice(1, 7);
+  // Only show curriculum roots that actually contain books.
+  const stageRoots = tree.filter((root) => root.totalUniqueBookIds.length > 0);
+
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Compact, Student-Focused Royal Navy Hero Banner */}
+      {/* Hero: title, one line, search, quick roots */}
       <section
-        className="relative overflow-hidden text-white"
-        style={{
-          background:
-            "linear-gradient(180deg, var(--navy) 0%, #0E2952 68%, #0A1F3E 100%)",
-        }}
+        className="text-white"
+        style={{ background: "linear-gradient(180deg, var(--navy) 0%, #0A1F3E 100%)" }}
       >
-        <div
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 30%, #B5A073 0%, transparent 45%), radial-gradient(circle at 85% 75%, #B5A073 0%, transparent 40%)",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12 space-y-5 sm:space-y-7">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
-            <div className="space-y-3 sm:space-y-4 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-[#DFD0A8] border border-white/10">
-                <span className="w-2 h-2 rounded-full bg-[#B5A073]" />
-                <span>{t.home.badge}</span>
-              </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-4">
+          <h1 className="text-2xl sm:text-4xl font-bold leading-tight">
+            {t.home.heroTitlePrefix ? `${t.home.heroTitlePrefix} ` : ""}
+            <span className="text-[#D4C08E]">{t.home.heroTitleBrand}</span>{" "}
+            {t.home.heroTitleSuffix}
+          </h1>
+          <p className="text-sm sm:text-base text-[#C4D3E6] max-w-2xl">{t.home.heroDesc}</p>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
-                {t.home.heroTitlePrefix ? `${t.home.heroTitlePrefix} ` : ""}
-                <span className="text-[#D4C08E]">{t.home.heroTitleBrand}</span>{" "}
-                {t.home.heroTitleSuffix}
-              </h1>
-
-              <p className="text-xs sm:text-base text-[#C4D3E6] leading-relaxed">
-                {t.home.heroDesc}
-              </p>
-
-              <form action="/search" method="GET" className="pt-1">
-                <div
-                  className="w-full rounded-2xl p-1.5 flex items-center gap-1.5 sm:gap-2 shadow-lg max-w-xl overflow-hidden"
-                  style={{ backgroundColor: "var(--gold-bar)" }}
-                >
-                  <input
-                    type="search"
-                    name="q"
-                    placeholder={t.home.searchPlaceholder}
-                    className="block flex-1 min-w-0 w-full appearance-none bg-transparent px-3 sm:px-4 py-2.5 text-base sm:text-sm leading-normal text-start text-white placeholder:text-white/85 focus:outline-none text-ellipsis"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition cursor-pointer shrink-0 inline-flex items-center gap-1.5 hover:opacity-95"
-                    style={{ backgroundColor: "var(--navy)" }}
-                  >
-                    <Search className="w-4 h-4" />
-                    <span>{t.nav.searchBtn}</span>
-                  </button>
-                </div>
-              </form>
+          <form action="/search" method="GET" role="search">
+            <div
+              className="w-full max-w-xl rounded-2xl p-1.5 flex items-center gap-2 overflow-hidden"
+              style={{ backgroundColor: "var(--gold-bar)" }}
+            >
+              <input
+                type="search"
+                name="q"
+                aria-label={t.home.searchPlaceholder}
+                placeholder={t.home.searchPlaceholder}
+                className="block flex-1 min-w-0 appearance-none bg-transparent px-3 sm:px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-white/85 focus:outline-none text-ellipsis"
+              />
+              <button
+                type="submit"
+                className="px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer shrink-0 inline-flex items-center gap-1.5 hover:opacity-95"
+                style={{ backgroundColor: "var(--navy)" }}
+              >
+                <Search className="w-4 h-4" aria-hidden />
+                <span>{t.nav.searchBtn}</span>
+              </button>
             </div>
+          </form>
 
-            {/* Stats Card (Desktop only — keeps mobile hero crisp and above the fold) */}
-            <div className="hidden lg:grid grid-cols-2 gap-4 w-80 shrink-0">
-              {[
-                { label: t.home.statBooks, value: allBooks.length },
-                { label: t.home.statNodes, value: allNodes.length },
-                { label: t.home.statSciences, value: allSciences.length },
-                { label: t.home.statRoots, value: tree.length },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl p-4 bg-white/8 border border-white/10 backdrop-blur-xs"
-                >
-                  <div className="text-3xl font-bold text-[#DFD0A8]">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs text-[#C4D3E6] mt-1">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Tree Roots Bar */}
           {tree.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
-              <span className="text-xs text-[#A8BAD3] me-1">{t.home.quickJump}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-[#A8BAD3]">{t.home.quickJump}</span>
               {tree.map((root) => (
                 <Link
                   key={root.id}
                   href={`/tree/${root.slug}`}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-[#B5A073] text-white transition"
+                  className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#B5A073] text-white transition"
                 >
                   {root.name}
                 </Link>
               ))}
-              {totalPdfs > 0 && (
-                <span className="hidden sm:inline ms-auto text-xs text-[#DFD0A8]">
-                  {locale === "ar"
-                    ? `${totalPdfs} ${
-                        totalPdfs % 100 >= 3 && totalPdfs % 100 <= 10
-                          ? "ملفات PDF جاهزة"
-                          : "ملفاً PDF جاهزاً"
-                      } للقراءة الفورية`
-                    : `${totalPdfs} ${t.home.pdfsReady}`}
-                </span>
-              )}
             </div>
           )}
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
-        {/* Personalized Resume Strip (only appears when student has saved local progress) */}
+        {/* Only shows when the student has saved progress */}
         <ContinueStudyingStrip books={studyReadyBooks} />
 
-        {/* 1. Featured & Ready Textbooks FIRST so students start studying immediately */}
-        <section className="riwaq-card p-4 sm:p-6 space-y-5">
-          <SectionHeader
-            title={t.home.featuredTitle}
-            subtitle={t.home.featuredSubtitle}
-            href="/search"
-            actionLabel={t.home.allBooks}
-            icon={<Sparkles className="w-5 h-5" />}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuredBooks.map((book) => (
-              <BookCard
-                key={book.id}
-                book={{ ...book, primaryBadge: getBookBadge(book) }}
+        {/* One featured book, big — like a lead story */}
+        {heroBook && (
+          <Link
+            href={`/books/${heroBook.slug}`}
+            className="group riwaq-card p-4 sm:p-6 flex flex-row items-start gap-4 sm:gap-6 hover:border-[var(--gold)] transition"
+          >
+            {heroCover ? (
+              <img
+                src={heroCover}
+                alt=""
+                className="w-24 h-34 sm:w-36 sm:h-52 object-cover rounded-2xl border border-[var(--border-soft)] shrink-0 shadow-sm"
               />
-            ))}
-          </div>
-        </section>
-
-        {/* 2. Dynamic Hawza Tree Section */}
-        <section className="riwaq-card p-4 sm:p-6 space-y-5">
-          <SectionHeader
-            title={t.home.treeTitle}
-            subtitle={t.home.treeSubtitle}
-            href="/tree"
-            actionLabel={t.home.fullTree}
-            icon={<GitBranch className="w-5 h-5" />}
-          />
-
-          {tree.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[var(--border-soft)] p-8 text-center text-sm text-[var(--text-muted)]">
-              {t.tree.emptyTitle}
+            ) : (
+              <div
+                className="w-24 h-34 sm:w-36 sm:h-52 rounded-2xl flex items-center justify-center shrink-0"
+                style={{ background: "linear-gradient(160deg, var(--navy) 0%, #143360 100%)" }}
+              >
+                <BookOpen className="w-8 h-8 text-[#D2BE8F]" aria-hidden />
+              </div>
+            )}
+            <div className="min-w-0 flex-1 space-y-2 sm:space-y-3">
+              <div className="text-xs text-[var(--gold-dark)]">
+                {[heroBook.science?.name, getBookBadge(heroBook)].filter(Boolean).join(" · ")}
+              </div>
+              <h2 className="text-xl sm:text-3xl font-bold text-[var(--text-main)] leading-snug group-hover:text-[var(--gold-dark)] transition">
+                {heroBook.title}
+              </h2>
+              <p className="text-sm text-[var(--text-muted)]">{heroBook.author}</p>
+              {heroBook.description && (
+                <p className="hidden sm:block text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3 max-w-2xl">
+                  {heroBook.description}
+                </p>
+              )}
+              <span
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                style={{ backgroundColor: "var(--navy)" }}
+              >
+                <GraduationCap className="w-4 h-4 text-[#DFD0A8]" aria-hidden />
+                <span>
+                  {heroBook.studyTopicsCount > 0 ? t.home.startStudyCta : t.common.browse} {arrow}
+                </span>
+              </span>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {tree.map((root) => (
-                <div
-                  key={root.id}
-                  className="riwaq-pill rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="px-3.5 py-1 rounded-full text-xs font-medium text-white"
-                        style={{ backgroundColor: "var(--navy)" }}
-                      >
-                        {root.nodeType}
-                      </span>
-                      <span className="text-xs text-[var(--text-muted)]">
-                        {root.totalUniqueBookIds.length} {t.common.booksAccusative}
-                      </span>
-                    </div>
+          </Link>
+        )}
 
-                    <div>
-                      <Link
-                        href={`/tree/${root.slug}`}
-                        className="text-lg font-bold text-[var(--text-main)] hover:text-[var(--gold-dark)] transition"
-                      >
-                        {root.name}
-                      </Link>
-                      {root.description && (
-                        <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
-                          {root.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {root.children.length > 0 && (
-                      <div className="space-y-2 pt-1">
-                        {root.children.map((level) => (
-                          <Link
-                            key={level.id}
-                            href={`/tree/${level.slug}`}
-                            className="group rounded-2xl px-4 py-2.5 riwaq-pill-soft flex items-center justify-between gap-2 hover:border-[var(--gold)] transition"
+        {/* Curriculum stages as simple lists */}
+        {stageRoots.length > 0 && (
+          <section className="riwaq-card p-4 sm:p-6 space-y-4">
+            <SectionHeader
+              title={t.home.treeTitle}
+              href="/tree"
+              actionLabel={t.home.fullTree}
+              icon={<GitBranch className="w-4 h-4" />}
+            />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5">
+              {stageRoots.map((root) => (
+                <div key={root.id} className="space-y-1">
+                  <Link
+                    href={`/tree/${root.slug}`}
+                    className="block text-sm font-bold text-[var(--text-main)] hover:text-[var(--gold-dark)] transition pb-1"
+                  >
+                    {root.name}
+                  </Link>
+                  <ul className="divide-y divide-[var(--border-soft)]">
+                    {root.children.map((level) => (
+                      <li key={level.id}>
+                        <Link
+                          href={`/tree/${level.slug}`}
+                          className="group flex items-center justify-between gap-3 py-2.5 text-sm"
+                        >
+                          <span className="text-[var(--text-main)] group-hover:text-[var(--gold-dark)] transition truncate">
+                            {level.name}
+                          </span>
+                          <span
+                            className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] text-[var(--gold-dark)]"
+                            style={{ backgroundColor: "var(--gold-soft)" }}
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: "var(--gold-dot)" }}
-                              />
-                              <span className="text-sm font-semibold text-[var(--text-main)] group-hover:text-[var(--gold-dark)] truncate">
-                                {level.name}
-                              </span>
-                              {level.children.length > 0 && (
-                                <span className="text-xs text-[var(--text-muted)] shrink-0">
-                                  ({level.children.length} {t.common.stagesWord})
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs font-medium text-[var(--gold-dark)] shrink-0">
-                              {level.totalUniqueBookIds.length} {t.common.bookSingular}{" "}
-                              {arrow}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-2 border-t border-[var(--border-soft)] flex items-center justify-between text-xs">
-                    <Link
-                      href={`/tree/${root.slug}`}
-                      className="font-semibold text-[var(--gold-dark)] hover:underline"
-                    >
-                      {t.home.exploreFullPrefix} {root.name} {arrow}
-                    </Link>
-                  </div>
+                            {level.totalUniqueBookIds.length} {t.common.bookSingular}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
-        {/* 3. Sciences Grid */}
-        <section className="riwaq-card p-4 sm:p-6 space-y-5">
+        {/* Books */}
+        {gridBooks.length > 0 && (
+          <section className="space-y-4">
+            <SectionHeader
+              title={t.home.featuredTitle}
+              href="/search"
+              actionLabel={t.home.allBooks}
+              icon={<BookOpen className="w-4 h-4" />}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {gridBooks.map((book) => (
+                <BookCard key={book.id} book={{ ...book, primaryBadge: getBookBadge(book) }} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Sciences as chips */}
+        <section className="riwaq-card p-4 sm:p-6 space-y-4">
           <SectionHeader
             title={t.home.sciencesTitle}
-            subtitle={t.home.sciencesSubtitle}
             href="/sciences"
-            icon={<BookOpen className="w-5 h-5" />}
+            icon={<Sparkles className="w-4 h-4" />}
           />
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {allSciences.map((sc) => (
               <Link
                 key={sc.id}
                 href={`/sciences/${sc.slug}`}
-                className="group riwaq-pill rounded-full px-4 py-3 flex items-center justify-between gap-2 hover:border-[var(--gold)] transition"
+                className="riwaq-pill rounded-full ps-3.5 pe-2 py-1.5 text-sm inline-flex items-center gap-2 text-[var(--text-main)] hover:border-[var(--gold)] hover:text-[var(--gold-dark)] transition"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: "var(--gold-dot)" }}
-                  />
-                  <span className="text-sm font-medium truncate text-[var(--text-main)] group-hover:text-[var(--gold-dark)] transition">
-                    {sc.name}
-                  </span>
-                </div>
-                <span className="text-xs text-[var(--text-muted)] shrink-0">
+                <span>{sc.name}</span>
+                <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                   {sc.books.length}
                 </span>
               </Link>
@@ -402,17 +333,15 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 4. Featured Scholars (Authors & Teachers) */}
+        {/* Scholars: one scrollable row */}
         {featuredScholars.length > 0 && (
-          <section className="riwaq-card p-4 sm:p-6 space-y-5">
+          <section className="space-y-4 pb-2">
             <SectionHeader
               title="المؤلفون والأساتذة"
-              subtitle="أعلام المتون الحوزوية وأساتذة التدريس المرئي في المنصة"
               href="/scholars"
-              icon={<Users className="w-5 h-5" />}
+              icon={<Users className="w-4 h-4" />}
             />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
               {featuredScholars.map((sc) => {
                 const avatar = getFileUrl(sc.avatarPath);
                 const role = normalizeScholarRole(sc.role);
@@ -426,30 +355,32 @@ export default async function HomePage() {
                   <Link
                     key={sc.id}
                     href={`/scholars/${sc.slug}`}
-                    className="group riwaq-pill rounded-2xl p-3.5 flex items-center gap-3 hover:border-[var(--gold)] transition"
+                    className="group shrink-0 w-56 riwaq-pill rounded-2xl p-3 flex items-center gap-3 hover:border-[var(--gold)] transition"
                   >
                     {avatar ? (
                       <img
                         src={avatar}
-                        alt={sc.name}
-                        className="w-11 h-11 rounded-xl object-cover border border-[var(--border-soft)] shrink-0"
+                        alt=""
+                        loading="lazy"
+                        className="w-10 h-10 rounded-xl object-cover shrink-0"
                       />
                     ) : (
-                      <div
-                        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-classical text-sm font-bold text-[#F0D9A3]"
+                      <span
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-classical text-sm font-bold text-[#F0D9A3]"
                         style={{ backgroundColor: "var(--navy)" }}
+                        aria-hidden
                       >
                         {initials}
-                      </div>
+                      </span>
                     )}
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--gold-dark)] truncate">
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--gold-dark)] truncate">
                         {sc.name}
-                      </div>
-                      <div className="text-[11px] text-[var(--text-muted)] truncate">
+                      </span>
+                      <span className="block text-[11px] text-[var(--text-muted)] truncate">
                         {sc.hawza || sc.title || SCHOLAR_ROLE_LABELS[role]}
-                      </div>
-                    </div>
+                      </span>
+                    </span>
                   </Link>
                 );
               })}
