@@ -103,6 +103,33 @@ async function ensureSchema() {
     `CREATE UNIQUE INDEX IF NOT EXISTS "study_chapters_key_idx" ON "study_chapters" ("book_id", "language", "key")`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "study_topics_key_idx" ON "study_topics" ("book_id", "language", "key")`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "quiz_questions_key_idx" ON "quiz_questions" ("book_id", "language", "key")`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "scholar_id" integer REFERENCES "scholars"("id") ON DELETE SET NULL`,
+    `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "review_status" text DEFAULT 'pending' NOT NULL`,
+    `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "reviewed_by" integer REFERENCES "users"("id") ON DELETE SET NULL`,
+    `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "reviewed_at" timestamp`,
+    `CREATE TABLE IF NOT EXISTS "reviewer_assignments" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "book_id" integer NOT NULL REFERENCES "books"("id") ON DELETE CASCADE,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "reviewer_assignments_user_book_idx" ON "reviewer_assignments" ("user_id", "book_id")`,
+    `CREATE TABLE IF NOT EXISTS "review_notes" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "book_id" integer NOT NULL REFERENCES "books"("id") ON DELETE CASCADE,
+      "topic_id" integer NOT NULL REFERENCES "study_topics"("id") ON DELETE CASCADE,
+      "question_id" integer REFERENCES "quiz_questions"("id") ON DELETE SET NULL,
+      "author_id" integer REFERENCES "users"("id") ON DELETE SET NULL,
+      "source" text DEFAULT 'reviewer' NOT NULL,
+      "quote" text,
+      "body" text NOT NULL,
+      "status" text DEFAULT 'open' NOT NULL,
+      "resolved_by" integer REFERENCES "users"("id") ON DELETE SET NULL,
+      "resolved_at" timestamp,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS "review_notes_book_idx" ON "review_notes" ("book_id")`,
+    `CREATE INDEX IF NOT EXISTS "review_notes_topic_idx" ON "review_notes" ("topic_id")`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

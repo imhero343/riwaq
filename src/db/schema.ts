@@ -18,7 +18,11 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role").notNull().default("admin"), // 'admin' | 'editor' | 'student'
+  role: text("role").notNull().default("admin"), // 'admin' | 'editor' | 'reviewer' | 'student'
+  // Optional link to the public scholar page (used for the "reviewed by" badge).
+  scholarId: integer("scholar_id").references((): AnyPgColumn => scholars.id, {
+    onDelete: "set null",
+  }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -245,6 +249,12 @@ export const studyTopics = pgTable(
     // Set once the topic was edited in the app or approved by a reviewer:
     // package syncs then leave its content alone.
     contentLocked: boolean("content_locked").notNull().default(false),
+    // Teacher review: 'pending' | 'needs_fix' | 'approved'
+    reviewStatus: text("review_status").notNull().default("pending"),
+    reviewedBy: integer("reviewed_by").references((): AnyPgColumn => users.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at"),
     title: text("title").notNull(),
     pageStart: integer("page_start"),
     pageEnd: integer("page_end"),
@@ -303,6 +313,50 @@ export const quizQuestions = pgTable(
     index("quiz_questions_chapter_idx").on(table.chapterId),
     index("quiz_questions_topic_idx").on(table.topicId),
     uniqueIndex("quiz_questions_key_idx").on(table.bookId, table.language, table.key),
+  ]
+);
+
+/* Teacher review of AI-generated study content */
+export const reviewerAssignments = pgTable(
+  "reviewer_assignments",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("reviewer_assignments_user_book_idx").on(table.userId, table.bookId)]
+);
+
+export const reviewNotes = pgTable(
+  "review_notes",
+  {
+    id: serial("id").primaryKey(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => studyTopics.id, { onDelete: "cascade" }),
+    questionId: integer("question_id").references(() => quizQuestions.id, {
+      onDelete: "set null",
+    }),
+    authorId: integer("author_id").references(() => users.id, { onDelete: "set null" }),
+    source: text("source").notNull().default("reviewer"), // 'reviewer' | 'student'
+    quote: text("quote"),
+    body: text("body").notNull(),
+    status: text("status").notNull().default("open"), // 'open' | 'resolved'
+    resolvedBy: integer("resolved_by").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("review_notes_book_idx").on(table.bookId),
+    index("review_notes_topic_idx").on(table.topicId),
   ]
 );
 

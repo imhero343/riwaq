@@ -31,7 +31,8 @@ export default function AdminLoginPage() {
         setError(data.error || t.admin.loginFailed);
         return;
       }
-      router.push("/admin");
+      // Teachers who review content land in their own area.
+      router.push(data.user?.role === "reviewer" ? "/review" : "/admin");
       router.refresh();
     } catch {
       setError(t.admin.serverError);
