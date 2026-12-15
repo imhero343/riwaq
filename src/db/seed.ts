@@ -1,7 +1,7 @@
 import "dotenv/config";
 import fs from "fs/promises";
 import path from "path";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db, pool } from "./index";
 import {
   users,
@@ -13,7 +13,7 @@ import {
   supplements,
   studyChapters,
 } from "./schema";
-import { hashPassword } from "../lib/auth";
+import { hashPassword, verifyPassword } from "../lib/auth";
 import { normalizeArabic } from "../lib/arabic";
 import {
   parseRiwaqStudyJson,
@@ -166,25 +166,44 @@ async function seed() {
   const sampleSizes = await ensureSampleFiles();
 
   // 1. Admin User
-  const adminEmail = process.env.ADMIN_EMAIL ?? "admin@riwaq.local";
+  // ADMIN_EMAIL / ADMIN_PASSWORD are the source of truth: every deploy creates
+  // the account or brings its password back in line with them. Same normalization
+  // as the login form (trimmed, lowercase email).
+  const adminEmail = (process.env.ADMIN_EMAIL ?? "admin@riwaq.local").trim().toLowerCase();
   if (!process.env.ADMIN_PASSWORD && process.env.VERCEL) {
     throw new Error("ADMIN_PASSWORD must be set before seeding a deployed database.");
   }
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "riwaq-admin-2026";
-  const existingAdmin = await db
+  const adminPassword = (process.env.ADMIN_PASSWORD ?? "riwaq-admin-2026").trim();
+  const maskedEmail = adminEmail.replace(/^(.{2}).*(@.*)$/, "$1***$2");
+  const [existingAdmin] = await db
     .select()
     .from(users)
-    .where(eq(users.email, adminEmail))
+    .where(sql`lower(trim(${users.email})) = ${adminEmail}`)
     .limit(1);
 
-  if (existingAdmin.length === 0) {
+  if (!existingAdmin) {
     await db.insert(users).values({
       name: "مشرف منصة رواق",
       email: adminEmail,
       passwordHash: hashPassword(adminPassword),
       role: "admin",
     });
+    console.log(`Admin account created: ${maskedEmail}`);
+  } else if (
+    !verifyPassword(adminPassword, existingAdmin.passwordHash) ||
+    existingAdmin.email !== adminEmail ||
+    existingAdmin.role !== "admin"
+  ) {
+    await db
+      .update(users)
+      .set({ email: adminEmail, role: "admin", passwordHash: hashPassword(adminPassword) })
+      .where(eq(users.id, existingAdmin.id));
+    console.log(`Admin account updated from ADMIN_EMAIL / ADMIN_PASSWORD: ${maskedEmail}`);
+  } else {
+    console.log(`Admin account up to date: ${maskedEmail}`);
   }
+  // Lift any "too many attempts" lock so the admin can sign in right away.
+  await db.execute(sql`delete from login_attempts where key = ${"email:" + adminEmail} or key like 'ip:%'`);
 
   // 2. Sciences
   const scienceSeed = [
