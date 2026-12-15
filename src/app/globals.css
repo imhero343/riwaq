@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the site theme toggle (html.dark), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --canvas: #eeeeee;
   --surface: #f9f9f9;

@@ -31,6 +31,7 @@ export default async function AdminNotesPage({
       bookTitle: books.title,
       topicId: reviewNotes.topicId,
       topicTitle: studyTopics.title,
+      topicLanguage: studyTopics.language,
       chapterTitle: studyChapters.title,
       reviewStatus: studyTopics.reviewStatus,
       questionText: quizQuestions.question,
@@ -143,6 +144,9 @@ export default async function AdminNotesPage({
                     <span className="font-semibold text-[var(--text-main)]">{n.bookTitle}</span>
                     {" · "}
                     {n.chapterTitle} ← {n.topicTitle}
+                    {n.topicLanguage !== "ar" && (
+                      <span className="ms-1 px-1.5 rounded bg-[var(--pill-soft)] uppercase">{n.topicLanguage}</span>
+                    )}
                   </div>
                   <span
                     className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full ${

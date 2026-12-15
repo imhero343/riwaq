@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { ArrowLeft, ArrowRight, BookOpen, GitBranch } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, GitBranch, Hourglass } from "lucide-react";
 import { db } from "@/db";
 import {
   books,
@@ -29,6 +29,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { BookStudyWorkspace } from "@/components/book-study-workspace";
+import { getPublicReviewInfo, type PublicReviewer } from "@/lib/review-data";
 import type { StudyChapterView } from "@/components/study-mode-panel";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
 
@@ -87,6 +88,7 @@ export default async function BookDetailPage({
     ? localizeScience(rawBook.science, locale)
     : null;
   const allNodes = rawNodes.map((n) => localizeNode(n, locale));
+  const review = await getPublicReviewInfo(rawBook.id);
 
   const [
     allChaptersRows,
@@ -238,6 +240,12 @@ export default async function BookDetailPage({
         originalText: tp.originalText,
         summary: tp.summary,
         explanation: tp.explanation,
+        reviewedBy:
+          tp.language === "ar"
+            ? review.approvedIds.get(tp.id)
+            : tp.key
+              ? review.approvedByKey.get(tp.key)
+              : undefined,
         keyPoints: tp.keyPoints ?? [],
         terms: tp.terms ?? [],
         questions: questionsRows
@@ -339,6 +347,12 @@ export default async function BookDetailPage({
               {book.description}
             </p>
           )}
+          <ReviewBadge
+            total={review.total}
+            approved={review.approved}
+            reviewers={review.reviewers}
+            labels={t.book}
+          />
           {treePaths.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[var(--text-muted)] pt-0.5">
               <GitBranch className="w-3.5 h-3.5 text-[var(--gold)] shrink-0" aria-hidden />
@@ -377,5 +391,71 @@ export default async function BookDetailPage({
         lessonAudios={lessonAudiosView}
       />
     </div>
+  );
+}
+
+function ReviewerNames({ reviewers, and }: { reviewers: PublicReviewer[]; and: string }) {
+  return (
+    <>
+      {reviewers.map((r, i) => (
+        <span key={`${r.name}-${i}`}>
+          {i > 0 && (i === reviewers.length - 1 ? and : "، ")}
+          {r.scholarSlug ? (
+            <Link href={`/scholars/${r.scholarSlug}`} className="font-semibold underline-offset-2 hover:underline">
+              {r.name}
+            </Link>
+          ) : (
+            <span className="font-semibold">{r.name}</span>
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** "Reviewed by teacher X" once every topic is approved; "under review x/y" before that. */
+function ReviewBadge({
+  total,
+  approved,
+  reviewers,
+  labels,
+}: {
+  total: number;
+  approved: number;
+  reviewers: PublicReviewer[];
+  labels: Record<"reviewDone" | "reviewDoneBy" | "reviewInProgress" | "reviewInProgressBy" | "reviewProgress" | "reviewAnd", string>;
+}) {
+  if (total === 0 || (approved === 0 && reviewers.length === 0)) return null;
+  const done = approved >= total;
+  const named = reviewers.length > 0;
+  return (
+    <p
+      className={`inline-flex items-start gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs leading-relaxed ${
+        done
+          ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+          : "bg-[var(--pill-soft)] text-[var(--text-muted)]"
+      }`}
+    >
+      {done ? (
+        <BadgeCheck className="w-4 h-4 shrink-0" aria-hidden />
+      ) : (
+        <Hourglass className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden />
+      )}
+      <span>
+        {done ? (named ? labels.reviewDoneBy : labels.reviewDone) : named ? labels.reviewInProgressBy : labels.reviewInProgress}
+        {named && (
+          <>
+            {" "}
+            <ReviewerNames reviewers={reviewers} and={labels.reviewAnd} />
+          </>
+        )}
+        {!done && (
+          <span className="tabular-nums">
+            {" "}
+            ({labels.reviewProgress.replace("{a}", String(approved)).replace("{t}", String(total))})
+          </span>
+        )}
+      </span>
+    </p>
   );
 }

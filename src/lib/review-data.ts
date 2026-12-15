@@ -6,6 +6,7 @@ import {
   quizQuestions,
   reviewNotes,
   reviewerAssignments,
+  scholars,
   studyChapters,
   studyTopics,
   users,
@@ -213,5 +214,78 @@ export async function getBookReviewData(bookId: number): Promise<BookReviewData 
       examQuestions: questions.filter((q) => q.scope === "chapter" && q.chapterId === ch.id).map(toQuestion),
     })),
     notes: notes.map((n) => ({ ...n, createdAt: n.createdAt.toISOString() })),
+  };
+}
+
+export interface PublicReviewer {
+  name: string;
+  scholarSlug: string | null;
+}
+
+export interface PublicReviewInfo {
+  total: number;
+  approved: number;
+  /** Teachers who approved topics (or, while none has, the assigned ones). */
+  reviewers: PublicReviewer[];
+  /** Topic key → reviewer name ("" when approved by staff), for approved topics. */
+  approvedByKey: Map<string, string>;
+  approvedIds: Map<number, string>;
+}
+
+/** Public, read-only view of a book's teacher review for the book page. */
+export async function getPublicReviewInfo(bookId: number): Promise<PublicReviewInfo> {
+  const topics = await db
+    .select({ id: studyTopics.id, key: studyTopics.key, status: studyTopics.reviewStatus, reviewedBy: studyTopics.reviewedBy })
+    .from(studyTopics)
+    .where(and(eq(studyTopics.bookId, bookId), eq(studyTopics.language, REVIEW_LANGUAGE)));
+  const approvedTopics = topics.filter((t) => t.status === "approved");
+
+  const assigned = await db
+    .select({ userId: reviewerAssignments.userId })
+    .from(reviewerAssignments)
+    .where(eq(reviewerAssignments.bookId, bookId));
+  const ids = [...new Set([...approvedTopics.map((t) => t.reviewedBy), ...assigned.map((a) => a.userId)])].filter(
+    (v): v is number => v !== null
+  );
+  const people = new Map<number, PublicReviewer & { isReviewer: boolean }>();
+  if (ids.length) {
+    const rows = await db
+      .select({ id: users.id, name: users.name, role: users.role, scholarName: scholars.name, scholarSlug: scholars.slug })
+      .from(users)
+      .leftJoin(scholars, eq(users.scholarId, scholars.id))
+      .where(inArray(users.id, ids));
+    for (const r of rows) {
+      people.set(r.id, { name: r.scholarName ?? r.name, scholarSlug: r.scholarSlug, isReviewer: r.role === "reviewer" });
+    }
+  }
+  // Only teachers' names are shown publicly; staff approvals count but stay anonymous.
+  const nameOf = (id: number | null) => {
+    const p = id ? people.get(id) : undefined;
+    return p?.isReviewer ? p.name : "";
+  };
+  const pick = (userIds: Array<number | null>) => {
+    const seen = new Set<number>();
+    const out: PublicReviewer[] = [];
+    for (const id of userIds) {
+      const p = id ? people.get(id) : undefined;
+      if (!id || !p?.isReviewer || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ name: p.name, scholarSlug: p.scholarSlug });
+    }
+    return out;
+  };
+  const approvers = pick(approvedTopics.map((t) => t.reviewedBy));
+  const approvedByKey = new Map<string, string>();
+  const approvedIds = new Map<number, string>();
+  for (const t of approvedTopics) {
+    approvedIds.set(t.id, nameOf(t.reviewedBy));
+    if (t.key) approvedByKey.set(t.key, nameOf(t.reviewedBy));
+  }
+  return {
+    total: topics.length,
+    approved: approvedTopics.length,
+    reviewers: approvers.length ? approvers : pick(assigned.map((a) => a.userId)),
+    approvedByKey,
+    approvedIds,
   };
 }

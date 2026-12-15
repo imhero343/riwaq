@@ -7,8 +7,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  BadgeCheck,
   ClipboardCheck,
   FileText,
+  Flag,
   Globe,
   GraduationCap,
   Headphones,
@@ -22,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
+import { ReportErrorDialog } from "./report-error-dialog";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
 import {
   RiwaqVideoPlayer,
@@ -46,6 +49,8 @@ export interface StudyTopicView {
   originalText: string | null;
   summary: string | null;
   explanation: string;
+  /** Set when a teacher approved this topic: their name, or "" if unnamed. */
+  reviewedBy?: string;
   keyPoints: string[];
   terms: Array<{ term: string; definition: string }>;
   questions: StudyQuizQuestion[];
@@ -122,6 +127,12 @@ export function StudyModePanel({
   const contentDir = getLocaleDir(studyLanguage);
   const showFallbackNotice = chapters.length > 0 && studyLanguage !== locale;
   const readerTopRef = useRef<HTMLDivElement>(null);
+  const [report, setReport] = useState<{ topicId: number; title: string; quote: string } | null>(null);
+
+  function openReport(topicId: number, title: string) {
+    const sel = typeof window !== "undefined" ? window.getSelection()?.toString().trim() ?? "" : "";
+    setReport({ topicId, title, quote: sel.slice(0, 1500) });
+  }
 
   const allTopics = useMemo(
     () => chapters.flatMap((c) => c.topics),
@@ -886,6 +897,16 @@ export function StudyModePanel({
                     >
                       {selectedTopic.title}
                     </h2>
+                    {selectedTopic.reviewedBy !== undefined && (
+                      <div className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                        <BadgeCheck className="w-3.5 h-3.5" aria-hidden />
+                        <span>
+                          {selectedTopic.reviewedBy
+                            ? `${t.study.reviewedTopicBy} ${selectedTopic.reviewedBy}`
+                            : t.study.reviewedTopic}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -959,6 +980,17 @@ export function StudyModePanel({
                               ? "إلغاء تحديد كمقروء"
                               : t.study.markAsRead}
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
+                            openReport(selectedTopic.id, selectedTopic.title);
+                          }}
+                          className="w-full text-start px-2 py-2 rounded-lg hover:bg-[var(--pill-soft)] inline-flex items-center gap-2 cursor-pointer text-[var(--text-main)]"
+                        >
+                          <Flag className="w-4 h-4 text-red-600" aria-hidden />
+                          <span>{t.study.reportError}</span>
                         </button>
                       </div>
                     </details>
@@ -1285,11 +1317,34 @@ export function StudyModePanel({
                     {isRtl ? `${t.study.nextTopic} ←` : `${t.study.nextTopic} →`}
                   </button>
                 </div>
+
+                <p className="text-center text-[11px] text-[var(--text-muted)]">
+                  {t.study.reportErrorHint}{" "}
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => openReport(selectedTopic.id, selectedTopic.title)}
+                    className="font-semibold text-[var(--gold-dark)] hover:underline cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Flag className="w-3 h-3" aria-hidden />
+                    {t.study.reportError}
+                  </button>
+                </p>
               </footer>
             </article>
           ) : null}
         </section>
       </div>
+
+      {report && (
+        <ReportErrorDialog
+          key={report.topicId}
+          topicId={report.topicId}
+          topicTitle={report.title}
+          initialQuote={report.quote}
+          onClose={() => setReport(null)}
+        />
+      )}
 
       {/* Mobile Bottom Sheet Drawer for Book Index */}
       {mobileTocOpen && (
