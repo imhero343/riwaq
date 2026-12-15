@@ -4,6 +4,7 @@ import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { SiteShell } from "@/components/site-shell";
 import { PwaManager } from "@/components/pwa-manager";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { I18nProvider } from "@/components/i18n-provider";
 import { getServerLocale } from "@/lib/i18n-server";
 import { getLocaleDir, MESSAGES } from "@/lib/i18n";
@@ -101,6 +102,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">
+        <NavigationProgress />
         <I18nProvider initialLocale={locale}>
           <SiteShell showAdminLinks={hasSession}>{children}</SiteShell>
           <PwaManager />
