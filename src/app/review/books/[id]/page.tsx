@@ -10,19 +10,22 @@ export default async function ReviewBookPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ topic?: string }>;
+  searchParams: Promise<{ topic?: string; note?: string }>;
 }) {
   const user = (await getCurrentReviewer())!;
   const bookId = Number((await params).id);
   if (!Number.isInteger(bookId) || !(await canReviewBook(user, bookId))) notFound();
   const data = await getBookReviewData(bookId);
   if (!data) notFound();
-  const topicParam = Number((await searchParams).topic);
+  const sp = await searchParams;
+  const topicParam = Number(sp.topic);
+  const noteParam = Number(sp.note);
 
   return (
     <ReviewWorkspace
       data={data}
       initialTopicId={Number.isInteger(topicParam) ? topicParam : null}
+      initialNoteId={Number.isInteger(noteParam) && noteParam > 0 ? noteParam : null}
       currentUserName={user.name}
       isStaff={isStaff(user)}
     />

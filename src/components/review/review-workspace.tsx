@@ -13,10 +13,12 @@ import {
   List,
   MessageSquarePlus,
   MessageSquare,
+  Pencil,
   Quote,
   X,
 } from "lucide-react";
 import { MarkdownContent } from "@/components/markdown-content";
+import { QuestionEditor, TopicEditor } from "@/components/review/content-editors";
 import type { BookReviewData, ReviewNoteView, ReviewQuestion, ReviewTopic } from "@/lib/review-data";
 import type { ReviewStatus } from "@/lib/review";
 
@@ -95,11 +97,13 @@ interface ComposerTarget {
 export function ReviewWorkspace({
   data,
   initialTopicId,
+  initialNoteId = null,
   currentUserName,
   isStaff,
 }: {
   data: BookReviewData;
   initialTopicId: number | null;
+  initialNoteId?: number | null;
   currentUserName: string;
   isStaff: boolean;
 }) {
@@ -114,6 +118,7 @@ export function ReviewWorkspace({
   const [listOpen, setListOpen] = useState(false);
   const [composer, setComposer] = useState<ComposerTarget | null>(null);
   const [selection, setSelection] = useState<{ text: string; questionId: number | null } | null>(null);
+  const [editing, setEditing] = useState<{ kind: "topic" } | { kind: "question"; question: ReviewQuestion; label: string } | null>(null);
   const articleRef = useRef<HTMLDivElement>(null);
 
   const topic = allTopics.find((t) => t.id === topicId) ?? null;
@@ -123,6 +128,25 @@ export function ReviewWorkspace({
   const approvedCount = allTopics.filter((t) => t.reviewStatus === "approved").length;
   const pct = allTopics.length ? Math.round((approvedCount / allTopics.length) * 100) : 0;
   const topicNotes = data.notes.filter((n) => n.topicId === topicId);
+  const shownQuestions = topic
+    ? [...topic.questions, ...(isLastInChapter && chapter ? chapter.examQuestions : [])]
+    : [];
+
+  function editNote(note: ReviewNoteView) {
+    const q = note.questionId ? shownQuestions.find((x) => x.id === note.questionId) : null;
+    if (q) setEditing({ kind: "question", question: q, label: "السؤال" });
+    else setEditing({ kind: "topic" });
+  }
+
+  // Coming from the admin notes list: jump to the note's place.
+  useEffect(() => {
+    if (!initialNoteId) return;
+    const t = setTimeout(() => {
+      const el = document.getElementById(`note-anchor-${initialNoteId}`) ?? document.getElementById(`note-item-${initialNoteId}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [initialNoteId]);
   const openNotes = topicNotes.filter((n) => n.status === "open");
 
   const volume =
@@ -136,6 +160,7 @@ export function ReviewWorkspace({
     setListOpen(false);
     setComposer(null);
     setSelection(null);
+    setEditing(null);
     router.replace(`?topic=${id}`, { scroll: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -252,10 +277,20 @@ export function ReviewWorkspace({
           <div className={`${showPdf ? "lg:col-span-5" : "lg:col-span-8"} space-y-4 pb-28`}>
             {/* Status: always switchable */}
             <div className="riwaq-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-[var(--text-muted)]">
-                حالة الموضوع
-                {topic.reviewedByName && topic.reviewStatus !== "pending" && (
-                  <span> — آخر تحديث: {topic.reviewedByName}</span>
+              <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  حالة الموضوع
+                  {topic.reviewedByName && topic.reviewStatus !== "pending" && <span> — آخر تحديث: {topic.reviewedByName}</span>}
+                </span>
+                {isStaff && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ kind: "topic" })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg riwaq-pill font-semibold text-[var(--gold-dark)] cursor-pointer hover:border-[var(--gold)]"
+                  >
+                    <Pencil className="w-3.5 h-3.5" aria-hidden />
+                    تعديل الشرح
+                  </button>
                 )}
               </div>
               <div className="inline-flex p-1 rounded-xl riwaq-pill" role="radiogroup" aria-label="حالة المراجعة">
@@ -378,6 +413,7 @@ export function ReviewWorkspace({
                 questions={topic.questions}
                 notes={topicNotes}
                 onComment={openComposer}
+                onEdit={isStaff ? (q, label) => setEditing({ kind: "question", question: q, label }) : undefined}
               />
               {isLastInChapter && chapter && chapter.examQuestions.length > 0 && (
                 <QuestionsBlock
@@ -385,6 +421,7 @@ export function ReviewWorkspace({
                   questions={chapter.examQuestions}
                   notes={topicNotes}
                   onComment={openComposer}
+                  onEdit={isStaff ? (q, label) => setEditing({ kind: "question", question: q, label: `${label} من امتحان الفصل` }) : undefined}
                 />
               )}
             </div>
@@ -394,6 +431,7 @@ export function ReviewWorkspace({
               topic={topic}
               isStaff={isStaff}
               currentUserName={currentUserName}
+              onEdit={isStaff ? editNote : undefined}
               onGeneral={() => openComposer({ questionId: null, quote: "", where: "ملاحظة عامة على الموضوع" })}
             />
           </div>
@@ -436,6 +474,10 @@ export function ReviewWorkspace({
       )}
 
       {composer && <Composer target={composer} onClose={() => setComposer(null)} />}
+      {topic && editing?.kind === "topic" && <TopicEditor key={topic.id} topic={topic} notes={topicNotes} onClose={() => setEditing(null)} />}
+      {editing?.kind === "question" && (
+        <QuestionEditor key={editing.question.id} question={editing.question} label={editing.label} notes={topicNotes} onClose={() => setEditing(null)} />
+      )}
 
       {/* Bottom bar */}
       {topic && (
@@ -723,11 +765,13 @@ function QuestionsBlock({
   questions,
   notes,
   onComment,
+  onEdit,
 }: {
   title: string;
   questions: ReviewQuestion[];
   notes: ReviewNoteView[];
   onComment: (t: { questionId: number | null; quote: string; where: string }) => void;
+  onEdit?: (q: ReviewQuestion, label: string) => void;
 }) {
   if (questions.length === 0) return null;
   return (
@@ -741,7 +785,19 @@ function QuestionsBlock({
             <li key={q.id} data-question-id={q.id} className="space-y-1.5 pb-4 border-b border-[var(--border-soft)] last:border-0 last:pb-0">
               <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
                 <span>{where}</span>
-                <span>{TYPE_LABEL[q.type] ?? q.type}</span>
+                <span className="flex items-center gap-2">
+                  <span>{TYPE_LABEL[q.type] ?? q.type}</span>
+                  {onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(q, where)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md riwaq-pill font-semibold text-[var(--gold-dark)] cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" aria-hidden />
+                      تعديل
+                    </button>
+                  )}
+                </span>
               </div>
               <Commentable text={q.question} notes={notes} where={`${where} — نص السؤال`} questionId={q.id} onComment={onComment}>
                 <p className="text-sm font-semibold leading-relaxed">{q.question}</p>
@@ -870,12 +926,14 @@ function NotesList({
   isStaff,
   currentUserName,
   onGeneral,
+  onEdit,
 }: {
   notes: ReviewNoteView[];
   topic: ReviewTopic;
   isStaff: boolean;
   currentUserName: string;
   onGeneral: () => void;
+  onEdit?: (note: ReviewNoteView) => void;
 }) {
   const sorted = [...notes].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1));
   return (
@@ -892,7 +950,7 @@ function NotesList({
       ) : (
         <div className="space-y-2">
           {sorted.map((n) => (
-            <NoteItem key={n.id} note={n} canDelete={isStaff || n.authorName === currentUserName} />
+            <NoteItem key={n.id} note={n} canDelete={isStaff || n.authorName === currentUserName} onEdit={onEdit} />
           ))}
         </div>
       )}
@@ -900,7 +958,7 @@ function NotesList({
   );
 }
 
-function NoteItem({ note, canDelete }: { note: ReviewNoteView; canDelete: boolean }) {
+function NoteItem({ note, canDelete, onEdit }: { note: ReviewNoteView; canDelete: boolean; onEdit?: (n: ReviewNoteView) => void }) {
   const router = useRouter();
   const resolved = note.status === "resolved";
 
@@ -919,7 +977,7 @@ function NoteItem({ note, canDelete }: { note: ReviewNoteView; canDelete: boolea
   }
 
   return (
-    <div className={`rounded-xl border p-3 space-y-1.5 text-sm ${resolved ? "border-[var(--border-soft)] opacity-65" : "border-amber-500/40 bg-amber-500/5"}`}>
+    <div id={`note-item-${note.id}`} className={`rounded-xl border p-3 space-y-1.5 text-sm scroll-mt-24 ${resolved ? "border-[var(--border-soft)] opacity-65" : "border-amber-500/40 bg-amber-500/5"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
         <span>
           {note.source === "student" ? "بلاغ طالب" : note.authorName ?? "مراجع"} · {new Date(note.createdAt).toLocaleDateString("ar")}
@@ -933,6 +991,11 @@ function NoteItem({ note, canDelete }: { note: ReviewNoteView; canDelete: boolea
               className="hover:underline cursor-pointer"
             >
               اذهب للمكان
+            </button>
+          )}
+          {onEdit && !resolved && (
+            <button type="button" onClick={() => onEdit(note)} className="font-semibold text-[var(--gold-dark)] hover:underline cursor-pointer">
+              صحّح
             </button>
           )}
           <button type="button" onClick={() => patch(resolved ? "open" : "resolved")} className="hover:underline cursor-pointer">
