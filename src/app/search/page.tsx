@@ -178,7 +178,7 @@ export default async function SearchPage({
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5 overflow-x-clip">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-5 overflow-x-clip">
       <h1 className="sr-only">{t.nav.search}</h1>
       <SearchControls
         initialQuery={queryText}
@@ -196,18 +196,10 @@ export default async function SearchPage({
       />
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] px-1">
-          <span>
-            {t.search.resultsCountLabel}{" "}
-            <strong className="text-[var(--text-main)]">{results.length}</strong>{" "}
-            {t.common.bookSingular}
-          </span>
-          {queryText && (
-            <span>
-              {t.search.searchForLabel} «{queryText}»
-            </span>
-          )}
-        </div>
+        <p className="text-xs text-[var(--text-muted)] px-1">
+          <strong className="text-[var(--text-main)]">{results.length}</strong> {t.common.bookSingular}
+          {queryText && <span> · «{queryText}»</span>}
+        </p>
 
         {results.length === 0 ? (
           <div className="riwaq-card p-10 text-center space-y-2">
@@ -219,7 +211,7 @@ export default async function SearchPage({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
             {results.map((book) => {
               const firstLink = book.nodeBooks[0];
               const badge = firstLink
@@ -229,7 +221,7 @@ export default async function SearchPage({
                     .join(" • ")
                 : null;
               return (
-                <BookCard key={book.id} book={{ ...book, primaryBadge: badge }} />
+                <BookCard key={book.id} dense book={{ ...book, primaryBadge: badge }} />
               );
             })}
           </div>

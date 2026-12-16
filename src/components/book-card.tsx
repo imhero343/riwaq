@@ -23,7 +23,7 @@ export interface BookCardData {
  * Calm book card: cover, one muted context line (science · stage), title,
  * author, two-line description, and a footer with what the book offers.
  */
-export function BookCard({ book }: { book: BookCardData }) {
+export function BookCard({ book, dense = false }: { book: BookCardData; dense?: boolean }) {
   const { isRtl, t } = useI18n();
   const volumeCount = book.volumes?.length ?? 0;
   const pdfCount = book.volumes?.filter((v) => Boolean(v.pdfPath)).length ?? 0;
@@ -36,7 +36,7 @@ export function BookCard({ book }: { book: BookCardData }) {
   return (
     <Link
       href={`/books/${book.slug}`}
-      className={`group riwaq-pill rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--gold)] transition ${
+      className={`group riwaq-pill rounded-2xl ${dense ? "p-3 sm:p-4 gap-2 sm:gap-3" : "p-4 gap-3"} flex flex-col justify-between hover:border-[var(--gold)] transition ${
         isComingSoon ? "opacity-80 hover:opacity-100" : ""
       }`}
     >
@@ -46,11 +46,11 @@ export function BookCard({ book }: { book: BookCardData }) {
             src={coverUrl}
             alt=""
             loading="lazy"
-            className="w-14 h-20 object-cover rounded-xl border border-[var(--border-soft)] shrink-0"
+            className={`${dense ? "w-11 h-16 sm:w-14 sm:h-20" : "w-14 h-20"} object-cover rounded-xl border border-[var(--border-soft)] shrink-0`}
           />
         ) : (
           <div
-            className="w-14 h-20 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-soft)]"
+            className={`${dense ? "w-11 h-16 sm:w-14 sm:h-20" : "w-14 h-20"} rounded-xl flex items-center justify-center shrink-0 border border-[var(--border-soft)]`}
             style={{ backgroundColor: "var(--gold-soft)" }}
           >
             <BookOpen className="w-5 h-5 text-[var(--gold)]" aria-hidden />
@@ -65,16 +65,32 @@ export function BookCard({ book }: { book: BookCardData }) {
             {book.title}
           </h3>
           <p className="text-xs text-[var(--text-muted)] truncate">{book.author}</p>
+          {dense && (hasStudy || pdfCount > 0) && (
+            <p className="sm:hidden flex items-center gap-3 pt-0.5 text-[11px] text-[var(--text-muted)]">
+              {hasStudy && (
+                <span className="inline-flex items-center gap-1">
+                  <GraduationCap className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden />
+                  {studyTopicsCount} {t.study.topicsShort}
+                </span>
+              )}
+              {pdfCount > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <FileText className="w-3.5 h-3.5 text-[var(--gold)]" aria-hidden />
+                  PDF
+                </span>
+              )}
+            </p>
+          )}
         </div>
       </div>
 
       {book.description && (
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
+        <p className={`${dense ? "hidden sm:block" : ""} text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2`}>
           {book.description}
         </p>
       )}
 
-      <div className="pt-3 border-t border-[var(--border-soft)] flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <div className={`${dense ? "hidden sm:flex" : "flex"} pt-3 border-t border-[var(--border-soft)] items-center justify-between gap-2 text-xs text-[var(--text-muted)]`}>
         <div className="flex items-center gap-3 min-w-0">
           {hasStudy ? (
             <span className="inline-flex items-center gap-1 text-[var(--text-main)]">

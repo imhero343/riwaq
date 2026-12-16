@@ -106,7 +106,8 @@ export function SiteShell({
               title={t.nav.search}
               className={cn(
                 "flex w-10 h-10 rounded-2xl items-center justify-center riwaq-pill hover:border-[var(--gold)] transition",
-                isActive("/search") && "border-[var(--gold)] text-[var(--gold-dark)]"
+                // The search page has its own search box; drop the duplicate icon there on phones.
+                isActive("/search") && "border-[var(--gold)] text-[var(--gold-dark)] max-sm:hidden"
               )}
             >
               <Search className="w-[18px] h-[18px]" aria-hidden />
