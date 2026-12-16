@@ -14,7 +14,7 @@ const updateSchema = z.object({
 
 async function loadReviewer(id: number) {
   const [u] = await db
-    .select({ id: users.id })
+    .select({ id: users.id, phone: users.phone })
     .from(users)
     .where(and(eq(users.id, id), eq(users.role, "reviewer")))
     .limit(1);
@@ -60,7 +60,13 @@ export async function DELETE(_request: NextRequest, context: { params: Promise<{
   if (!admin || admin.role !== "admin") return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   const reviewer = await loadReviewer(Number((await context.params).id));
   if (!reviewer) return NextResponse.json({ error: "المراجع غير موجود" }, { status: 404 });
-  // Reviews and notes stay (their author link becomes empty).
-  await db.delete(users).where(eq(users.id, reviewer.id));
+  await db.delete(reviewerAssignments).where(eq(reviewerAssignments.userId, reviewer.id));
+  if (reviewer.phone) {
+    // A site account keeps existing: it goes back to being a teacher.
+    await db.update(users).set({ role: "teacher", teacherStatus: "approved" }).where(eq(users.id, reviewer.id));
+  } else {
+    // Old email-only reviewer accounts are removed. Reviews and notes stay (their author link becomes empty).
+    await db.delete(users).where(eq(users.id, reviewer.id));
+  }
   return NextResponse.json({ ok: true });
 }

@@ -10,6 +10,7 @@ interface ReviewerRow {
   id: number;
   name: string;
   email: string;
+  phone: string;
   scholarId: number | null;
   bookIds: number[];
 }
@@ -23,7 +24,6 @@ interface FormState {
   bookIds: number[];
 }
 
-const EMPTY_FORM: FormState = { id: null, name: "", email: "", password: "", scholarId: null, bookIds: [] };
 
 export function ReviewersManager({
   reviewers,
@@ -78,7 +78,10 @@ export function ReviewersManager({
   }
 
   async function remove(r: ReviewerRow) {
-    if (!confirm(`حذف حساب «${r.name}»؟ تبقى ملاحظاته ومراجعاته محفوظة.`)) return;
+    const msg = r.email
+      ? `حذف حساب «${r.name}»؟ تبقى ملاحظاته ومراجعاته محفوظة.`
+      : `إلغاء صلاحية المراجعة لـ«${r.name}»؟ يبقى أستاذاً، وتبقى مراجعاته محفوظة.`;
+    if (!confirm(msg)) return;
     const res = await fetch(`/api/admin/reviewers/${r.id}`, { method: "DELETE" });
     if (res.ok) router.refresh();
   }
@@ -89,21 +92,17 @@ export function ReviewersManager({
         <div>
           <h1 className="text-xl font-bold text-[var(--text-main)]">مراجعة الأساتذة</h1>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            أنشئ حساباً لكل أستاذ وكلّفه بالكتب. الأستاذ يدخل من صفحة الدخول نفسها ويرى فقط الكتب المسندة إليه.
+            ينشئ الأستاذ حساب طالب برقم هاتفه، ثم تجعله «أستاذاً مراجعاً» من صفحة الحسابات، وتكلّفه بالكتب هنا. يرى فقط الكتب المسندة إليه.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            setForm({ ...EMPTY_FORM });
-          }}
-          className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white inline-flex items-center gap-2 cursor-pointer"
+<Link
+          href="/admin/students?role=student"
+          className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white inline-flex items-center gap-2"
           style={{ backgroundColor: "var(--navy)" }}
         >
           <UserPlus className="w-4 h-4" aria-hidden />
           <span>إضافة أستاذ مراجع</span>
-        </button>
+        </Link>
       </div>
 
       {/* Reviewers */}
@@ -118,7 +117,7 @@ export function ReviewersManager({
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[var(--text-main)]">{r.name}</div>
                   <div className="text-xs text-[var(--text-muted)]" dir="ltr">
-                    {r.email}
+                    {r.email || r.phone}
                   </div>
                   <div className="text-xs text-[var(--text-muted)] mt-1">
                     {r.bookIds.length === 0

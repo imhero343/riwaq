@@ -15,6 +15,8 @@ const createSchema = z
     kinds: z.enum(["all", "marks", "notes"]).default("all"),
     title: z.string().trim().max(120).nullable().optional(),
     publish: z.boolean().optional(),
+    // Share with one of my classes only.
+    classId: z.number().int().positive().nullable().optional(),
   })
   .refine((d) => d.pageFrom == null || d.pageTo == null || d.pageFrom <= d.pageTo, "نطاق الصفحات غير صحيح");
 
@@ -43,21 +45,24 @@ export async function POST(request: NextRequest) {
   if (!vol.rowCount) return NextResponse.json({ error: "الكتاب غير موجود" }, { status: 404 });
 
   let publish = false;
-  if (d.publish) {
-    const [u] = await db
-      .select({ role: users.role, teacherStatus: users.teacherStatus })
-      .from(users)
-      .where(eq(users.id, me.id))
-      .limit(1);
+  let classId: number | null = null;
+  if (d.publish || d.classId) {
+    const [u] = await db.select({ role: users.role }).from(users).where(eq(users.id, me.id)).limit(1);
     if (!u || !canPublish(u)) return NextResponse.json({ error: "النشر للأساتذة فقط" }, { status: 403 });
-    publish = true;
+    if (d.classId) {
+      const own = await pool.query(`SELECT 1 FROM classes WHERE id = $1 AND teacher_id = $2`, [d.classId, me.id]);
+      if (!own.rowCount) return NextResponse.json({ error: "الصف غير موجود" }, { status: 404 });
+      classId = d.classId;
+    } else {
+      publish = true;
+    }
   }
 
   const token = newShareToken();
   await pool.query(
-    `INSERT INTO annotation_shares (token, owner_id, volume_id, page_from, page_to, kinds, title, published)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [token, me.id, d.volumeId, d.pageFrom ?? null, d.pageTo ?? null, d.kinds, d.title?.trim() || null, publish]
+    `INSERT INTO annotation_shares (token, owner_id, volume_id, page_from, page_to, kinds, title, published, class_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [token, me.id, d.volumeId, d.pageFrom ?? null, d.pageTo ?? null, d.kinds, d.title?.trim() || null, publish, classId]
   );
   return NextResponse.json({ share: await getShare(token) });
 }

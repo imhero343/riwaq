@@ -9,6 +9,15 @@ import { normalizeArabic } from "@/lib/arabic";
 import { StagePicker } from "@/components/stage-picker";
 import { CityField, CountryField, Field, FormError, GenderField, PasswordField, inputClass } from "./fields";
 import { useAccountT } from "./use-account-t";
+import { useClassesT } from "./use-classes-t";
+import {
+  JoinedClassesCard,
+  ManagerCard,
+  ReviewerCard,
+  TeachingCard,
+  type JoinedClassData,
+  type TeacherClassData,
+} from "./classes-cards";
 
 interface StudentData {
   name: string;
@@ -107,6 +116,10 @@ function useSaver() {
 }
 
 export function AccountView({
+  role = "student",
+  institutionName = null,
+  joinedClasses = [],
+  teacherClasses = [],
   student,
   staff,
   hawzas = [],
@@ -114,6 +127,10 @@ export function AccountView({
   books = [],
   annotations = [],
 }: {
+  role?: string;
+  institutionName?: string | null;
+  joinedClasses?: JoinedClassData[];
+  teacherClasses?: TeacherClassData[];
   annotations?: AnnotationSummary[];
   student?: StudentData;
   staff?: { name: string; role: string };
@@ -122,7 +139,11 @@ export function AccountView({
   books?: BookOption[];
 }) {
   const { a } = useAccountT();
+  const { c } = useClassesT();
   const router = useRouter();
+  const roleLabel =
+    role === "teacher" ? c.roleTeacher : role === "reviewer" ? c.roleReviewer : role === "manager" ? c.roleManager : null;
+  const teaches = role === "teacher" || role === "reviewer";
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -176,6 +197,12 @@ export function AccountView({
           <p className="text-xs text-[var(--text-muted)]">
             <bdi dir="ltr">{student.phone}</bdi>
           </p>
+          {roleLabel && (
+            <p className="mt-1 inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold-dark)]">
+              {roleLabel}
+              {institutionName && role !== "manager" ? ` · ${institutionName}` : ""}
+            </p>
+          )}
         </div>
       </header>
 
@@ -192,9 +219,13 @@ export function AccountView({
         </a>
       )}
 
+      {role === "manager" && institutionName && <ManagerCard institutionName={institutionName} />}
+      {role === "reviewer" && <ReviewerCard />}
+      {teaches && <TeachingCard classes={teacherClasses} />}
       <StudiesCard student={student} hawzas={hawzas} stages={stages} books={books} />
+      <JoinedClassesCard classes={joinedClasses} />
       <AnnotationsCard rows={annotations} />
-      <TeacherCard status={student.teacherStatus} />
+      {role === "student" && <TeacherCard status={student.teacherStatus} />}
       <DetailsCard student={student} />
       <PasswordCard />
       {logoutButton}

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { curriculumNodes, users } from "@/db/schema";
+import { curriculumNodes, institutions, users } from "@/db/schema";
+import { isMemberRole, MEMBER_ROLES, ROLE_LABELS } from "@/lib/roles";
 import { countryName } from "@/lib/student";
 import { StudentsManager } from "@/components/admin/students-manager";
 
@@ -13,27 +14,31 @@ const PAGE_SIZE = 50;
 export default async function AdminStudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; country?: string; teacher?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; country?: string; teacher?: string; role?: string; institution?: string; page?: string }>;
 }) {
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
   const country = sp.country ?? "";
   const teacherPending = sp.teacher === "pending";
+  const role = isMemberRole(sp.role) ? sp.role : "";
+  const institution = Number(sp.institution) || 0;
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const conds: SQL[] = [eq(users.role, "student")];
+  const members = inArray(users.role, [...MEMBER_ROLES]);
+  const conds: SQL[] = [role ? eq(users.role, role) : members];
   if (q) {
     const digits = q.replace(/[^\d]/g, "");
     const byName = ilike(users.name, `%${q}%`);
     conds.push(digits.length >= 4 ? (or(byName, ilike(users.phone, `%${digits.replace(/^0+/, "")}%`)) as SQL) : byName);
   }
   if (country) conds.push(eq(users.country, country));
+  if (institution) conds.push(eq(users.institutionId, institution));
   if (teacherPending) conds.push(eq(users.teacherStatus, "pending"));
   const where = and(...conds);
 
   const hawza = alias(curriculumNodes, "hawza");
   const stage = alias(curriculumNodes, "stage");
-  const [rows, [{ total }], [{ pending }], countryRows] = await Promise.all([
+  const [rows, [{ total }], [{ pending }], countryRows, roleRows, institutionRows] = await Promise.all([
     db
       .select({
         id: users.id,
@@ -46,9 +51,13 @@ export default async function AdminStudentsPage({
         hawzaOther: users.hawzaOther,
         stageName: stage.name,
         teacherStatus: users.teacherStatus,
+        role: users.role,
+        institutionId: users.institutionId,
+        institutionName: institutions.name,
         createdAt: users.createdAt,
       })
       .from(users)
+      .leftJoin(institutions, eq(institutions.id, users.institutionId))
       .leftJoin(hawza, eq(hawza.id, users.hawzaNodeId))
       .leftJoin(stage, eq(stage.id, users.stageNodeId))
       .where(where)
@@ -63,14 +72,28 @@ export default async function AdminStudentsPage({
     db
       .select({ country: users.country, n: sql<number>`count(*)::int` })
       .from(users)
-      .where(eq(users.role, "student"))
+      .where(members)
       .groupBy(users.country)
       .orderBy(desc(sql`count(*)`)),
+    db
+      .select({ role: users.role, n: sql<number>`count(*)::int` })
+      .from(users)
+      .where(members)
+      .groupBy(users.role),
+    db.select({ id: institutions.id, name: institutions.name }).from(institutions).orderBy(asc(institutions.name)),
   ]);
+  const roleCount = new Map(roleRows.map((r) => [r.role, r.n]));
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const merged = { q: q || undefined, country: country || undefined, teacher: teacherPending ? "pending" : undefined, ...patch };
+    const merged = {
+      q: q || undefined,
+      country: country || undefined,
+      teacher: teacherPending ? "pending" : undefined,
+      role: role || undefined,
+      institution: institution ? String(institution) : undefined,
+      ...patch,
+    };
     for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v);
     const s = p.toString();
     return s ? `?${s}` : "";
@@ -81,7 +104,7 @@ export default async function AdminStudentsPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">الطلاب</h1>
+          <h1 className="text-2xl font-bold">الحسابات</h1>
           <p className="text-sm text-[var(--text-muted)]">{total} حساب</p>
         </div>
         <Link
@@ -98,6 +121,25 @@ export default async function AdminStudentsPage({
           )}
         </Link>
       </div>
+
+      <nav className="flex flex-wrap gap-2" aria-label="نوع الحساب">
+        {[["", "الكل"], ...MEMBER_ROLES.map((r) => [r, ROLE_LABELS[r]])].map(([value, label]) => {
+          const active = role === value;
+          const n = value ? (roleCount.get(value) ?? 0) : [...roleCount.values()].reduce((x, y) => x + y, 0);
+          return (
+            <Link
+              key={value || "all"}
+              href={`/admin/students${qs({ role: value || undefined, page: undefined })}`}
+              className={`h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 ${
+                active ? "bg-[var(--navy)] text-white" : "riwaq-pill"
+              }`}
+            >
+              {label}
+              <span className={active ? "opacity-80" : "text-[var(--text-muted)]"}>{n}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       <form className="flex flex-wrap gap-2" action="/admin/students">
         <input
@@ -117,10 +159,13 @@ export default async function AdminStudentsPage({
             ))}
         </select>
         {teacherPending && <input type="hidden" name="teacher" value="pending" />}
+        {role && <input type="hidden" name="role" value={role} />}
+        {institution > 0 && <input type="hidden" name="institution" value={institution} />}
         <button className="h-11 px-5 rounded-2xl bg-[var(--navy)] text-white text-sm font-bold cursor-pointer">بحث</button>
       </form>
 
       <StudentsManager
+        institutions={institutionRows}
         students={rows.map((r) => ({
           ...r,
           phone: r.phone ?? "",

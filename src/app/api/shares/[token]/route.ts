@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { getShare, getShareItems } from "@/lib/shares";
+import { canViewShare, getShare, getShareItems } from "@/lib/shares";
 
-/** The live items of a share (anyone with the link can view). */
+/** The live items of a share (anyone with the link; a class share only for its members). */
 export async function GET(_request: NextRequest, context: { params: Promise<{ token: string }> }) {
   const share = await getShare((await context.params).token);
   if (!share) return NextResponse.json({ error: "الرابط غير موجود أو أُوقف" }, { status: 404 });
+  if (share.classId != null) {
+    const me = await getCurrentUser();
+    if (!(await canViewShare(share, me?.id ?? null))) {
+      return NextResponse.json({ error: "هذه التأشيرات لطلاب الصف فقط", classOnly: true }, { status: 403 });
+    }
+  }
   const { ownerId: _owner, ...publicShare } = share;
   void _owner;
   return NextResponse.json(

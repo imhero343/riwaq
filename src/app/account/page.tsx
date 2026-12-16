@@ -8,6 +8,8 @@ import { getServerLocale } from "@/lib/i18n-server";
 import { localizeBook, localizeNode } from "@/lib/i18n";
 import { buildHierarchyTree, flattenTreeForSelect } from "@/lib/tree";
 import { AccountView } from "@/components/account/account-view";
+import { isStaffRole, isTeacher } from "@/lib/roles";
+import { listJoinedClasses, listTeacherClasses } from "@/lib/classes";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "حسابي", robots: { index: false } };
@@ -19,7 +21,8 @@ export default async function AccountPage() {
 
   const [u] = await db.select().from(users).where(eq(users.id, me.id)).limit(1);
   if (!u) redirect("/login");
-  if (u.role !== "student") {
+  // Staff accounts (and old email-only reviewer accounts) have no student profile.
+  if (isStaffRole(u.role) || !u.phone) {
     return <AccountView staff={{ name: u.name, role: u.role }} />;
   }
 
@@ -52,6 +55,14 @@ export default async function AccountPage() {
     return cur;
   };
 
+  const [joinedClasses, teacherClasses, institutionRows] = await Promise.all([
+    listJoinedClasses(u.id),
+    isTeacher(u.role) ? listTeacherClasses(u.id) : Promise.resolve([]),
+    u.institutionId
+      ? pool.query<{ name: string }>(`SELECT name FROM institutions WHERE id = $1`, [u.institutionId])
+      : Promise.resolve({ rows: [] as Array<{ name: string }> }),
+  ]);
+
   // Per book volume: how many marks and notes the student has.
   const { rows: annRows } = await pool.query<{
     volume_id: number;
@@ -75,6 +86,10 @@ export default async function AccountPage() {
 
   return (
     <AccountView
+      role={u.role}
+      institutionName={institutionRows.rows[0]?.name ?? null}
+      joinedClasses={joinedClasses}
+      teacherClasses={teacherClasses}
       annotations={annRows.map((r) => ({
         volumeId: r.volume_id,
         volumeTitle: r.volume_title,

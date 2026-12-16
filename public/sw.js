@@ -60,7 +60,10 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/api/account") ||
     url.pathname.startsWith("/api/annotations") ||
     url.pathname.startsWith("/api/shares") ||
+    url.pathname.startsWith("/api/classes") ||
+    url.pathname.startsWith("/api/institution") ||
     url.pathname === "/account" ||
+    url.pathname.startsWith("/account/") ||
     url.pathname === "/login" ||
     url.pathname === "/register"
   ) {

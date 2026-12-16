@@ -176,6 +176,47 @@ async function ensureSchema() {
     )`,
     `CREATE INDEX IF NOT EXISTS "annotation_shares_owner_idx" ON "annotation_shares" ("owner_id", "volume_id")`,
     `CREATE INDEX IF NOT EXISTS "annotation_shares_published_idx" ON "annotation_shares" ("volume_id", "published")`,
+    `CREATE TABLE IF NOT EXISTS "institutions" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "name" text NOT NULL,
+      "kind" text DEFAULT 'hawza' NOT NULL,
+      "country" text,
+      "city" text,
+      "hawza_node_id" integer REFERENCES "curriculum_nodes"("id") ON DELETE SET NULL,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "institution_id" integer REFERENCES "institutions"("id") ON DELETE SET NULL`,
+    `CREATE TABLE IF NOT EXISTS "institution_requests" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "institution_id" integer NOT NULL REFERENCES "institutions"("id") ON DELETE CASCADE,
+      "requested_by" integer REFERENCES "users"("id") ON DELETE SET NULL,
+      "kind" text NOT NULL,
+      "target_user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "note" text,
+      "status" text DEFAULT 'pending' NOT NULL,
+      "created_at" timestamp DEFAULT now() NOT NULL,
+      "decided_at" timestamp
+    )`,
+    `CREATE INDEX IF NOT EXISTS "institution_requests_status_idx" ON "institution_requests" ("status", "institution_id")`,
+    `CREATE TABLE IF NOT EXISTS "classes" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "teacher_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "name" text NOT NULL,
+      "join_code" text NOT NULL UNIQUE,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS "classes_teacher_idx" ON "classes" ("teacher_id")`,
+    `CREATE TABLE IF NOT EXISTS "class_members" (
+      "class_id" integer NOT NULL REFERENCES "classes"("id") ON DELETE CASCADE,
+      "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "joined_at" timestamp DEFAULT now() NOT NULL,
+      PRIMARY KEY ("class_id", "user_id")
+    )`,
+    `CREATE INDEX IF NOT EXISTS "class_members_user_idx" ON "class_members" ("user_id")`,
+    `ALTER TABLE "annotation_shares" ADD COLUMN IF NOT EXISTS "class_id" integer REFERENCES "classes"("id") ON DELETE CASCADE`,
+    `CREATE INDEX IF NOT EXISTS "annotation_shares_class_idx" ON "annotation_shares" ("class_id", "volume_id")`,
+    // Teachers used to be students with an approved request; they now have their own role.
+    `UPDATE "users" SET "role" = 'teacher' WHERE "role" = 'student' AND "teacher_status" = 'approved'`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

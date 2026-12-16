@@ -22,7 +22,9 @@ export const users = pgTable("users", {
   email: text("email").unique(),
   phone: text("phone").unique(), // normalized "+9647701234567"
   passwordHash: text("password_hash").notNull(),
-  role: text("role").notNull().default("admin"), // 'admin' | 'editor' | 'reviewer' | 'student'
+  // Staff: 'admin' | 'editor'. Phone accounts start as 'student'; the admin can make them
+  // 'teacher', 'reviewer' (a teacher who also reviews content) or 'manager' (runs an institution).
+  role: text("role").notNull().default("admin"),
   // Student profile (all null for staff).
   gender: text("gender"), // 'male' | 'female'
   country: text("country"), // ISO code from the list, or a written name
@@ -37,6 +39,10 @@ export const users = pgTable("users", {
   studyBookIds: jsonb("study_book_ids").$type<number[]>().notNull().default([]),
   // null | 'pending' | 'approved' | 'rejected' — "I'm a teacher" request reviewed by the admin.
   teacherStatus: text("teacher_status"),
+  // The institution a teacher teaches at, or the one a manager runs.
+  institutionId: integer("institution_id").references((): AnyPgColumn => institutions.id, {
+    onDelete: "set null",
+  }),
   // Optional link to the public scholar page (used for the "reviewed by" badge).
   scholarId: integer("scholar_id").references((): AnyPgColumn => scholars.id, {
     onDelete: "set null",
@@ -732,11 +738,77 @@ export const annotationShares = pgTable(
     kinds: text("kinds").notNull().default("all"), // 'all' | 'marks' | 'notes'
     title: text("title"),
     published: boolean("published").notNull().default(false),
+    // Set when shared with one class only: then only its members (and the teacher) can open it.
+    classId: integer("class_id").references((): AnyPgColumn => classes.id, { onDelete: "cascade" }),
     revokedAt: timestamp("revoked_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
     index("annotation_shares_owner_idx").on(table.ownerId, table.volumeId),
     index("annotation_shares_published_idx").on(table.volumeId, table.published),
+    index("annotation_shares_class_idx").on(table.classId, table.volumeId),
   ]
+);
+
+/* Institutions (a hawza or an Islamic college), each with its own managers and teachers */
+export const institutions = pgTable("institutions", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull().default("hawza"), // 'hawza' | 'college'
+  country: text("country"),
+  city: text("city"),
+  hawzaNodeId: integer("hawza_node_id").references((): AnyPgColumn => curriculumNodes.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** A manager asks the admin to add a teacher to (or remove one from) the institution. */
+export const institutionRequests = pgTable(
+  "institution_requests",
+  {
+    id: serial("id").primaryKey(),
+    institutionId: integer("institution_id")
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+    requestedBy: integer("requested_by").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(), // 'add' | 'remove'
+    targetUserId: integer("target_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    note: text("note"),
+    status: text("status").notNull().default("pending"), // 'pending' | 'approved' | 'rejected'
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    decidedAt: timestamp("decided_at"),
+  },
+  (table) => [index("institution_requests_status_idx").on(table.status, table.institutionId)]
+);
+
+/* Classes: a teacher publishes annotations to the students who joined with the code */
+export const classes = pgTable(
+  "classes",
+  {
+    id: serial("id").primaryKey(),
+    teacherId: integer("teacher_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    joinCode: text("join_code").notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("classes_teacher_idx").on(table.teacherId)]
+);
+
+export const classMembers = pgTable(
+  "class_members",
+  {
+    classId: integer("class_id")
+      .notNull()
+      .references(() => classes.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.classId, table.userId] }), index("class_members_user_idx").on(table.userId)]
 );

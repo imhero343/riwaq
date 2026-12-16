@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminReviewersPage() {
   const reviewers = await db
-    .select({ id: users.id, name: users.name, email: users.email, scholarId: users.scholarId })
+    .select({ id: users.id, name: users.name, email: users.email, phone: users.phone, scholarId: users.scholarId })
     .from(users)
     .where(eq(users.role, "reviewer"))
     .orderBy(asc(users.name));
@@ -35,6 +35,7 @@ export default async function AdminReviewersPage() {
       reviewers={reviewers.map((r) => ({
         ...r,
         email: r.email ?? "",
+        phone: r.phone ?? "",
         bookIds: assignments.filter((a) => a.userId === r.id).map((a) => a.bookId),
       }))}
       books={studyBooks}

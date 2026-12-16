@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Link2, MessageCircle, Megaphone } from "lucide-react";
+import { Check, Copy, Link2, MessageCircle, Megaphone, Users } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 import { READER_MESSAGES } from "@/lib/reader-i18n";
 import { Sheet } from "./sheet";
@@ -15,6 +15,8 @@ export interface PublicShare {
   kinds: "all" | "marks" | "notes";
   title: string | null;
   published: boolean;
+  /** Set when shared with one class only. */
+  className?: string | null;
 }
 
 export function shareUrl(bookSlug: string, token: string): string {
@@ -29,6 +31,7 @@ export function ShareSheet({
   currentPage,
   numPages,
   canPublish,
+  myClasses = [],
   onClose,
 }: {
   volumeId: number;
@@ -37,6 +40,7 @@ export function ShareSheet({
   currentPage: number;
   numPages: number;
   canPublish: boolean;
+  myClasses?: Array<{ id: number; name: string }>;
   onClose: () => void;
 }) {
   const { locale } = useI18n();
@@ -46,7 +50,8 @@ export function ShareSheet({
   const [to, setTo] = useState(String(currentPage));
   const [kinds, setKinds] = useState<"all" | "marks" | "notes">("all");
   const [title, setTitle] = useState("");
-  const [publish, setPublish] = useState(false);
+  // "link" | "book" | a class id
+  const [audience, setAudience] = useState<"link" | "book" | number>("link");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<PublicShare | null>(null);
@@ -78,7 +83,15 @@ export function ShareSheet({
       const res = await fetch("/api/shares", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ volumeId, pageFrom, pageTo, kinds, title: title.trim() || null, publish: canPublish && publish }),
+        body: JSON.stringify({
+          volumeId,
+          pageFrom,
+          pageTo,
+          kinds,
+          title: title.trim() || null,
+          publish: canPublish && audience === "book",
+          classId: canPublish && typeof audience === "number" ? audience : null,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -124,7 +137,7 @@ export function ShareSheet({
             <p className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
               <Check className="w-4 h-4" aria-hidden /> {r.linkReady}
             </p>
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed">{r.linkHint}</p>
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">{created.className ? r.audienceClassHint : r.linkHint}</p>
             <div className="flex gap-2" dir="ltr">
               <input readOnly value={shareUrl(bookSlug, created.token)} className="flex-1 min-w-0 riwaq-pill rounded-2xl h-11 px-3 text-xs" onFocus={(e) => e.target.select()} />
               <button type="button" onClick={() => copy(shareUrl(bookSlug, created.token))} className="h-11 px-4 rounded-2xl bg-[var(--navy)] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
@@ -182,18 +195,34 @@ export function ShareSheet({
               <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={r.shareLabelPlaceholder} className="w-full riwaq-pill rounded-2xl h-11 px-4 text-sm" />
             </label>
             {canPublish && (
-              <label className="flex items-start gap-3 rounded-2xl p-3 border border-[var(--gold)] bg-[var(--gold-soft)] cursor-pointer">
-                <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="mt-1 w-4 h-4 accent-[var(--gold)]" />
-                <span>
-                  <span className="block text-sm font-bold text-[var(--gold-dark)]">{r.publishOnBook}</span>
-                  <span className="block text-[11px] text-[var(--text-main)]">{r.publishHint}</span>
-                </span>
-              </label>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">{r.audience}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={radio(audience === "link")} onClick={() => setAudience("link")}>
+                    <Link2 className="w-3.5 h-3.5 inline me-1" aria-hidden />
+                    {r.audienceLink}
+                  </button>
+                  {myClasses.map((cl) => (
+                    <button key={cl.id} type="button" className={radio(audience === cl.id)} onClick={() => setAudience(cl.id)}>
+                      <Users className="w-3.5 h-3.5 inline me-1" aria-hidden />
+                      {cl.name}
+                    </button>
+                  ))}
+                  <button type="button" className={radio(audience === "book")} onClick={() => setAudience("book")}>
+                    <Megaphone className="w-3.5 h-3.5 inline me-1" aria-hidden />
+                    {r.audienceBook}
+                  </button>
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                  {audience === "link" ? r.audienceLinkHint : audience === "book" ? r.audienceBookHint : r.audienceClassHint}
+                  {myClasses.length === 0 && <> {r.noClassesYet}</>}
+                </p>
+              </div>
             )}
             {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
             <button disabled={busy} className="w-full h-11 rounded-2xl bg-[var(--navy)] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer">
-              <Link2 className="w-4 h-4" aria-hidden />
-              {r.createLink}
+              {audience === "link" ? <Link2 className="w-4 h-4" aria-hidden /> : <Megaphone className="w-4 h-4" aria-hidden />}
+              {audience === "link" ? r.createLink : r.publishNow}
             </button>
           </form>
         )}
@@ -207,9 +236,11 @@ export function ShareSheet({
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold truncate flex items-center gap-1.5">
                       {sh.published && <Megaphone className="w-3.5 h-3.5 text-[var(--gold-dark)] shrink-0" aria-label={r.published} />}
+                      {sh.className && <Users className="w-3.5 h-3.5 text-[var(--gold-dark)] shrink-0" aria-label={sh.className} />}
                       {sh.title || r.pagesRange(sh.pageFrom, sh.pageTo)}
                     </p>
                     <p className="text-[11px] text-[var(--text-muted)]">
+                      {sh.className ? `${sh.className} · ` : ""}
                       {r.pagesRange(sh.pageFrom, sh.pageTo)} · {sh.kinds === "all" ? r.kindsAll : sh.kinds === "marks" ? r.kindsMarks : r.kindsNotes}
                     </p>
                   </div>

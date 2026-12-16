@@ -8,8 +8,9 @@ import { getFileUrl } from "@/lib/files";
 import { getServerLocale } from "@/lib/i18n-server";
 import { localizeBook } from "@/lib/i18n";
 import { BookReader } from "@/components/reader/book-reader";
-import { users } from "@/db/schema";
-import { canPublish, getShare, listPublishedShares, type ShareInfo } from "@/lib/shares";
+import { canPublish, getShare, listClassShares, listPublishedShares, type ShareInfo } from "@/lib/shares";
+import { isTeacher } from "@/lib/roles";
+import { pool } from "@/db";
 
 export const dynamic = "force-dynamic";
 
@@ -55,10 +56,15 @@ export default async function ReadPage({
   const volume = volumes.find((v) => v.id === wanted) ?? volumes[0];
   const page = Number(sp.page);
   const me = await getCurrentUser();
-  const [meRow] = me
-    ? await db.select({ role: users.role, teacherStatus: users.teacherStatus }).from(users).where(eq(users.id, me.id)).limit(1)
-    : [];
-  const published = await listPublishedShares([volume.id]);
+  const [published, classShares, myClasses] = await Promise.all([
+    listPublishedShares([volume.id]),
+    me ? listClassShares(me.id, [volume.id]) : Promise.resolve([]),
+    me && isTeacher(me.role)
+      ? pool
+          .query<{ id: number; name: string }>(`SELECT id, name FROM classes WHERE teacher_id = $1 ORDER BY created_at DESC`, [me.id])
+          .then((r) => r.rows)
+      : Promise.resolve([]),
+  ]);
   const toPublic = (sh: ShareInfo) => ({
     token: sh.token,
     ownerName: sh.ownerName,
@@ -68,6 +74,7 @@ export default async function ReadPage({
     kinds: sh.kinds,
     title: sh.title,
     published: sh.published,
+    className: sh.className,
   });
   const lb = localizeBook(book, await getServerLocale());
 
@@ -82,7 +89,9 @@ export default async function ReadPage({
       user={me ? { id: me.id, name: me.name } : null}
       initialShareToken={share?.token ?? null}
       publishedShares={published.map(toPublic)}
-      canPublish={meRow ? canPublish(meRow) : false}
+      classShares={classShares.map(toPublic)}
+      myClasses={myClasses}
+      canPublish={me ? canPublish(me) : false}
     />
   );
 }

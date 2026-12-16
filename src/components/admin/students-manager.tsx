@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, KeyRound, Trash2, X } from "lucide-react";
+import { Check, KeyRound, ShieldCheck, Trash2, X } from "lucide-react";
+import { MEMBER_ROLES, ROLE_LABELS, type MemberRole } from "@/lib/roles";
 
 interface StudentRow {
   id: number;
@@ -14,8 +15,18 @@ interface StudentRow {
   hawzaLabel: string | null;
   stageName: string | null;
   teacherStatus: string | null;
+  role: string;
+  institutionId: number | null;
+  institutionName: string | null;
   createdAt: string;
 }
+
+const ROLE_HINTS: Record<MemberRole, string> = {
+  student: "يقرأ ويؤشّر وينضم إلى الصفوف.",
+  teacher: "ينشئ صفوفاً وينشر تأشيراته لطلابها أو في صفحة الكتاب.",
+  reviewer: "أستاذ، ويراجع أيضاً محتوى الكتب المسندة إليه.",
+  manager: "يرى أساتذة مؤسسته ويطلب إضافة أستاذ أو حذفه.",
+};
 
 async function call(url: string, method: "PATCH" | "DELETE", body?: unknown): Promise<string | null> {
   try {
@@ -32,9 +43,18 @@ async function call(url: string, method: "PATCH" | "DELETE", body?: unknown): Pr
   }
 }
 
-export function StudentsManager({ students }: { students: StudentRow[] }) {
+export function StudentsManager({
+  students,
+  institutions,
+}: {
+  students: StudentRow[];
+  institutions: Array<{ id: number; name: string }>;
+}) {
   const router = useRouter();
   const [resetFor, setResetFor] = useState<StudentRow | null>(null);
+  const [roleFor, setRoleFor] = useState<StudentRow | null>(null);
+  const [roleValue, setRoleValue] = useState<MemberRole>("student");
+  const [institutionValue, setInstitutionValue] = useState<number | null>(null);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -50,7 +70,7 @@ export function StudentsManager({ students }: { students: StudentRow[] }) {
   }
 
   if (students.length === 0) {
-    return <p className="riwaq-card p-6 text-center text-sm text-[var(--text-muted)]">لا يوجد طلاب بهذا البحث.</p>;
+    return <p className="riwaq-card p-6 text-center text-sm text-[var(--text-muted)]">لا توجد حسابات بهذا البحث.</p>;
   }
 
   return (
@@ -65,6 +85,12 @@ export function StudentsManager({ students }: { students: StudentRow[] }) {
                 <span className="ms-2 text-xs font-normal text-[var(--text-muted)]">
                   {s.gender === "female" ? "أنثى" : s.gender === "male" ? "ذكر" : ""}
                 </span>
+                {s.role !== "student" && (
+                  <span className="ms-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold-dark)]">
+                    {ROLE_LABELS[s.role] ?? s.role}
+                    {s.institutionName ? ` · ${s.institutionName}` : ""}
+                  </span>
+                )}
               </p>
               <p className="text-sm text-[var(--text-muted)]">
                 <bdi dir="ltr">{s.phone}</bdi>
@@ -97,19 +123,18 @@ export function StudentsManager({ students }: { students: StudentRow[] }) {
                   </button>
                 </>
               )}
-              {s.teacherStatus === "approved" && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-2">
-                  أستاذ ✓
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => run(() => call(`/api/admin/students/${s.id}`, "PATCH", { teacherStatus: null }))}
-                    className="text-[11px] font-normal text-[var(--text-muted)] underline cursor-pointer"
-                  >
-                    إلغاء
-                  </button>
-                </span>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setRoleFor(s);
+                  setRoleValue((MEMBER_ROLES as readonly string[]).includes(s.role) ? (s.role as MemberRole) : "student");
+                  setInstitutionValue(s.institutionId);
+                  setMessage(null);
+                }}
+                className="h-9 px-3 rounded-xl riwaq-pill text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden /> الصلاحية
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -138,6 +163,93 @@ export function StudentsManager({ students }: { students: StudentRow[] }) {
           </li>
         ))}
       </ul>
+
+      {roleFor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal aria-label="صلاحية الحساب">
+          <div className="absolute inset-0 bg-black/45" onClick={() => setRoleFor(null)} />
+          <form
+            className="relative riwaq-card p-6 w-full max-w-md space-y-4 max-h-[90dvh] overflow-y-auto"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const needsInstitution = roleValue === "manager";
+              if (needsInstitution && !institutionValue) {
+                setMessage("اختر المؤسسة التي يديرها");
+                return;
+              }
+              const ok = await run(
+                () =>
+                  call(`/api/admin/students/${roleFor.id}`, "PATCH", {
+                    role: roleValue,
+                    institutionId: roleValue === "student" ? null : institutionValue,
+                  }),
+                `صار ${roleFor.name}: ${ROLE_LABELS[roleValue]}`
+              );
+              if (ok) setRoleFor(null);
+            }}
+          >
+            <h2 className="font-bold">صلاحية {roleFor.name}</h2>
+            <fieldset className="space-y-2">
+              <legend className="sr-only">نوع الحساب</legend>
+              {MEMBER_ROLES.map((r) => (
+                <label
+                  key={r}
+                  className={`flex items-start gap-3 rounded-2xl p-3 border cursor-pointer ${
+                    roleValue === r ? "border-[var(--gold)] bg-[var(--gold-soft)]" : "border-[var(--border-soft)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    checked={roleValue === r}
+                    onChange={() => setRoleValue(r)}
+                    className="mt-1 accent-[var(--gold)]"
+                  />
+                  <span>
+                    <span className="block text-sm font-bold">{ROLE_LABELS[r]}</span>
+                    <span className="block text-[11px] text-[var(--text-muted)]">{ROLE_HINTS[r]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {roleValue !== "student" && (
+              <label className="block space-y-1">
+                <span className="block text-xs font-semibold text-[var(--text-muted)]">
+                  {roleValue === "manager" ? "المؤسسة التي يديرها" : "المؤسسة التي يدرّس فيها (اختياري)"}
+                </span>
+                <select
+                  value={institutionValue ?? ""}
+                  onChange={(e) => setInstitutionValue(e.target.value ? Number(e.target.value) : null)}
+                  className="w-full riwaq-pill rounded-2xl h-11 px-3 text-sm cursor-pointer"
+                >
+                  <option value="">— بدون —</option>
+                  {institutions.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.name}
+                    </option>
+                  ))}
+                </select>
+                {institutions.length === 0 && (
+                  <span className="block text-[11px] text-[var(--text-muted)]">
+                    لا توجد مؤسسات بعد. أضفها من صفحة «المؤسسات».
+                  </span>
+                )}
+              </label>
+            )}
+            {roleValue === "reviewer" && (
+              <p className="text-[11px] text-[var(--text-muted)]">بعد الحفظ، كلّفه بالكتب من صفحة «مراجعة الأساتذة».</p>
+            )}
+            {message && <p className="text-xs font-semibold text-red-600">{message}</p>}
+            <div className="flex gap-2">
+              <button disabled={busy} className="flex-1 h-11 rounded-2xl bg-[var(--navy)] text-white text-sm font-bold cursor-pointer">
+                حفظ
+              </button>
+              <button type="button" onClick={() => setRoleFor(null)} className="h-11 px-4 rounded-2xl riwaq-pill text-sm cursor-pointer">
+                إلغاء
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {resetFor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal aria-label="تغيير كلمة المرور">

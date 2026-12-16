@@ -70,6 +70,8 @@ export function BookReader({
   user,
   initialShareToken = null,
   publishedShares = [],
+  classShares = [],
+  myClasses = [],
   canPublish = false,
 }: {
   bookSlug: string;
@@ -82,6 +84,10 @@ export function BookReader({
   initialShareToken?: string | null;
   /** Teachers' shares published on this book (for the "teachers' annotations" list). */
   publishedShares?: PublicShare[];
+  /** Shares sent to the classes I joined. */
+  classShares?: PublicShare[];
+  /** My classes, when I teach (to share with one class). */
+  myClasses?: Array<{ id: number; name: string }>;
   canPublish?: boolean;
 }) {
   const { locale, isRtl } = useI18n();
@@ -463,7 +469,7 @@ export function BookReader({
       try {
         const res = await fetch(`/api/shares/${token}`);
         if (!res.ok) {
-          showFlash(r.layerMissing);
+          showFlash(res.status === 403 ? r.layerClassOnly : r.layerMissing);
           return;
         }
         const data = (await res.json()) as { share: PublicShare; items: AnnotationItem[] };
@@ -486,6 +492,15 @@ export function BookReader({
     const t = setTimeout(() => void openLayer(initialShareToken), 300);
     return () => clearTimeout(t);
   }, [pdf, initialShareToken, openLayer]);
+
+  // Tell a class member, once, that their teacher published annotations for this book.
+  const classHintShown = useRef(false);
+  useEffect(() => {
+    if (!pdf || initialShareToken || classHintShown.current || classShares.length === 0) return;
+    classHintShown.current = true;
+    const t = setTimeout(() => showFlash(`${r.classLayers} (${classShares.length}) ☰`), 800);
+    return () => clearTimeout(t);
+  }, [pdf, initialShareToken, classShares.length, r, showFlash]);
 
   const layerByPage = useMemo(() => {
     const m = new Map<number, AnnotationItem[]>();
@@ -679,6 +694,9 @@ export function BookReader({
           className="relative w-10 h-10 rounded-xl flex items-center justify-center hover:bg-[var(--pill)] shrink-0 cursor-pointer"
         >
           <ListOrdered className="w-5 h-5" aria-hidden />
+          {classShares.length > 0 && (
+            <span className="absolute bottom-1.5 start-1.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-[var(--surface)]" aria-hidden />
+          )}
           {notes.length > 0 && (
             <span className="absolute top-1 end-1 min-w-4 h-4 px-1 rounded-full bg-[var(--gold)] text-white text-[10px] font-bold flex items-center justify-center">
               {notes.length}
@@ -859,31 +877,41 @@ export function BookReader({
       {/* My notes */}
       {notesOpen && (
         <Sheet onClose={() => setNotesOpen(false)} label={r.myNotes} tall>
-          {publishedShares.length > 0 && (
+          {classShares.length + publishedShares.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[var(--text-muted)]">{r.teachersLayers}</p>
-              <ul className="space-y-1.5">
-                {publishedShares.map((sh) => (
-                  <li key={sh.token}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotesOpen(false);
-                        void openLayer(sh.token);
-                      }}
-                      className="w-full text-start rounded-2xl p-3 border border-blue-500/30 bg-blue-500/5 hover:border-blue-500 cursor-pointer flex items-center gap-2"
-                    >
-                      <Layers className="w-4 h-4 text-blue-600 shrink-0" aria-hidden />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold truncate">{sh.title || r.layerBy(sh.ownerName)}</span>
-                        <span className="block text-[11px] text-[var(--text-muted)]">
-                          {sh.ownerName} · {r.pagesRange(sh.pageFrom, sh.pageTo)}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
+              {[
+                { key: "class", label: r.classLayers, items: classShares },
+                { key: "book", label: r.teachersLayers, items: publishedShares },
+              ]
+                .filter((g) => g.items.length > 0)
+                .map((g) => (
+                  <div key={g.key} className="space-y-1.5">
+                    <p className="text-xs font-semibold text-[var(--text-muted)]">{g.label}</p>
+                    <ul className="space-y-1.5">
+                      {g.items.map((sh) => (
+                        <li key={sh.token}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotesOpen(false);
+                              void openLayer(sh.token);
+                            }}
+                            className="w-full text-start rounded-2xl p-3 border border-blue-500/30 bg-blue-500/5 hover:border-blue-500 cursor-pointer flex items-center gap-2"
+                          >
+                            <Layers className="w-4 h-4 text-blue-600 shrink-0" aria-hidden />
+                            <span className="min-w-0">
+                              <span className="block text-sm font-semibold truncate">{sh.title || r.layerBy(sh.ownerName)}</span>
+                              <span className="block text-[11px] text-[var(--text-muted)]">
+                                {sh.ownerName}
+                                {sh.className ? ` · ${sh.className}` : ""} · {r.pagesRange(sh.pageFrom, sh.pageTo)}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
               <p className="text-xs font-semibold text-[var(--text-muted)] pt-2">{r.myNotes}</p>
             </div>
           )}
@@ -922,6 +950,7 @@ export function BookReader({
           currentPage={currentPage}
           numPages={numPages}
           canPublish={canPublish}
+          myClasses={myClasses}
           onClose={() => setShareOpen(false)}
         />
       )}
