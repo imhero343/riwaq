@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, GraduationCap, KeyRound, LogOut, Plus, Search as SearchIcon, Sparkles, UserRound, X } from "lucide-react";
+import { BookOpen, Download, GraduationCap, Highlighter, KeyRound, LogOut, Plus, Search as SearchIcon, Sparkles, Upload, UserRound, X } from "lucide-react";
 import type { FlattenedSelectOption } from "@/lib/tree";
 import { normalizeArabic } from "@/lib/arabic";
 import { StagePicker } from "@/components/stage-picker";
@@ -24,6 +24,14 @@ interface StudentData {
 }
 
 type StageOption = FlattenedSelectOption & { rootId: number };
+interface AnnotationSummary {
+  volumeId: number;
+  volumeTitle: string;
+  bookSlug: string;
+  bookTitle: string;
+  strokes: number;
+  notes: number;
+}
 interface BookOption {
   id: number;
   slug: string;
@@ -104,7 +112,9 @@ export function AccountView({
   hawzas = [],
   stages = [],
   books = [],
+  annotations = [],
 }: {
+  annotations?: AnnotationSummary[];
   student?: StudentData;
   staff?: { name: string; role: string };
   hawzas?: Array<{ id: number; name: string }>;
@@ -183,6 +193,7 @@ export function AccountView({
       )}
 
       <StudiesCard student={student} hawzas={hawzas} stages={stages} books={books} />
+      <AnnotationsCard rows={annotations} />
       <TeacherCard status={student.teacherStatus} />
       <DetailsCard student={student} />
       <PasswordCard />
@@ -504,5 +515,97 @@ function PasswordCard() {
         </button>
       </form>
     </details>
+  );
+}
+
+function AnnotationsCard({ rows }: { rows: AnnotationSummary[] }) {
+  const { a } = useAccountT();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function importFile(file: File) {
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch("/api/annotations/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: await file.text(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setResult({ ok: false, text: data.error ?? a.failed });
+        return;
+      }
+      const parts = [data.imported ? `${a.importDone}: ${data.imported}` : a.importNothing];
+      if (data.skipped) parts.push(`${a.importSkipped}: ${data.skipped}`);
+      if (data.missingBooks) parts.push(`${a.importMissing}: ${data.missingBooks}`);
+      setResult({ ok: true, text: parts.join(" · ") });
+      router.refresh();
+    } catch {
+      setResult({ ok: false, text: a.failed });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title={a.myAnnotations} icon={Highlighter}>
+      <p className="text-xs text-[var(--text-muted)] leading-relaxed">{a.annotationsBody}</p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-[var(--text-muted)] riwaq-pill-soft rounded-2xl px-4 py-3">{a.noAnnotations}</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {rows.map((r) => (
+            <li key={r.volumeId} className="flex items-center gap-3 riwaq-pill-soft rounded-2xl ps-3 pe-1.5 py-1.5">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold truncate">{r.bookTitle}</p>
+                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                  {r.volumeTitle} · {r.strokes} {a.marksCount} · {r.notes} {a.notesCount}
+                </p>
+              </div>
+              <Link
+                href={`/books/${r.bookSlug}/read?v=${r.volumeId}`}
+                className="h-9 px-3 rounded-xl bg-[var(--gold-soft)] text-[var(--gold-dark)] text-xs font-bold flex items-center shrink-0"
+              >
+                {a.openBook}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {rows.length > 0 && (
+          <a
+            href="/api/annotations/export"
+            download
+            className="h-11 px-4 rounded-2xl riwaq-pill text-sm font-semibold inline-flex items-center gap-2"
+          >
+            <Download className="w-4 h-4 text-[var(--gold-dark)]" aria-hidden />
+            {a.exportAll}
+          </a>
+        )}
+        <label className={`h-11 px-4 rounded-2xl riwaq-pill text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${busy ? "opacity-60 pointer-events-none" : ""}`}>
+          <Upload className="w-4 h-4 text-[var(--gold-dark)]" aria-hidden />
+          {busy ? a.importing : a.importFile}
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void importFile(f);
+            }}
+          />
+        </label>
+      </div>
+      {result && (
+        <p role="status" className={`text-xs font-semibold ${result.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600"}`}>
+          {result.text}
+        </p>
+      )}
+    </Card>
   );
 }

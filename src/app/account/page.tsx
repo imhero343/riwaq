@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { books, curriculumNodes, nodeBooks, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLocale } from "@/lib/i18n-server";
@@ -52,8 +52,37 @@ export default async function AccountPage() {
     return cur;
   };
 
+  // Per book volume: how many marks and notes the student has.
+  const { rows: annRows } = await pool.query<{
+    volume_id: number;
+    volume_title: string;
+    book_slug: string;
+    book_title: string;
+    strokes: number;
+    notes: number;
+  }>(
+    `SELECT a.volume_id, v.title AS volume_title, b.slug AS book_slug, b.title AS book_title,
+            count(*) FILTER (WHERE a.data->>'kind' = 'stroke')::int AS strokes,
+            count(*) FILTER (WHERE a.data->>'kind' = 'note')::int AS notes
+       FROM annotations a
+       JOIN book_volumes v ON v.id = a.volume_id
+       JOIN books b ON b.id = v.book_id
+      WHERE a.user_id = $1 AND a.deleted = false
+      GROUP BY a.volume_id, v.title, b.slug, b.title
+      ORDER BY b.title, a.volume_id`,
+    [u.id]
+  );
+
   return (
     <AccountView
+      annotations={annRows.map((r) => ({
+        volumeId: r.volume_id,
+        volumeTitle: r.volume_title,
+        bookSlug: r.book_slug,
+        bookTitle: r.book_title,
+        strokes: r.strokes,
+        notes: r.notes,
+      }))}
       student={{
         name: u.name,
         phone: u.phone ?? "",

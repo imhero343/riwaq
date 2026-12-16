@@ -75,7 +75,19 @@ const ar = {
   goAdmin: "لوحة التحكم",
   phoneReadonly: "لتغيير الرقم تواصل مع الإدارة.",
   account: "حسابي",
-  login: "دخول",
+  login: "دخول",  myAnnotations: "تأشيراتي",
+  annotationsBody: "تأشيراتك وملاحظاتك محفوظة في حسابك وتظهر على أي جهاز تدخل منه. ويمكنك أيضاً حفظ نسخة احتياطية في ملف.",
+  noAnnotations: "لم تؤشّر على أي كتاب بعد. افتح كتاباً ثم «اقرأ وأشّر على الكتاب».",
+  marksCount: "تأشير",
+  notesCount: "ملاحظة",
+  openBook: "افتح",
+  exportAll: "تصدير نسخة احتياطية",
+  importFile: "استيراد من ملف",
+  importing: "جارٍ الاستيراد…",
+  importDone: "تم الاستيراد",
+  importNothing: "لا جديد: كل ما في الملف موجود في حسابك",
+  importSkipped: "تُركت",
+  importMissing: "كتب غير موجودة في الموقع",
 };
 
 type AccountDict = typeof ar;
@@ -153,7 +165,19 @@ const fa: AccountDict = {
   goAdmin: "داشبورد",
   phoneReadonly: "برای تغییر شماره با مدیریت تماس بگیرید.",
   account: "حساب من",
-  login: "ورود",
+  login: "ورود",  myAnnotations: "علامت‌گذاری‌های من",
+  annotationsBody: "علامت‌ها و یادداشت‌های شما در حساب‌تان ذخیره است و روی هر دستگاهی نمایش داده می‌شود. می‌توانید نسخه پشتیبان هم در یک فایل بگیرید.",
+  noAnnotations: "هنوز روی کتابی علامت نگذاشته‌اید. کتابی را باز کنید و «خواندن و علامت‌گذاری» را بزنید.",
+  marksCount: "علامت",
+  notesCount: "یادداشت",
+  openBook: "باز کردن",
+  exportAll: "خروجی پشتیبان",
+  importFile: "وارد کردن از فایل",
+  importing: "در حال وارد کردن…",
+  importDone: "وارد شد",
+  importNothing: "چیز تازه‌ای نبود: همه در حساب شما هست",
+  importSkipped: "رد شد",
+  importMissing: "کتاب‌هایی که در سایت نیست",
 };
 
 const en: AccountDict = {
@@ -229,7 +253,19 @@ const en: AccountDict = {
   goAdmin: "Dashboard",
   phoneReadonly: "Contact the admin to change your number.",
   account: "My account",
-  login: "Sign in",
+  login: "Sign in",  myAnnotations: "My annotations",
+  annotationsBody: "Your marks and notes are saved to your account and appear on any device you sign in from. You can also keep a backup file.",
+  noAnnotations: "You haven't annotated a book yet. Open a book, then “Read & annotate”.",
+  marksCount: "marks",
+  notesCount: "notes",
+  openBook: "Open",
+  exportAll: "Export backup",
+  importFile: "Import from file",
+  importing: "Importing…",
+  importDone: "Imported",
+  importNothing: "Nothing new: everything in the file is already in your account",
+  importSkipped: "skipped",
+  importMissing: "books not on the site",
 };
 
 export const ACCOUNT_MESSAGES: Record<Locale, AccountDict> = { ar, fa, en };
