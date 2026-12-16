@@ -59,6 +59,7 @@ self.addEventListener("fetch", (event) => {
     // Personal pages (phone number, profile) are never cached on the device.
     url.pathname.startsWith("/api/account") ||
     url.pathname.startsWith("/api/annotations") ||
+    url.pathname.startsWith("/api/shares") ||
     url.pathname === "/account" ||
     url.pathname === "/login" ||
     url.pathname === "/register"

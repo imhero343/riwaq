@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listPublishedShares } from "@/lib/shares";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
@@ -383,6 +384,13 @@ export default async function BookDetailPage({
         bookTelegramUrl={book.telegramUrl}
         studyOverview={book.studyOverview}
         volumes={rawBook.volumes}
+        teacherLayers={(await listPublishedShares(rawBook.volumes.map((v) => v.id))).map((sh) => ({
+          token: sh.token,
+          ownerName: sh.ownerName,
+          title: sh.title,
+          pageFrom: sh.pageFrom,
+          pageTo: sh.pageTo,
+        }))}
         supplements={rawBook.supplements}
         studyChapters={studyChaptersView}
         bookExamQuestions={bookExamQuestionsView}

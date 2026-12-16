@@ -161,6 +161,21 @@ async function ensureSchema() {
       PRIMARY KEY ("user_id", "id")
     )`,
     `CREATE INDEX IF NOT EXISTS "annotations_user_volume_seq_idx" ON "annotations" ("user_id", "volume_id", "seq")`,
+    `CREATE TABLE IF NOT EXISTS "annotation_shares" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "token" text NOT NULL UNIQUE,
+      "owner_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "volume_id" integer NOT NULL REFERENCES "book_volumes"("id") ON DELETE CASCADE,
+      "page_from" integer,
+      "page_to" integer,
+      "kinds" text DEFAULT 'all' NOT NULL,
+      "title" text,
+      "published" boolean DEFAULT false NOT NULL,
+      "revoked_at" timestamp,
+      "created_at" timestamp DEFAULT now() NOT NULL
+    )`,
+    `CREATE INDEX IF NOT EXISTS "annotation_shares_owner_idx" ON "annotation_shares" ("owner_id", "volume_id")`,
+    `CREATE INDEX IF NOT EXISTS "annotation_shares_published_idx" ON "annotation_shares" ("volume_id", "published")`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

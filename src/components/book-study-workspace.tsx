@@ -11,6 +11,7 @@ import {
   FileText,
   GraduationCap,
   Headphones,
+  Layers,
   Maximize2,
   PenLine,
   PlayCircle,
@@ -69,6 +70,7 @@ interface SupplementItem {
 export function BookStudyWorkspace({
   bookId,
   bookSlug = null,
+  teacherLayers = [],
   bookTitle,
   bookTelegramUrl,
   studyOverview,
@@ -83,6 +85,8 @@ export function BookStudyWorkspace({
 }: {
   bookId: number;
   bookSlug?: string | null;
+  /** Teachers' annotation links published for this book. */
+  teacherLayers?: Array<{ token: string; ownerName: string; title: string | null; pageFrom: number | null; pageTo: number | null }>;
   bookTitle: string;
   bookTelegramUrl: string | null;
   studyOverview: string | null;
@@ -1110,6 +1114,32 @@ export function BookStudyWorkspace({
                         <span className="block text-xs text-[var(--text-main)]">{rt.openReaderHint}</span>
                       </span>
                     </a>
+                  )}
+                  {bookSlug && teacherLayers.length > 0 && (
+                    <div className="rounded-3xl p-4 border border-blue-500/30 bg-blue-500/5 space-y-2">
+                      <p className="flex items-center gap-2 text-sm font-bold text-blue-700 dark:text-blue-300">
+                        <Layers className="w-4 h-4" aria-hidden />
+                        {rt.teachersLayers}
+                      </p>
+                      <ul className="space-y-1.5">
+                        {teacherLayers.map((l) => (
+                          <li key={l.token}>
+                            <a
+                              href={`/books/${bookSlug}/read?share=${l.token}`}
+                              className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 bg-[var(--surface)] border border-[var(--border-soft)] hover:border-blue-500 transition"
+                            >
+                              <span className="min-w-0">
+                                <span className="block text-sm font-semibold truncate">{l.title || rt.layerBy(l.ownerName)}</span>
+                                <span className="block text-[11px] text-[var(--text-muted)]">
+                                  {l.ownerName} · {rt.pagesRange(l.pageFrom, l.pageTo)}
+                                </span>
+                              </span>
+                              <span className="text-xs font-bold text-blue-700 dark:text-blue-300 shrink-0">{rt.openReader}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                   {/* Desktop Inline PDF Reader (always visible on md+, optional on mobile) */}
                   <div

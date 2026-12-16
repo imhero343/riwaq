@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { bookVolumes, books } from "@/db/schema";
@@ -8,6 +8,8 @@ import { getFileUrl } from "@/lib/files";
 import { getServerLocale } from "@/lib/i18n-server";
 import { localizeBook } from "@/lib/i18n";
 import { BookReader } from "@/components/reader/book-reader";
+import { users } from "@/db/schema";
+import { canPublish, getShare, listPublishedShares, type ShareInfo } from "@/lib/shares";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +30,7 @@ export default async function ReadPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ v?: string; page?: string }>;
+  searchParams: Promise<{ v?: string; page?: string; share?: string }>;
 }) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const book = await loadBook(slug);
@@ -44,10 +46,29 @@ export default async function ReadPage({
     .filter((v) => v.pdfUrl);
   if (!volumes.length) notFound();
 
-  const wanted = Number(sp.v);
+  // A shared link opens the volume it was made on (and the right book, if the slug differs).
+  const share = sp.share ? await getShare(sp.share) : null;
+  if (share && share.bookSlug !== book.slug) {
+    redirect(`/books/${share.bookSlug}/read?share=${encodeURIComponent(share.token)}`);
+  }
+  const wanted = share ? share.volumeId : Number(sp.v);
   const volume = volumes.find((v) => v.id === wanted) ?? volumes[0];
   const page = Number(sp.page);
   const me = await getCurrentUser();
+  const [meRow] = me
+    ? await db.select({ role: users.role, teacherStatus: users.teacherStatus }).from(users).where(eq(users.id, me.id)).limit(1)
+    : [];
+  const published = await listPublishedShares([volume.id]);
+  const toPublic = (sh: ShareInfo) => ({
+    token: sh.token,
+    ownerName: sh.ownerName,
+    volumeId: sh.volumeId,
+    pageFrom: sh.pageFrom,
+    pageTo: sh.pageTo,
+    kinds: sh.kinds,
+    title: sh.title,
+    published: sh.published,
+  });
   const lb = localizeBook(book, await getServerLocale());
 
   return (
@@ -59,6 +80,9 @@ export default async function ReadPage({
       volumeId={volume.id}
       initialPage={Number.isInteger(page) && page > 0 ? page : null}
       user={me ? { id: me.id, name: me.name } : null}
+      initialShareToken={share?.token ?? null}
+      publishedShares={published.map(toPublic)}
+      canPublish={meRow ? canPublish(meRow) : false}
     />
   );
 }

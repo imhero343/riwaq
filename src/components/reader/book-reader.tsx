@@ -5,6 +5,10 @@ import Link from "next/link";
 import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
   ArrowRight,
+  Eye,
+  EyeOff,
+  Layers,
+  Share2,
   Cloud,
   CloudOff,
   CloudUpload,
@@ -39,6 +43,8 @@ import {
   type NoteItem,
 } from "@/lib/annotations";
 import { PdfPage, type ReaderTool } from "./pdf-page";
+import { Sheet } from "./sheet";
+import { ShareSheet, type PublicShare } from "./share-sheet";
 
 export interface ReaderVolume {
   id: number;
@@ -62,6 +68,9 @@ export function BookReader({
   volumeId,
   initialPage,
   user,
+  initialShareToken = null,
+  publishedShares = [],
+  canPublish = false,
 }: {
   bookSlug: string;
   bookTitle: string;
@@ -69,6 +78,11 @@ export function BookReader({
   volumeId: number;
   initialPage: number | null;
   user: { id: number; name: string } | null;
+  /** Open with someone's shared annotations shown as a layer (?share=…). */
+  initialShareToken?: string | null;
+  /** Teachers' shares published on this book (for the "teachers' annotations" list). */
+  publishedShares?: PublicShare[];
+  canPublish?: boolean;
 }) {
   const { locale, isRtl } = useI18n();
   const r = READER_MESSAGES[locale];
@@ -95,6 +109,11 @@ export function BookReader({
   const [hintShown, setHintShown] = useState(false);
   const [undoStack, setUndoStack] = useState<UndoEntry[][]>([]);
   const [redoStack, setRedoStack] = useState<UndoEntry[][]>([]);
+  const [layer, setLayer] = useState<{ share: PublicShare; items: AnnotationItem[] } | null>(null);
+  const [layerVisible, setLayerVisible] = useState(true);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [layerNote, setLayerNote] = useState<NoteItem | null>(null);
   const [syncState, setSyncState] = useState<"idle" | "syncing" | "synced" | "offline">("idle");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -433,6 +452,67 @@ export function BookReader({
     setUndoStack((s) => [...s, entries]);
   }
 
+  // ---- Shared layer (someone else's annotations, read-only) -------------------
+  const showFlash = useCallback((msg: string) => {
+    setFlash(msg);
+    setTimeout(() => setFlash((m) => (m === msg ? null : m)), 2600);
+  }, []);
+
+  const openLayer = useCallback(
+    async (token: string) => {
+      try {
+        const res = await fetch(`/api/shares/${token}`);
+        if (!res.ok) {
+          showFlash(r.layerMissing);
+          return;
+        }
+        const data = (await res.json()) as { share: PublicShare; items: AnnotationItem[] };
+        setLayer({ share: data.share, items: data.items });
+        setLayerVisible(true);
+        if (!data.items.length) showFlash(r.layerEmpty);
+        else if (data.share.pageFrom) scrollToPage(data.share.pageFrom);
+      } catch {
+        showFlash(r.loadFailed);
+      }
+    },
+    [r, showFlash, scrollToPage]
+  );
+
+  // Open the shared link once the pages exist (so we can jump to its first page).
+  const sharedOpened = useRef(false);
+  useEffect(() => {
+    if (!pdf || !initialShareToken || sharedOpened.current) return;
+    sharedOpened.current = true;
+    const t = setTimeout(() => void openLayer(initialShareToken), 300);
+    return () => clearTimeout(t);
+  }, [pdf, initialShareToken, openLayer]);
+
+  const layerByPage = useMemo(() => {
+    const m = new Map<number, AnnotationItem[]>();
+    for (const i of layer?.items ?? []) {
+      if (i.deleted) continue;
+      const arr = m.get(i.page);
+      if (arr) arr.push(i);
+      else m.set(i.page, [i]);
+    }
+    return m;
+  }, [layer]);
+
+  const onOpenLayerNote = useCallback((n: NoteItem) => setLayerNote(n), []);
+
+  /** Copies shared items into my own annotations (new ids, so they're mine to edit). */
+  function addFromLayer(items: AnnotationItem[]) {
+    if (!user) {
+      setLoginPrompt(true);
+      return;
+    }
+    const now = Date.now();
+    const copies = items.filter((i) => !i.deleted).map((i) => ({ ...i, id: newId(), updatedAt: now }));
+    if (!copies.length) return;
+    commit(copies);
+    showFlash(r.added(copies.length));
+  }
+
   // ---- Notes ----------------------------------------------------------------
   const onNoteTap = useCallback((page: number, x: number, y: number) => {
     setNoteDraft({ mode: "new", page, x, y, text: "" });
@@ -581,6 +661,17 @@ export function BookReader({
             )}
           </span>
         )}
+        {user && (
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            aria-label={r.share}
+            title={r.share}
+            className="w-9 h-10 rounded-xl flex items-center justify-center hover:bg-[var(--pill)] shrink-0 cursor-pointer"
+          >
+            <Share2 className="w-[18px] h-[18px]" aria-hidden />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setNotesOpen(true)}
@@ -595,6 +686,37 @@ export function BookReader({
           )}
         </button>
       </header>
+
+      {layer && (
+        <div className="shrink-0 px-3 py-2 border-b border-blue-500/20 bg-blue-500/10 text-sm space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-2">
+          <div className="flex items-center gap-2 min-w-0 sm:flex-1">
+            <Layers className="w-4 h-4 text-blue-600 shrink-0" aria-hidden />
+            <span className="flex-1 min-w-0 truncate font-semibold">
+              {layer.share.title || r.layerBy(layer.share.ownerName)}
+              {layer.share.title && <span className="font-normal text-[var(--text-muted)]"> · {layer.share.ownerName}</span>}
+            </span>
+            <button type="button" onClick={() => setLayerVisible((v) => !v)} aria-label={layerVisible ? r.hideLayer : r.showLayer} title={layerVisible ? r.hideLayer : r.showLayer} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-blue-500/15 shrink-0 cursor-pointer">
+              {layerVisible ? <EyeOff className="w-4 h-4" aria-hidden /> : <Eye className="w-4 h-4" aria-hidden />}
+            </button>
+            <button type="button" onClick={() => setLayer(null)} aria-label={r.closeLayer} title={r.closeLayer} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-blue-500/15 shrink-0 cursor-pointer sm:order-last">
+              <X className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => addFromLayer(layerByPage.get(currentPage) ?? [])} disabled={!layerByPage.get(currentPage)?.length} className="flex-1 sm:flex-none h-8 px-3 rounded-lg text-xs font-semibold bg-white/70 dark:bg-white/10 disabled:opacity-40 cursor-pointer">
+              {r.addThisPage}
+            </button>
+            <button type="button" onClick={() => addFromLayer(layer.items)} disabled={!layer.items.length} className="flex-1 sm:flex-none h-8 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white disabled:opacity-40 cursor-pointer">
+              {r.addAll}
+            </button>
+          </div>
+        </div>
+      )}
+      {flash && (
+        <div role="status" className="absolute top-16 inset-x-0 z-40 flex justify-center pointer-events-none">
+          <span className="px-4 py-2 rounded-full bg-black/75 text-white text-xs font-semibold">{flash}</span>
+        </div>
+      )}
 
       {/* Pages */}
       <div ref={scrollRef} className="relative flex-1 overflow-auto overscroll-contain" dir="ltr" style={{ WebkitOverflowScrolling: "touch" }}>
@@ -622,6 +744,7 @@ export function BookReader({
                 width={pageWidth}
                 ratio={ratios[n] ?? defaultRatio}
                 items={byPage.get(n) ?? EMPTY}
+                layerItems={layerVisible ? (layerByPage.get(n) ?? EMPTY) : EMPTY}
                 tool={tool}
                 color={activeColor}
                 scrollRoot={scrollRoot}
@@ -630,6 +753,7 @@ export function BookReader({
                 onErase={onErase}
                 onNoteTap={onNoteTap}
                 onOpenNote={onOpenNote}
+                onOpenLayerNote={onOpenLayerNote}
                 registerEl={registerEl}
               />
             ))}
@@ -735,6 +859,34 @@ export function BookReader({
       {/* My notes */}
       {notesOpen && (
         <Sheet onClose={() => setNotesOpen(false)} label={r.myNotes} tall>
+          {publishedShares.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold text-[var(--text-muted)]">{r.teachersLayers}</p>
+              <ul className="space-y-1.5">
+                {publishedShares.map((sh) => (
+                  <li key={sh.token}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotesOpen(false);
+                        void openLayer(sh.token);
+                      }}
+                      className="w-full text-start rounded-2xl p-3 border border-blue-500/30 bg-blue-500/5 hover:border-blue-500 cursor-pointer flex items-center gap-2"
+                    >
+                      <Layers className="w-4 h-4 text-blue-600 shrink-0" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold truncate">{sh.title || r.layerBy(sh.ownerName)}</span>
+                        <span className="block text-[11px] text-[var(--text-muted)]">
+                          {sh.ownerName} · {r.pagesRange(sh.pageFrom, sh.pageTo)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs font-semibold text-[var(--text-muted)] pt-2">{r.myNotes}</p>
+            </div>
+          )}
           {notes.length === 0 ? (
             <p className="text-sm text-[var(--text-muted)] leading-relaxed">{r.noNotes}</p>
           ) : (
@@ -759,6 +911,34 @@ export function BookReader({
               ))}
             </ul>
           )}
+        </Sheet>
+      )}
+
+      {shareOpen && user && (
+        <ShareSheet
+          volumeId={volume.id}
+          bookSlug={bookSlug}
+          bookTitle={bookTitle}
+          currentPage={currentPage}
+          numPages={numPages}
+          canPublish={canPublish}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
+
+      {layerNote && (
+        <Sheet onClose={() => setLayerNote(null)} label={`${r.sharedNote} — ${r.page} ${layerNote.page}`}>
+          <p className="text-[15px] leading-relaxed whitespace-pre-line riwaq-pill-soft rounded-2xl p-3 max-h-[50dvh] overflow-y-auto">{layerNote.text}</p>
+          <button
+            type="button"
+            onClick={() => {
+              addFromLayer([layerNote]);
+              setLayerNote(null);
+            }}
+            className="w-full h-11 rounded-2xl bg-blue-600 text-white text-sm font-bold cursor-pointer"
+          >
+            {r.addNoteToMine}
+          </button>
         </Sheet>
       )}
 
@@ -806,26 +986,3 @@ export function BookReader({
 }
 
 const EMPTY: AnnotationItem[] = [];
-
-function Sheet({ children, onClose, label, tall = false }: { children: React.ReactNode; onClose: () => void; label: string; tall?: boolean }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal aria-label={label}>
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className={`relative w-full sm:max-w-md bg-[var(--surface)] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))] ${tall ? "max-h-[85dvh]" : ""}`}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-bold">{label}</h2>
-          <button type="button" onClick={onClose} aria-label="close" className="w-9 h-9 rounded-xl flex items-center justify-center riwaq-pill cursor-pointer">
-            <X className="w-4 h-4" aria-hidden />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-

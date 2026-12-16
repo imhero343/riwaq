@@ -710,3 +710,33 @@ export const annotations = pgTable(
     index("annotations_user_volume_seq_idx").on(table.userId, table.volumeId, table.seq),
   ]
 );
+
+/**
+ * A link that shows some of a user's annotations to others (live: later edits show too).
+ * Scope: a page range (or the whole volume) and which kinds (marks, notes or both).
+ * `published` = a teacher's share listed on the book page for every student.
+ */
+export const annotationShares = pgTable(
+  "annotation_shares",
+  {
+    id: serial("id").primaryKey(),
+    token: text("token").notNull().unique(),
+    ownerId: integer("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    volumeId: integer("volume_id")
+      .notNull()
+      .references(() => bookVolumes.id, { onDelete: "cascade" }),
+    pageFrom: integer("page_from"),
+    pageTo: integer("page_to"),
+    kinds: text("kinds").notNull().default("all"), // 'all' | 'marks' | 'notes'
+    title: text("title"),
+    published: boolean("published").notNull().default(false),
+    revokedAt: timestamp("revoked_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("annotation_shares_owner_idx").on(table.ownerId, table.volumeId),
+    index("annotation_shares_published_idx").on(table.volumeId, table.published),
+  ]
+);

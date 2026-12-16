@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { StickyNote } from "lucide-react";
+import { MessageSquareText, StickyNote } from "lucide-react";
 import {
   HIGHLIGHT_WIDTH,
   PEN_WIDTH,
@@ -25,6 +25,8 @@ interface Props {
   width: number;
   ratio: number;
   items: AnnotationItem[];
+  /** A shared layer (someone else's annotations), shown under mine and read-only. */
+  layerItems: AnnotationItem[];
   tool: ReaderTool;
   color: string;
   scrollRoot: HTMLElement | null;
@@ -33,6 +35,7 @@ interface Props {
   onErase: (ids: string[]) => void;
   onNoteTap: (page: number, x: number, y: number) => void;
   onOpenNote: (note: NoteItem) => void;
+  onOpenLayerNote: (note: NoteItem) => void;
   registerEl: (page: number, el: HTMLDivElement | null) => void;
 }
 
@@ -42,6 +45,7 @@ function PdfPageInner({
   width,
   ratio,
   items,
+  layerItems,
   tool,
   color,
   scrollRoot,
@@ -50,6 +54,7 @@ function PdfPageInner({
   onErase,
   onNoteTap,
   onOpenNote,
+  onOpenLayerNote,
   registerEl,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -218,6 +223,8 @@ function PdfPageInner({
 
   const strokes = items.filter((i): i is StrokeItem => i.kind === "stroke");
   const notes = items.filter((i): i is NoteItem => i.kind === "note");
+  const layerStrokes = layerItems.filter((i): i is StrokeItem => i.kind === "stroke");
+  const layerNotes = layerItems.filter((i): i is NoteItem => i.kind === "note");
   const drawing = tool !== "hand";
 
   return (
@@ -244,6 +251,22 @@ function PdfPageInner({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
+        {layerStrokes.length > 0 && (
+          <g style={{ mixBlendMode: "multiply" }} opacity={0.9}>
+            {layerStrokes.map((st) => (
+              <path
+                key={`l-${st.id}`}
+                d={strokePath(st.points)}
+                stroke={st.color}
+                strokeWidth={st.width}
+                strokeOpacity={st.tool === "highlight" ? 0.45 : 1}
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+          </g>
+        )}
         <g style={{ mixBlendMode: "multiply" }}>
           {strokes
             .filter((s) => s.tool === "highlight")
@@ -263,6 +286,19 @@ function PdfPageInner({
           <path d={strokePath(draft)} stroke={color} strokeWidth={PEN_WIDTH} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         )}
       </svg>
+      {layerNotes.map((n) => (
+        <button
+          key={`l-${n.id}`}
+          type="button"
+          onClick={() => onOpenLayerNote(n)}
+          title={n.text}
+          aria-label={n.text.slice(0, 60) || "ملاحظة مشاركة"}
+          className="absolute w-8 h-8 rounded-full flex items-center justify-center shadow-md border-2 border-white cursor-pointer bg-blue-600"
+          style={{ left: n.x * width, top: n.y * width, transform: "translate(-50%, -50%)" }}
+        >
+          <MessageSquareText className="w-4 h-4 text-white" aria-hidden />
+        </button>
+      ))}
       {notes.map((n) => (
         <button
           key={n.id}
