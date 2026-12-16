@@ -1002,6 +1002,24 @@ async function syncCatalog() {
     }
   }
 
+  // 6. Repaired re-uploads ("…-r2.pdf", same pages with a rebuilt index so the reader can fetch
+  // single pages): move volumes still on the original file over to the repaired one. Volumes an
+  // admin replaced with another file are left alone.
+  let volumesRepointed = 0;
+  for (const entry of Object.values(manifest)) {
+    for (const v of entry.volumes) {
+      if (!v.pdfUrl.endsWith("-r2.pdf")) continue;
+      const original = v.pdfUrl.replace(/-r2\.pdf$/, ".pdf");
+      const updated = await db
+        .update(bookVolumes)
+        .set({ pdfPath: v.pdfUrl, pdfSizeBytes: v.pdfSizeBytes })
+        .where(eq(bookVolumes.pdfPath, original))
+        .returning({ id: bookVolumes.id });
+      volumesRepointed += updated.length;
+    }
+  }
+  if (volumesRepointed) console.log(`Repointed ${volumesRepointed} volumes to repaired PDFs.`);
+
   // Also ensure any existing volume pointing to sample placeholders is gone if updated
   const finalBooksCount = (await db.select({ id: books.id }).from(books)).length;
   console.log(
