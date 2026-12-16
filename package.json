@@ -19,7 +19,8 @@
     "db:import-tuhfa": "tsx scripts/import-tuhfa.ts",
     "tuhfa:build": "tsx scripts/build-tuhfa-package.ts",
     "db:bootstrap": "drizzle-kit push --force && tsx scripts/ensure-schema.ts && tsx src/db/seed.ts && tsx scripts/sync-hawza-catalog.ts && tsx scripts/sync-scholars.ts && tsx scripts/import-tuhfa.ts && tsx scripts/sync-study-packages.ts && tsx scripts/seed-translations.ts",
-    "vercel-build": "tsx scripts/vercel-prebuild.ts && next build"
+    "vercel-build": "tsx scripts/vercel-prebuild.ts && next build",
+    "postinstall": "node scripts/copy-pdfjs.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
@@ -27,6 +28,7 @@
     "drizzle-orm": "^0.41.0",
     "lucide-react": "^0.475.0",
     "next": "^15.2.4",
+    "pdfjs-dist": "4.10.38",
     "pg": "^8.14.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

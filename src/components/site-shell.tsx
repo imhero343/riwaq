@@ -58,7 +58,8 @@ export function SiteShell({
     return () => window.removeEventListener(OFFLINE_MEDIA_CHANGED_EVENT, sync);
   }, []);
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/review")) {
+  // The book reader is full-screen (no header, footer or bottom bar).
+  if (pathname.startsWith("/admin") || pathname.startsWith("/review") || /^\/books\/[^/]+\/read$/.test(pathname)) {
     return <>{children}</>;
   }
 

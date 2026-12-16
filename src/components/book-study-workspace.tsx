@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Headphones,
   Maximize2,
+  PenLine,
   PlayCircle,
   Send,
   Sparkles,
@@ -42,6 +43,7 @@ import {
 import { RiwaqAudioPlayer } from "@/components/riwaq-audio-player";
 import type { StudyQuizQuestion } from "@/components/quiz-runner";
 import { useI18n } from "./i18n-provider";
+import { READER_MESSAGES } from "@/lib/reader-i18n";
 
 interface VolumeItem {
   id: number;
@@ -94,6 +96,7 @@ export function BookStudyWorkspace({
   lessonAudios?: LessonAudioView[];
 }) {
   const { locale, t } = useI18n();
+  const rt = READER_MESSAGES[locale];
   const sortedVolumes = [...volumes].sort(
     (a, b) => a.volumeNumber - b.volumeNumber
   );
@@ -269,6 +272,11 @@ export function BookStudyWorkspace({
   const activeVolume = sortedVolumes[selectedVolIdx] ?? null;
   const activePdfUrl = getFileUrl(activeVolume?.pdfPath);
   const activeTelegram = activeVolume?.telegramUrl || bookTelegramUrl;
+  // The in-site reader (pen, highlighter, notes), opened at the current topic's page.
+  const readerHref =
+    bookSlug && activeVolume?.pdfPath
+      ? `/books/${bookSlug}/read?v=${activeVolume.id}${pdfPageAnchor ? `&page=${pdfPageAnchor}` : ""}`
+      : null;
 
   useEffect(() => {
     if (typeof window === "undefined" || !("caches" in window)) return;
@@ -1024,15 +1032,29 @@ export function BookStudyWorkspace({
                       </p>
                     </div>
                     <div className="space-y-2.5">
+                      {readerHref && (
+                        <a
+                          href={readerHref}
+                          className="w-full py-3 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 hover:opacity-95 transition shadow-xs"
+                          style={{ backgroundColor: "var(--gold)" }}
+                        >
+                          <PenLine className="w-4 h-4" />
+                          <span>{rt.openReader}</span>
+                        </a>
+                      )}
                       <a
                         href={activePdfHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-3 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 hover:opacity-95 transition shadow-xs"
-                        style={{ backgroundColor: "var(--gold)" }}
+                        className={
+                          readerHref
+                            ? "w-full py-2.5 rounded-2xl text-xs font-semibold riwaq-pill-soft text-[var(--text-main)] inline-flex items-center justify-center gap-1.5"
+                            : "w-full py-3 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 hover:opacity-95 transition shadow-xs"
+                        }
+                        style={readerHref ? undefined : { backgroundColor: "var(--gold)" }}
                       >
                         <Maximize2 className="w-4 h-4" />
-                        <span>{t.book.openPdfNow}</span>
+                        <span>{readerHref ? rt.openExternal : t.book.openPdfNow}</span>
                       </a>
 
                       <div className="grid grid-cols-2 gap-2">
@@ -1075,6 +1097,20 @@ export function BookStudyWorkspace({
                     </div>
                   </div>
 
+                  {readerHref && (
+                    <a
+                      href={readerHref}
+                      className="hidden md:flex items-center gap-3 rounded-3xl p-4 border border-[var(--gold)] bg-[var(--gold-soft)] hover:opacity-95 transition"
+                    >
+                      <span className="w-11 h-11 rounded-2xl flex items-center justify-center bg-[var(--gold)] text-white shrink-0">
+                        <PenLine className="w-5 h-5" aria-hidden />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-bold text-[var(--gold-dark)]">{rt.openReader}</span>
+                        <span className="block text-xs text-[var(--text-main)]">{rt.openReaderHint}</span>
+                      </span>
+                    </a>
+                  )}
                   {/* Desktop Inline PDF Reader (always visible on md+, optional on mobile) */}
                   <div
                     className={`${
