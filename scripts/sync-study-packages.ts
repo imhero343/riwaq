@@ -13,7 +13,7 @@ async function syncStudyPackages() {
   let files: string[] = [];
   try {
     files = (await fs.readdir(pkgDir))
-      .filter((f) => f.endsWith(".json") && f !== "al-tuhfa-al-saniyya.json")
+      .filter((f) => f.endsWith(".json"))
       .sort();
   } catch {
     console.log("No data/study-packages directory yet — skipping.");

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeArabic } from "./arabic";
+import { studyContentSchema } from "./study-content";
 import type { QuizQuestionPayload } from "@/db/schema";
 
 const difficultySchema = z.enum(["easy", "medium", "hard"]).default("medium");
@@ -77,6 +78,8 @@ const topicInputSchema = z.object({
   key_points: z.array(z.string().min(1)).optional().default([]),
   terms: z.array(termSchema).optional().default([]),
   questions: z.array(studyQuestionInputSchema).optional().default([]),
+  // Optional paragraph-by-paragraph content; the flat fields above stay as a fallback.
+  content: studyContentSchema.optional().nullable(),
 });
 
 const chapterInputSchema = z.object({

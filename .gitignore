@@ -12,3 +12,6 @@ data/uploads/*
 .DS_Store
 .vercel
 .env*
+
+# Draft previews (regenerable)
+data/study-drafts/**/*.html

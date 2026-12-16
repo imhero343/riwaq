@@ -107,6 +107,7 @@ async function ensureSchema() {
     `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "review_status" text DEFAULT 'pending' NOT NULL`,
     `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "reviewed_by" integer REFERENCES "users"("id") ON DELETE SET NULL`,
     `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "reviewed_at" timestamp`,
+    `ALTER TABLE "study_topics" ADD COLUMN IF NOT EXISTS "study_content" jsonb`,
     `CREATE TABLE IF NOT EXISTS "reviewer_assignments" (
       "id" serial PRIMARY KEY NOT NULL,
       "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,

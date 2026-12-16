@@ -16,7 +16,7 @@ function renderInlineBold(text: string): React.ReactNode[] {
 
 /**
  * Lightweight, zero-dependency RTL/LTR Markdown renderer
- * tailored for scholarly explanations (headings, bullet/numbered lists, bold, quotes, paragraphs).
+ * tailored for scholarly explanations (headings, bullet/numbered lists, tables, bold, quotes, paragraphs).
  */
 export function MarkdownContent({
   content,
@@ -81,6 +81,58 @@ export function MarkdownContent({
       continue;
     }
 
+    // Pipe table: | a | b |  then  |---|---|  then rows
+    if (line.startsWith("|")) {
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(
+          lines[i]
+            .trim()
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map((c) => c.trim())
+        );
+        i++;
+      }
+      const isSep = (r: string[]) => r.every((c) => /^:?-{2,}:?$/.test(c) || c === "");
+      const head = rows.length > 1 && isSep(rows[1]) ? rows[0] : null;
+      const body = head ? rows.slice(2) : rows.filter((r) => !isSep(r));
+      blocks.push(
+        <div key={`t-${i}`} className="overflow-x-auto -mx-1 px-1">
+          <table className="w-full text-[0.9em] border-collapse">
+            {head && (
+              <thead>
+                <tr>
+                  {head.map((c, ci) => (
+                    <th
+                      key={ci}
+                      className="border border-[var(--border-soft)] px-2.5 py-1.5 text-start font-bold"
+                      style={{ backgroundColor: "var(--gold-soft)" }}
+                    >
+                      {renderInlineBold(c)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {body.map((r, ri) => (
+                <tr key={ri}>
+                  {r.map((c, ci) => (
+                    <td key={ci} className="border border-[var(--border-soft)] px-2.5 py-1.5 align-top leading-relaxed">
+                      {renderInlineBold(c)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
     // Bullet list
     if (/^[-*•]\s+/.test(line)) {
       const items: string[] = [];
@@ -142,6 +194,7 @@ export function MarkdownContent({
       lines[i].trim() !== "" &&
       !lines[i].trim().startsWith("#") &&
       !lines[i].trim().startsWith("> ") &&
+      !lines[i].trim().startsWith("|") &&
       !/^[-*•]\s+/.test(lines[i].trim()) &&
       !/^\d+[.)]\s+/.test(lines[i].trim())
     ) {

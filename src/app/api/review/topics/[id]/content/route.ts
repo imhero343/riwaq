@@ -37,6 +37,7 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
         explanation: d.explanation,
         keyPoints: d.keyPoints,
         terms: d.terms,
+        ...(d.content !== undefined ? { studyContent: d.content } : {}),
         contentLocked: true,
         reviewStatus: "pending",
         reviewedBy: null,

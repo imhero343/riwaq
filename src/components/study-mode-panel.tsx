@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
 import { ReportErrorDialog } from "./report-error-dialog";
+import { StudyContentView } from "./study-content-view";
+import type { StudyContent } from "@/lib/study-content";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
 import {
   RiwaqVideoPlayer,
@@ -49,6 +51,8 @@ export interface StudyTopicView {
   originalText: string | null;
   summary: string | null;
   explanation: string;
+  /** Paragraph-by-paragraph content; when set it replaces the flat fields below. */
+  content?: StudyContent | null;
   /** Set when a teacher approved this topic: their name, or "" if unnamed. */
   reviewedBy?: string;
   keyPoints: string[];
@@ -1183,6 +1187,10 @@ export function StudyModePanel({
                 );
               })()}
 
+              {selectedTopic.content ? (
+                <StudyContentView content={selectedTopic.content} dir={contentDir} fontScaleClass={fontScaleClass} />
+              ) : (
+              <>
               {/* Classical original text */}
               {selectedTopic.originalText && (
                 <blockquote
@@ -1262,6 +1270,8 @@ export function StudyModePanel({
                     ))}
                   </dl>
                 </details>
+              )}
+              </>
               )}
 
               {/* Footer: exams + prev / next */}

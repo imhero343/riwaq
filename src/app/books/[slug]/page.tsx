@@ -240,6 +240,7 @@ export default async function BookDetailPage({
         originalText: tp.originalText,
         summary: tp.summary,
         explanation: tp.explanation,
+        content: tp.studyContent ?? null,
         reviewedBy:
           tp.language === "ar"
             ? review.approvedIds.get(tp.id)

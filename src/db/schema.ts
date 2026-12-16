@@ -1,3 +1,4 @@
+import type { StudyContent } from "../lib/study-content";
 import {
   pgTable,
   serial,
@@ -266,6 +267,8 @@ export const studyTopics = pgTable(
       .$type<Array<{ term: string; definition: string }>>()
       .notNull()
       .default([]),
+    // Paragraph-by-paragraph study content (see src/lib/study-content.ts); null for older packages.
+    studyContent: jsonb("study_content").$type<StudyContent>(),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

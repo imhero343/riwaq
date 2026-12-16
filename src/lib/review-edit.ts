@@ -3,6 +3,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { books, type QuizQuestionPayload } from "@/db/schema";
+import { studyContentSchema } from "@/lib/study-content";
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -14,6 +15,7 @@ export const topicContentSchema = z.object({
   keyPoints: z.array(text(2000).min(1)).max(50),
   terms: z.array(z.object({ term: text(300).min(1), definition: text(3000).min(1) })).max(80),
   resolveNoteIds: z.array(z.number().int()).max(200).optional(),
+  content: studyContentSchema.nullable().optional(),
 });
 
 const nonEmpty = z.array(text(1000).min(1));

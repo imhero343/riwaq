@@ -21,6 +21,7 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { QuestionEditor, TopicEditor } from "@/components/review/content-editors";
 import type { BookReviewData, ReviewNoteView, ReviewQuestion, ReviewTopic } from "@/lib/review-data";
 import type { ReviewStatus } from "@/lib/review";
+import type { StudyContent } from "@/lib/study-content";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -64,7 +65,8 @@ function splitBlocks(md: string): string[] {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const blocks: string[] = [];
   let list: string[] = [];
-  const isList = (l: string) => /^(\s*[-*•]\s+|\s*\d+[.)]\s+)/.test(l);
+  // Lists and tables stay together as one block.
+  const isList = (l: string) => /^(\s*[-*•]\s+|\s*\d+[.)]\s+|\s*\|)/.test(l);
   for (const raw of lines) {
     if (!raw.trim()) {
       if (list.length) blocks.push(list.join("\n"));
@@ -349,6 +351,10 @@ export function ReviewWorkspace({
                   </div>
                 </header>
 
+                {topic.content ? (
+                  <ContentReview content={topic.content} notes={topicNotes} onComment={openComposer} />
+                ) : (
+                  <>
                 {topic.originalText && (
                   <Section title="المتن">
                     <Commentable text={topic.originalText} notes={topicNotes} where="المتن" onComment={openComposer}>
@@ -405,6 +411,8 @@ export function ReviewWorkspace({
                       ))}
                     </div>
                   </Section>
+                )}
+                  </>
                 )}
               </article>
 
@@ -825,6 +833,129 @@ function QuestionsBlock({
         })}
       </ol>
     </section>
+  );
+}
+
+
+/** Review view for paragraph-by-paragraph content: every piece is commentable. */
+function ContentReview({
+  content,
+  notes,
+  onComment,
+}: {
+  content: StudyContent;
+  notes: ReviewNoteView[];
+  onComment: (t: { questionId: number | null; quote: string; where: string }) => void;
+}) {
+  const blocks = (md: string, where: string) =>
+    splitBlocks(md).map((block, i) => (
+      <Commentable key={i} text={block} notes={notes} where={`${where} — ${i + 1}`} onComment={onComment}>
+        <MarkdownContent content={block} dir="rtl" />
+      </Commentable>
+    ));
+  return (
+    <>
+      {content.matn && (
+        <Section title="المتن">
+          <Commentable text={content.matn} notes={notes} where="المتن" onComment={onComment}>
+            <p className="font-classical text-lg leading-loose">«{content.matn}»</p>
+          </Commentable>
+        </Section>
+      )}
+      {content.matn_explanation && (
+        <Section title="المعنى الإجمالي">
+          <div className="space-y-1 text-[15px] leading-8">{blocks(content.matn_explanation, "المعنى الإجمالي")}</div>
+        </Section>
+      )}
+      {content.segments.map((seg, n) => {
+        const where = `الفقرة ${n + 1}`;
+        return (
+          <section key={n} className="space-y-2 pt-4 border-t border-dashed border-[var(--border-soft)]">
+            <h3 className="text-xs font-bold text-[var(--gold-dark)]">{where}</h3>
+            <Commentable text={seg.text} notes={notes} where={`${where} — نص الكتاب`} onComment={onComment}>
+              <p className="font-classical text-[17px] leading-loose border-s-2 border-[var(--gold)] ps-3">
+                <span className="block text-[10px] font-sans font-bold text-[var(--gold-dark)]">نص الكتاب</span>
+                {seg.text}
+              </p>
+            </Commentable>
+            <div className="space-y-1 text-[15px] leading-8">{blocks(seg.explanation, `${where} — الشرح`)}</div>
+            {seg.examples.map((ex, k) => (
+              <Commentable key={`e${k}`} text={`${ex.text} ${ex.note}`} notes={notes} where={`${where} — مثال ${k + 1}`} onComment={onComment}>
+                <p className="text-sm leading-relaxed">
+                  💡 <span className="font-classical font-bold">{ex.text}</span>
+                  {ex.note && <span className="text-[var(--text-muted)]"> — {ex.note}</span>}
+                </p>
+              </Commentable>
+            ))}
+            {seg.i3rab.map((x, k) => (
+              <Commentable key={`i${k}`} text={`${x.word}: ${x.analysis}`} notes={notes} where={`${where} — إعراب «${x.word}»`} onComment={onComment}>
+                <p className="text-sm leading-relaxed">
+                  <strong>إعراب {x.word}:</strong> <span className="text-[var(--text-muted)]">{x.analysis}</span>
+                </p>
+              </Commentable>
+            ))}
+            {seg.note && (
+              <Commentable text={seg.note} notes={notes} where={`${where} — تنبيه`} onComment={onComment}>
+                <p className="text-sm leading-relaxed bg-amber-500/10 rounded-lg px-2 py-1">⚠️ {seg.note}</p>
+              </Commentable>
+            )}
+          </section>
+        );
+      })}
+      {content.summary && (
+        <Section title="الخلاصة">
+          <div className="space-y-1 text-sm">{blocks(content.summary, "الخلاصة")}</div>
+        </Section>
+      )}
+      {content.pitfalls.length > 0 && (
+        <Section title="أخطاء شائعة">
+          {content.pitfalls.map((p, i) => (
+            <Commentable key={i} text={p} notes={notes} where={`أخطاء شائعة — ${i + 1}`} onComment={onComment}>
+              <p className="text-sm leading-relaxed">• {p}</p>
+            </Commentable>
+          ))}
+        </Section>
+      )}
+      {content.terms.length > 0 && (
+        <Section title="المصطلحات">
+          {content.terms.map((t, i) => (
+            <Commentable key={i} text={`${t.term}: ${t.definition}`} notes={notes} where={`المصطلح «${t.term}»`} onComment={onComment}>
+              <p className="text-sm leading-relaxed">
+                <strong>{t.term}:</strong> <span className="text-[var(--text-muted)]">{t.definition}</span>
+                {t.example && <span className="text-[var(--text-muted)]"> (مثال: {t.example})</span>}
+              </p>
+            </Commentable>
+          ))}
+        </Section>
+      )}
+      {content.exercise && (
+        <Section title={content.exercise.source || "التمرين"}>
+          {content.exercise.items.map((it, i) => (
+            <Commentable key={i} text={`${it.sentence} ${it.answer}`} notes={notes} where={`التمرين — ${i + 1}`} onComment={onComment}>
+              <p className="text-sm leading-relaxed">
+                <span className="font-classical font-bold">{it.sentence}</span>
+                <br />
+                <span className="text-[var(--text-muted)]">الحل: {it.answer.replace(/\*\*/g, "")}</span>
+              </p>
+            </Commentable>
+          ))}
+        </Section>
+      )}
+      {content.book_questions.length > 0 && (
+        <Section title="أسئلة الكتاب وأجوبتها">
+          {content.book_questions.map((bq, i) => (
+            <Commentable key={i} text={`${bq.q} ${bq.a}`} notes={notes} where={`أسئلة الكتاب — ${i + 1}`} onComment={onComment}>
+              <p className="text-sm leading-relaxed">
+                <strong>{bq.q}</strong>
+                <br />
+                <span className="text-[var(--text-muted)]">{bq.a.replace(/\*\*/g, "")}</span>
+              </p>
+            </Commentable>
+          ))}
+        </Section>
+      )}
+      {content.source_note && <p className="text-[11px] text-[var(--text-muted)]">مصدر النص: {content.source_note}</p>}
+    </>
   );
 }
 

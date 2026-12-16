@@ -191,6 +191,7 @@ export async function importStudyPackageToBook(
           explanation: tp.explanation.trim(),
           keyPoints: tp.key_points ?? [],
           terms: tp.terms ?? [],
+          studyContent: tp.content ?? null,
         };
         let topicId: number;
         const existingTp = tpByKey.get(tKey);

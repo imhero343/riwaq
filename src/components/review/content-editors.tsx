@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, X } from "lucide-react";
 import type { ReviewNoteView, ReviewQuestion, ReviewTopic } from "@/lib/review-data";
+import type { StudyContent } from "@/lib/study-content";
 
 /* ------------------------------------------------------------------ shared */
 
@@ -115,6 +116,7 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
   const [explanation, setExplanation] = useState(topic.explanation);
   const [keyPoints, setKeyPoints] = useState<string[]>(topic.keyPoints);
   const [terms, setTerms] = useState(topic.terms);
+  const [content, setContent] = useState<StudyContent | null>(topic.content);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,6 +131,7 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
       keyPoints: keyPoints.map((k) => k.trim()).filter(Boolean),
       terms: terms.map((t) => ({ term: t.term.trim(), definition: t.definition.trim() })).filter((t) => t.term && t.definition),
       resolveNoteIds: [...checked],
+      ...(content ? { content: { ...content, matn: originalText.trim() || null, matn_explanation: explanation } } : {}),
     });
     setSaving(false);
     if (err) return setError(err);
@@ -153,8 +156,26 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
       </label>
       <label className="block">
         <Label>الشرح (يدعم Markdown: **غامق**، - قائمة، سطر فارغ بين الفقرات)</Label>
-        <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={16} className={`${field} leading-7`} />
+        <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={content ? 6 : 16} className={`${field} leading-7`} />
       </label>
+
+      {content && (
+        <div className="space-y-3">
+          <Label>الفقرات (نص الكتاب ثم شرحه)</Label>
+          {content.segments.map((seg, i) => {
+            const set = (patch: Partial<StudyContent["segments"][number]>) =>
+              setContent((c) => (c ? { ...c, segments: c.segments.map((x, j) => (j === i ? { ...x, ...patch } : x)) } : c));
+            return (
+              <div key={i} className="rounded-xl border border-[var(--border-soft)] p-3 space-y-2">
+                <div className="text-[11px] font-bold text-[var(--gold-dark)]">الفقرة {i + 1}</div>
+                <textarea value={seg.text} onChange={(e) => set({ text: e.target.value })} rows={4} className={`${field} font-classical text-base`} aria-label={`نص الكتاب — الفقرة ${i + 1}`} />
+                <textarea value={seg.explanation} onChange={(e) => set({ explanation: e.target.value })} rows={8} className={`${field} leading-7`} aria-label={`شرح الفقرة ${i + 1}`} />
+                <input value={seg.note ?? ""} onChange={(e) => set({ note: e.target.value || null })} placeholder="تنبيه (اختياري)" className={field} />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div>
         <Label>النقاط الرئيسية</Label>

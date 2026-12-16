@@ -12,6 +12,7 @@ import {
   users,
   type QuizQuestionPayload,
 } from "@/db/schema";
+import type { StudyContent } from "@/lib/study-content";
 import { getFileUrl } from "@/lib/files";
 import type { ReviewStatus } from "@/lib/review";
 
@@ -105,6 +106,7 @@ export interface ReviewTopic {
   explanation: string;
   keyPoints: string[];
   terms: Array<{ term: string; definition: string }>;
+  content: StudyContent | null;
   reviewStatus: ReviewStatus;
   reviewedByName: string | null;
   reviewedAt: string | null;
@@ -206,6 +208,7 @@ export async function getBookReviewData(bookId: number): Promise<BookReviewData 
           explanation: t.explanation,
           keyPoints: t.keyPoints ?? [],
           terms: t.terms ?? [],
+          content: t.studyContent ?? null,
           reviewStatus: (t.reviewStatus as ReviewStatus) ?? "pending",
           reviewedByName: t.reviewedBy ? reviewerNames.get(t.reviewedBy) ?? null : null,
           reviewedAt: t.reviewedAt ? t.reviewedAt.toISOString() : null,
