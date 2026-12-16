@@ -675,3 +675,10 @@ export type Scholar = typeof scholars.$inferSelect;
 export type BookTeacher = typeof bookTeachers.$inferSelect;
 export type LessonVideo = typeof lessonVideos.$inferSelect;
 export type LessonAudio = typeof lessonAudios.$inferSelect;
+
+/** Small key/value store for site-wide settings edited in the dashboard (contact details, …). */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull().default({}),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

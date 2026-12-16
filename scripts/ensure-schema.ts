@@ -143,6 +143,11 @@ async function ensureSchema() {
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "stage_node_id" integer REFERENCES "curriculum_nodes"("id") ON DELETE SET NULL`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "study_book_ids" jsonb DEFAULT '[]'::jsonb NOT NULL`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "teacher_status" text`,
+    `CREATE TABLE IF NOT EXISTS "site_settings" (
+      "key" text PRIMARY KEY NOT NULL,
+      "value" jsonb DEFAULT '{}'::jsonb NOT NULL,
+      "updated_at" timestamp DEFAULT now() NOT NULL
+    )`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

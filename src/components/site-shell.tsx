@@ -8,7 +8,10 @@ import {
   FolderDown,
   GitBranch,
   Home,
+  Info,
   Menu,
+  MessageCircle,
+  Phone,
   Search,
   Settings,
   UserRound,
@@ -20,6 +23,8 @@ import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { useI18n } from "./i18n-provider";
 import { ACCOUNT_MESSAGES } from "@/lib/account-i18n";
+import { ABOUT_MESSAGES } from "@/lib/about-i18n";
+import { telHref, whatsappHref, type ContactInfo } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 import {
   listOfflineMedia,
@@ -29,15 +34,18 @@ import {
 export function SiteShell({
   children,
   account = null,
+  contact,
 }: {
   children: React.ReactNode;
   /** The signed-in user, if any; admin links only show for staff. */
   account?: { name: string; isStaff: boolean } | null;
+  contact?: ContactInfo;
 }) {
   const showAdminLinks = Boolean(account?.isStaff);
   const pathname = usePathname();
   const { t, locale } = useI18n();
   const accountT = ACCOUNT_MESSAGES[locale];
+  const aboutT = ABOUT_MESSAGES[locale];
   const accountHref = account ? "/account" : "/login";
   const accountLabel = account ? accountT.account : accountT.login;
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -65,6 +73,7 @@ export function SiteShell({
     ...primaryNav,
     { href: "/downloads", label: t.nav.downloads, icon: FolderDown },
     { href: "/search", label: t.nav.search, icon: Search },
+    { href: "/about", label: aboutT.aboutLink, icon: Info },
   ];
 
   const isActive = (href: string) =>
@@ -204,7 +213,36 @@ export function SiteShell({
                     {t.footer.searchLink}
                   </Link>
                 </li>
+                <li>
+                  <Link href="/about" className="hover:text-white transition">
+                    {aboutT.aboutLink}
+                  </Link>
+                </li>
               </ul>
+              {(contact?.whatsapp || contact?.phone) && (
+                <div className="pt-2 flex flex-wrap gap-2">
+                  {contact.whatsapp && (
+                    <a
+                      href={whatsappHref(contact.whatsapp)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden />
+                      {aboutT.whatsapp}
+                    </a>
+                  )}
+                  {contact.phone && (
+                    <a
+                      href={telHref(contact.phone)}
+                      className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                    >
+                      <Phone className="w-3.5 h-3.5" aria-hidden />
+                      {aboutT.call}
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {showAdminLinks && (

@@ -4,6 +4,7 @@ import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { SiteShell } from "@/components/site-shell";
 import { getCurrentUser } from "@/lib/auth";
+import { getContactInfo } from "@/lib/site-settings";
 import { PwaManager } from "@/components/pwa-manager";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -108,7 +109,7 @@ export default async function RootLayout({
       <body className="antialiased">
         <NavigationProgress />
         <I18nProvider initialLocale={locale}>
-          <SiteShell account={account}>{children}</SiteShell>
+          <SiteShell account={account} contact={await getContactInfo()}>{children}</SiteShell>
           <PwaManager />
         </I18nProvider>
       </body>

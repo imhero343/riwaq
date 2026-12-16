@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UserRound } from "lucide-react";
-import { COUNTRY_BY_CODE, safeNext } from "@/lib/student";
+import { MessageCircle, Phone, UserRound } from "lucide-react";
+import { ABOUT_MESSAGES } from "@/lib/about-i18n";
+import { telHref, whatsappHref } from "@/lib/contact";
+import { COUNTRY_BY_CODE, normalizePhone, safeNext } from "@/lib/student";
 import {
   CityField,
   CountryField,
@@ -51,8 +53,9 @@ async function post(url: string, body: unknown): Promise<string | null> {
   }
 }
 
-export function LoginForm({ next }: { next?: string }) {
-  const { a } = useAccountT();
+export function LoginForm({ next, contact }: { next?: string; contact?: { whatsapp: string; phone: string } }) {
+  const { a, locale } = useAccountT();
+  const about = ABOUT_MESSAGES[locale];
   const router = useRouter();
   const [dial, setDial] = useState("+964");
   const [phone, setPhone] = useState("");
@@ -91,6 +94,27 @@ export function LoginForm({ next }: { next?: string }) {
       <details className="rounded-2xl riwaq-pill-soft px-4 py-3 text-xs">
         <summary className="cursor-pointer font-semibold text-[var(--text-main)]">{a.forgotTitle}</summary>
         <p className="mt-2 text-[var(--text-muted)] leading-relaxed">{a.forgotBody}</p>
+        {(contact?.whatsapp || contact?.phone) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {contact.whatsapp && (
+              <a
+                href={whatsappHref(contact.whatsapp, about.forgotMessage(phone ? normalizePhone(phone, dial) ?? `${dial} ${phone}` : ""))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 px-4 rounded-2xl bg-[#1FA855] text-white text-xs font-bold inline-flex items-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4" aria-hidden />
+                {about.forgotWhatsapp}
+              </a>
+            )}
+            {contact.phone && (
+              <a href={telHref(contact.phone)} className="h-10 px-4 rounded-2xl riwaq-pill text-xs font-bold inline-flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[var(--gold-dark)]" aria-hidden />
+                {about.call}
+              </a>
+            )}
+          </div>
+        )}
       </details>
       <p className="text-center text-sm text-[var(--text-muted)]">
         {a.noAccount}{" "}
