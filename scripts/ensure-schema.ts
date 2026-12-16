@@ -148,6 +148,19 @@ async function ensureSchema() {
       "value" jsonb DEFAULT '{}'::jsonb NOT NULL,
       "updated_at" timestamp DEFAULT now() NOT NULL
     )`,
+    `CREATE SEQUENCE IF NOT EXISTS "annotations_seq"`,
+    `CREATE TABLE IF NOT EXISTS "annotations" (
+      "user_id" integer NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+      "id" text NOT NULL,
+      "volume_id" integer NOT NULL REFERENCES "book_volumes"("id") ON DELETE CASCADE,
+      "page" integer NOT NULL,
+      "data" jsonb NOT NULL,
+      "updated_at" bigint NOT NULL,
+      "deleted" boolean DEFAULT false NOT NULL,
+      "seq" bigint DEFAULT nextval('annotations_seq') NOT NULL,
+      PRIMARY KEY ("user_id", "id")
+    )`,
+    `CREATE INDEX IF NOT EXISTS "annotations_user_volume_seq_idx" ON "annotations" ("user_id", "volume_id", "seq")`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

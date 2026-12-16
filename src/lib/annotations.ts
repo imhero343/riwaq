@@ -123,25 +123,56 @@ function docKey(userId: number, volumeId: number) {
   return `${userId}:${volumeId}`;
 }
 
-export async function loadLocalAnnotations(userId: number, volumeId: number): Promise<AnnotationMap> {
+/** What a device keeps per (user, volume): the items, the sync cursor, and ids not yet sent. */
+export interface LocalAnnotationDoc {
+  items: AnnotationMap;
+  cursor: number;
+  dirty: string[];
+}
+
+export async function loadLocalAnnotations(userId: number, volumeId: number): Promise<LocalAnnotationDoc> {
   try {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
       const req = db.transaction(STORE, "readonly").objectStore(STORE).get(docKey(userId, volumeId));
-      req.onsuccess = () => resolve((req.result as { items?: AnnotationMap } | undefined)?.items ?? {});
+      req.onsuccess = () => {
+        const r = req.result as Partial<LocalAnnotationDoc> | undefined;
+        const items = r?.items ?? {};
+        // Records saved before sync existed have no cursor: treat all their items as unsent.
+        const dirty = r?.dirty ?? (r && r.cursor === undefined ? Object.keys(items) : []);
+        resolve({ items, cursor: r?.cursor ?? 0, dirty });
+      };
       req.onerror = () => reject(req.error);
     });
   } catch {
-    return {};
+    return { items: {}, cursor: 0, dirty: [] };
   }
 }
 
-export async function saveLocalAnnotations(userId: number, volumeId: number, items: AnnotationMap): Promise<void> {
+export async function saveLocalAnnotations(userId: number, volumeId: number, doc: LocalAnnotationDoc): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put({ items, savedAt: Date.now() }, docKey(userId, volumeId));
+    tx.objectStore(STORE).put({ ...doc, savedAt: Date.now() }, docKey(userId, volumeId));
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
+}
+
+export interface SyncResult {
+  items: AnnotationItem[];
+  cursor: number;
+  more: boolean;
+}
+
+/** Sends changed items and returns what changed on the server since `since`. */
+export async function syncAnnotations(volumeId: number, since: number, items: AnnotationItem[]): Promise<SyncResult> {
+  const res = await fetch("/api/annotations/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ volumeId, since, items }),
+    keepalive: items.length < 50,
+  });
+  if (!res.ok) throw Object.assign(new Error(`sync ${res.status}`), { status: res.status });
+  return res.json();
 }

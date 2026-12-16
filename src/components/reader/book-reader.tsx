@@ -5,6 +5,9 @@ import Link from "next/link";
 import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
   ArrowRight,
+  Cloud,
+  CloudOff,
+  CloudUpload,
   Eraser,
   Hand,
   Highlighter,
@@ -27,6 +30,8 @@ import {
   PEN_COLORS,
 
   loadLocalAnnotations,
+  mergeAnnotations,
+  syncAnnotations,
   newId,
   saveLocalAnnotations,
   type AnnotationItem,
@@ -90,6 +95,7 @@ export function BookReader({
   const [hintShown, setHintShown] = useState(false);
   const [undoStack, setUndoStack] = useState<UndoEntry[][]>([]);
   const [redoStack, setRedoStack] = useState<UndoEntry[][]>([]);
+  const [syncState, setSyncState] = useState<"idle" | "syncing" | "synced" | "offline">("idle");
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
@@ -146,31 +152,128 @@ export function BookReader({
     };
   }, [volume.pdfUrl, attempt]);
 
-  // ---- Load / save annotations (on this device) ---------------------------
+  // ---- Load / save annotations: device first, then the account ------------
+  // Edits land in `items` at once and are saved on the device; ids not yet sent to the
+  // account are kept in `dirty` (also saved), so nothing is lost offline or on a crash.
+  const dirtyRef = useRef(new Set<string>());
+  const cursorRef = useRef(0);
+  const syncingRef = useRef(false);
+  const syncAgainRef = useRef(false);
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userRef = useRef(user);
+  userRef.current = user;
+
+  const persist = useCallback(() => {
+    const u = userRef.current;
+    if (!u) return;
+    saveLocalAnnotations(u.id, volume.id, {
+      items: itemsRef.current,
+      cursor: cursorRef.current,
+      dirty: [...dirtyRef.current],
+    }).catch((err) => console.error("save failed", err));
+  }, [volume.id]);
+
+  const runSync = useCallback(async () => {
+    if (!userRef.current) return;
+    if (syncingRef.current) {
+      syncAgainRef.current = true;
+      return;
+    }
+    syncingRef.current = true;
+    setSyncState("syncing");
+    try {
+      for (let round = 0; round < 50; round++) {
+        const ids = [...dirtyRef.current].slice(0, 500);
+        const sent = ids.map((id) => itemsRef.current[id]).filter(Boolean);
+        const res = await syncAnnotations(volume.id, cursorRef.current, sent);
+        // Only clear an id if it wasn't edited again while the request was in flight.
+        for (const it of sent) {
+          if (itemsRef.current[it.id]?.updatedAt === it.updatedAt) dirtyRef.current.delete(it.id);
+        }
+        cursorRef.current = res.cursor;
+        if (res.items.length) {
+          const remote = Object.fromEntries(res.items.map((i) => [i.id, i]));
+          const merged = mergeAnnotations(itemsRef.current, remote);
+          itemsRef.current = merged;
+          setItems(merged);
+        }
+        if (!res.more && dirtyRef.current.size === 0) break;
+        if (!res.more && ids.length === 0) break;
+      }
+      setSyncState(dirtyRef.current.size ? "offline" : "synced");
+    } catch (err) {
+      console.warn("annotation sync failed", err);
+      setSyncState("offline");
+    } finally {
+      syncingRef.current = false;
+      persist();
+      if (syncAgainRef.current) {
+        syncAgainRef.current = false;
+        void runSync();
+      }
+    }
+  }, [volume.id, persist]);
+
+  const scheduleSync = useCallback(
+    (delay = 1500) => {
+      if (syncTimer.current) clearTimeout(syncTimer.current);
+      syncTimer.current = setTimeout(() => void runSync(), delay);
+    },
+    [runSync]
+  );
+
   useEffect(() => {
     setLoaded(false);
     setItems({});
     setUndoStack([]);
     setRedoStack([]);
+    dirtyRef.current = new Set();
+    cursorRef.current = 0;
+    setSyncState("idle");
     if (!user) return;
     let cancelled = false;
-    loadLocalAnnotations(user.id, volume.id).then((m) => {
+    loadLocalAnnotations(user.id, volume.id).then((doc) => {
       if (cancelled) return;
-      setItems(m);
+      itemsRef.current = doc.items;
+      setItems(doc.items);
+      dirtyRef.current = new Set(doc.dirty);
+      cursorRef.current = doc.cursor;
       setLoaded(true);
+      void runSync();
     });
     return () => {
       cancelled = true;
     };
+    // runSync is stable for a given volume.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, volume.id]);
 
+  // Save on the device shortly after each change.
   useEffect(() => {
     if (!user || !loaded) return;
-    const t = setTimeout(() => {
-      saveLocalAnnotations(user.id, volume.id, items).catch((err) => console.error("save failed", err));
-    }, 400);
+    const t = setTimeout(persist, 400);
     return () => clearTimeout(t);
-  }, [items, user, loaded, volume.id]);
+  }, [items, user, loaded, persist]);
+
+  // Retry when the connection comes back, when leaving the page, and every minute while unsent.
+  useEffect(() => {
+    if (!user) return;
+    const onOnline = () => void runSync();
+    const onHide = () => {
+      if (document.visibilityState === "hidden" && dirtyRef.current.size) void runSync();
+    };
+    const iv = setInterval(() => {
+      if (dirtyRef.current.size) void runSync();
+    }, 60_000);
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearInterval(iv);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onHide);
+      if (syncTimer.current) clearTimeout(syncTimer.current);
+    };
+  }, [user, runSync]);
 
   // ---- Layout: width, initial page, current page ---------------------------
   useEffect(() => {
@@ -271,13 +374,19 @@ export function BookReader({
   }, []);
 
   // ---- Editing with undo / redo -------------------------------------------
-  const applyEntries = useCallback((entries: UndoEntry[]) => {
-    setItems((prev) => {
-      const next = { ...prev };
-      for (const e of entries) next[e.after.id] = e.after;
-      return next;
-    });
-  }, []);
+  const applyEntries = useCallback(
+    (entries: UndoEntry[]) => {
+      const next = { ...itemsRef.current };
+      for (const e of entries) {
+        next[e.after.id] = e.after;
+        dirtyRef.current.add(e.after.id);
+      }
+      itemsRef.current = next;
+      setItems(next);
+      scheduleSync();
+    },
+    [scheduleSync]
+  );
 
   const commit = useCallback(
     (changed: AnnotationItem[]) => {
@@ -456,6 +565,22 @@ export function BookReader({
             <ZoomIn className="w-[18px] h-[18px]" aria-hidden />
           </button>
         </div>
+        {user && syncState !== "idle" && (
+          <span
+            className="w-8 h-9 flex items-center justify-center shrink-0"
+            title={syncState === "synced" ? r.synced : syncState === "syncing" ? r.syncing : r.offline}
+            aria-label={syncState === "synced" ? r.synced : syncState === "syncing" ? r.syncing : r.offline}
+            role="status"
+          >
+            {syncState === "synced" ? (
+              <Cloud className="w-[18px] h-[18px] text-emerald-600" aria-hidden />
+            ) : syncState === "syncing" ? (
+              <CloudUpload className="w-[18px] h-[18px] text-[var(--gold)] animate-pulse" aria-hidden />
+            ) : (
+              <CloudOff className="w-[18px] h-[18px] text-[var(--text-muted)]" aria-hidden />
+            )}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => setNotesOpen(true)}

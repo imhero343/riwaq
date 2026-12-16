@@ -10,9 +10,10 @@ import {
   jsonb,
   index,
   uniqueIndex,
+  primaryKey,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -682,3 +683,30 @@ export const siteSettings = pgTable("site_settings", {
   value: jsonb("value").notNull().default({}),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+/**
+ * Students' PDF annotations, one row per item (stroke or note), synced from devices.
+ * `updatedAt` is the device's edit time (newest edit wins); `seq` is a server counter
+ * so each device can ask for "what changed since my last sync".
+ */
+export const annotations = pgTable(
+  "annotations",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    id: text("id").notNull(),
+    volumeId: integer("volume_id")
+      .notNull()
+      .references(() => bookVolumes.id, { onDelete: "cascade" }),
+    page: integer("page").notNull(),
+    data: jsonb("data").notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+    deleted: boolean("deleted").notNull().default(false),
+    seq: bigint("seq", { mode: "number" }).notNull().default(sql`nextval('annotations_seq')`),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.id] }),
+    index("annotations_user_volume_seq_idx").on(table.userId, table.volumeId, table.seq),
+  ]
+);
