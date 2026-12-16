@@ -17,6 +17,7 @@ export const getContactInfo = unstable_cache(
       return EMPTY_CONTACT;
     }
   },
-  ["contact-info"],
-  { tags: [SITE_SETTINGS_TAG] }
+  ["contact-info-v2"],
+  // Saving in the dashboard refreshes at once; the hour is a safety net for direct DB edits.
+  { tags: [SITE_SETTINGS_TAG], revalidate: 3600 }
 );

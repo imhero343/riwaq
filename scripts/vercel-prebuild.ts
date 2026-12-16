@@ -18,6 +18,7 @@ if (env !== "production") {
 
 const steps = [
   "tsx scripts/ensure-schema.ts",
+  "tsx scripts/seed-contact.ts",
   "tsx src/db/seed.ts",
   "tsx scripts/sync-hawza-catalog.ts",
   "tsx scripts/sync-scholars.ts",
