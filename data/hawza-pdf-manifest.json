@@ -631,5 +631,155 @@
         "pageCount": 559
       }
     ]
+  },
+  "shadha-al-arf": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/shadha-al-arf.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/shadha-al-arf-v1.pdf",
+        "pdfSizeBytes": 14479868,
+        "pageCount": 263
+      }
+    ]
+  },
+  "mabadi-al-arabiyya": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/mabadi-al-arabiyya.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mabadi-al-arabiyya-v1.pdf",
+        "pdfSizeBytes": 5577412,
+        "pageCount": 148
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mabadi-al-arabiyya-v2.pdf",
+        "pdfSizeBytes": 8741189,
+        "pageCount": 233
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mabadi-al-arabiyya-v3.pdf",
+        "pdfSizeBytes": 7882307,
+        "pageCount": 236
+      },
+      {
+        "volumeNumber": 4,
+        "title": "الجزء الرابع",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mabadi-al-arabiyya-v4.pdf",
+        "pdfSizeBytes": 18681871,
+        "pageCount": 439
+      }
+    ]
+  },
+  "al-hadaiq-al-nadiyya": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-hadaiq-al-nadiyya.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-hadaiq-al-nadiyya-v1-r2.pdf",
+        "pdfSizeBytes": 72220768,
+        "pageCount": 592
+      }
+    ]
+  },
+  "hashiyat-mulla-abdullah": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/hashiyat-mulla-abdullah.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/hashiyat-mulla-abdullah-v1.pdf",
+        "pdfSizeBytes": 11700522,
+        "pageCount": 406
+      }
+    ]
+  },
+  "minhaj-al-salihin-sistani": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/minhaj-al-salihin-sistani.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول (الطبعة المصححة 1445هـ)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/minhaj-al-salihin-sistani-v1.pdf",
+        "pdfSizeBytes": 3357267,
+        "pageCount": 520
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني (الطبعة المصححة 1445هـ)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/minhaj-al-salihin-sistani-v2.pdf",
+        "pdfSizeBytes": 3374666,
+        "pageCount": 516
+      },
+      {
+        "volumeNumber": 3,
+        "title": "الجزء الثالث (الطبعة المصححة 1445هـ)",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/minhaj-al-salihin-sistani-v3.pdf",
+        "pdfSizeBytes": 2457618,
+        "pageCount": 356
+      }
+    ]
+  },
+  "al-mukhtasar-al-nafi": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/al-mukhtasar-al-nafi.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/al-mukhtasar-al-nafi-v1.pdf",
+        "pdfSizeBytes": 14141515,
+        "pageCount": 503
+      }
+    ]
+  },
+  "mabadi-usul-al-fiqh-fadli": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/mabadi-usul-al-fiqh-fadli.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/mabadi-usul-al-fiqh-fadli-v1.pdf",
+        "pdfSizeBytes": 3846317,
+        "pageCount": 142
+      }
+    ]
+  },
+  "bidayat-al-maarif-al-ilahiyya": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/bidayat-al-maarif-al-ilahiyya.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/bidayat-al-maarif-al-ilahiyya-v1-r2.pdf",
+        "pdfSizeBytes": 31036818,
+        "pageCount": 332
+      },
+      {
+        "volumeNumber": 2,
+        "title": "الجزء الثاني",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/bidayat-al-maarif-al-ilahiyya-v2-r2.pdf",
+        "pdfSizeBytes": 28809476,
+        "pageCount": 304
+      }
+    ]
+  },
+  "ulum-al-quran-al-hakim": {
+    "coverUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/covers/ulum-al-quran-al-hakim.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://1wkqvfdc6wja3txt.public.blob.vercel-storage.com/books/ulum-al-quran-al-hakim-v1.pdf",
+        "pdfSizeBytes": 17375106,
+        "pageCount": 544
+      }
+    ]
   }
 }

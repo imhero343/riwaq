@@ -507,6 +507,177 @@ const EXTRA_BOOKS: Array<{
       },
     },
   },
+  {
+    slug: "shadha-al-arf",
+    title: "شذا العرف في فن الصرف",
+    author: "الشيخ أحمد بن محمد الحملاوي",
+    description: "متن تعليمي واضح في علم الصرف: الأبنية والميزان والاشتقاق والإعلال والإبدال، يُدرس في مرحلة المقدمات.",
+    scienceSlug: "sarf",
+    translations: {
+      fa: {
+        title: "شذا العرف فی فن الصرف",
+        author: "شیخ احمد بن محمد حملاوی",
+        description: "متن آموزشی روشن در علم صرف: ابنیه، میزان، اشتقاق، اعلال و ابدال؛ در دوره مقدمات تدریس می‌شود.",
+      },
+      en: {
+        title: "Shadha al-'Arf fi Fann al-Sarf",
+        author: "Sheikh Ahmad al-Hamlawi",
+        description: "Clear teaching text on Arabic morphology: patterns, the scale, derivation and phonological change.",
+      },
+    },
+  },
+  {
+    slug: "mabadi-al-arabiyya",
+    title: "مبادئ العربية في الصرف والنحو",
+    author: "المعلم رشيد الشرتوني",
+    description: "سلسلة متدرجة في أربعة أجزاء تبني قواعد الصرف والنحو للمبتدئ خطوة خطوة مع التمارين.",
+    scienceSlug: "nahw",
+    translations: {
+      fa: {
+        title: "مبادئ العربیة فی الصرف والنحو",
+        author: "رشید شرتونی",
+        description: "مجموعه‌ای چهارجلدی و تدریجی که قواعد صرف و نحو را گام‌به‌گام همراه با تمرین آموزش می‌دهد.",
+      },
+      en: {
+        title: "Mabadi' al-'Arabiyya (Principles of Arabic)",
+        author: "Rashid al-Shartuni",
+        description: "Graded four-part series building Arabic morphology and syntax step by step, with exercises.",
+      },
+    },
+  },
+  {
+    slug: "al-hadaiq-al-nadiyya",
+    title: "الحدائق الندية في شرح الفوائد الصمدية",
+    author: "السيد علي خان المدني الشيرازي",
+    description: "شرح موسّع على «الصمدية» في النحو للشيخ البهائي، من كتب النحو المعتمدة في حوزة قم.",
+    scienceSlug: "nahw",
+    translations: {
+      fa: {
+        title: "الحدائق الندیة فی شرح الفوائد الصمدیة",
+        author: "سید علی‌خان مدنی شیرازی",
+        description: "شرح مفصل «صمدیه» شیخ بهائی در نحو؛ از کتاب‌های نحوی رایج در حوزه قم.",
+      },
+      en: {
+        title: "Al-Hada'iq al-Nadiyya (Commentary on al-Samadiyya)",
+        author: "Sayyid Ali Khan al-Madani",
+        description: "Extensive commentary on Shaykh Baha'i's al-Samadiyya in Arabic grammar, taught in the Qom seminary.",
+      },
+    },
+  },
+  {
+    slug: "hashiyat-mulla-abdullah",
+    title: "الحاشية على تهذيب المنطق (حاشية ملا عبد الله)",
+    author: "المولى عبد الله اليزدي",
+    description: "أشهر حواشي «تهذيب المنطق» للتفتازاني، كتاب المنطق الكلاسيكي في الحوزات.",
+    scienceSlug: "mantiq",
+    translations: {
+      fa: {
+        title: "حاشیه ملا عبدالله بر تهذیب المنطق",
+        author: "ملا عبدالله یزدی",
+        description: "مشهورترین حاشیه بر «تهذیب المنطق» تفتازانی؛ کتاب کلاسیک منطق در حوزه‌ها.",
+      },
+      en: {
+        title: "Hashiyat Mulla 'Abd Allah (on Tahdhib al-Mantiq)",
+        author: "Mulla Abd Allah al-Yazdi",
+        description: "The best-known gloss on al-Taftazani's Tahdhib al-Mantiq, the classic seminary logic text.",
+      },
+    },
+  },
+  {
+    slug: "minhaj-al-salihin-sistani",
+    title: "منهاج الصالحين",
+    author: "السيد علي الحسيني السيستاني",
+    description: "الرسالة العملية الجامعة للعبادات والمعاملات، وأول كتاب فقهي يدرسه الطالب في حوزة النجف.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: {
+        title: "منهاج الصالحین",
+        author: "سید علی حسینی سیستانی",
+        description: "رساله عملیه جامع عبادات و معاملات؛ نخستین کتاب فقهی طلبه در حوزه نجف.",
+      },
+      en: {
+        title: "Minhaj al-Salihin",
+        author: "Sayyid Ali al-Husseini al-Sistani",
+        description: "Comprehensive manual of rulings on worship and transactions; the first fiqh text in the Najaf seminary.",
+      },
+    },
+  },
+  {
+    slug: "al-mukhtasar-al-nafi",
+    title: "المختصر النافع في فقه الإمامية",
+    author: "المحقق الحلي نجم الدين جعفر بن الحسن",
+    description: "مختصر المحقق الحلي لكتابه «شرائع الإسلام»، متن فقهي مركّز في أبواب الفقه كلها.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: {
+        title: "المختصر النافع فی فقه الامامیة",
+        author: "محقق حلی",
+        description: "خلاصه محقق حلی از «شرائع الاسلام»؛ متن فقهی فشرده در همه ابواب فقه.",
+      },
+      en: {
+        title: "Al-Mukhtasar al-Nafi'",
+        author: "Al-Muhaqqiq al-Hilli",
+        description: "Al-Muhaqqiq al-Hilli's own abridgement of Shara'i' al-Islam: a concise text across all chapters of fiqh.",
+      },
+    },
+  },
+  {
+    slug: "mabadi-usul-al-fiqh-fadli",
+    title: "مبادئ أصول الفقه",
+    author: "الدكتور الشيخ عبد الهادي الفضلي",
+    description: "مدخل مبسّط إلى علم أصول الفقه للمرحلة الدراسية الأولى، قبل الحلقات وأصول المظفر.",
+    scienceSlug: "usul",
+    translations: {
+      fa: {
+        title: "مبادئ اصول الفقه",
+        author: "دکتر شیخ عبدالهادی فضلی",
+        description: "درآمدی ساده به علم اصول فقه برای مرحله نخست، پیش از حلقات و اصول مظفر.",
+      },
+      en: {
+        title: "Mabadi' Usul al-Fiqh",
+        author: "Dr. Sheikh Abd al-Hadi al-Fadli",
+        description: "Simple first-stage introduction to legal theory, before al-Sadr's Halaqat and al-Muzaffar's Usul.",
+      },
+    },
+  },
+  {
+    slug: "bidayat-al-maarif-al-ilahiyya",
+    title: "بداية المعارف الإلهية في شرح عقائد الإمامية",
+    author: "السيد محسن الخرازي",
+    description: "شرح استدلالي على «عقائد الإمامية» للشيخ المظفر في أصول الدين الخمسة، يُدرس في حوزة قم.",
+    scienceSlug: "aqaid",
+    translations: {
+      fa: {
+        title: "بدایة المعارف الالهیة فی شرح عقائد الامامیة",
+        author: "سید محسن خرازی",
+        description: "شرح استدلالی «عقائد الامامیه» مظفر در اصول دین؛ متن درسی حوزه قم.",
+      },
+      en: {
+        title: "Bidayat al-Ma'arif al-Ilahiyya",
+        author: "Sayyid Muhsin al-Kharrazi",
+        description: "Reasoned commentary on al-Muzaffar's 'Aqa'id al-Imamiyya covering the five roots of religion.",
+      },
+    },
+  },
+  {
+    slug: "ulum-al-quran-al-hakim",
+    title: "علوم القرآن",
+    author: "السيد محمد باقر الحكيم",
+    description: "كتاب منهجي في علوم القرآن: الوحي والنزول والقراءات والإعجاز والنسخ والمحكم والمتشابه والتفسير.",
+    scienceSlug: "tafsir",
+    translations: {
+      fa: {
+        title: "علوم القرآن",
+        author: "سید محمدباقر حکیم",
+        description: "کتاب درسی علوم قرآن: وحی، نزول، قرائات، اعجاز، نسخ، محکم و متشابه و تفسیر.",
+      },
+      en: {
+        title: "'Ulum al-Qur'an (Sciences of the Qur'an)",
+        author: "Sayyid Muhammad Baqir al-Hakim",
+        description: "Systematic textbook on Qur'anic sciences: revelation, readings, inimitability, abrogation and exegesis.",
+      },
+    },
+  },
 ];
 
 // Additional Qom Payah nodes (Payah 4–10 + Bahth Kharij) to complete Qom's full 10-year system
@@ -673,6 +844,20 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   { nodeSlug: "qom-paya-10", bookSlug: "al-tamhid-fi-ulum-al-quran", term: "علوم القرآن" },
   { nodeSlug: "qom-paya-10", bookSlug: "al-bayan-fi-tafsir-al-quran", term: "تفسير" },
   { nodeSlug: "qom-bahth-kharij", bookSlug: "al-urwa-al-wuthqa", term: "فقه خارج" },
+  // Added Dec 2026: commonly studied books that were missing
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "mabadi-al-arabiyya", term: "نحو وصرف" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "minhaj-al-salihin-sistani", term: "فقه (الرسالة العملية)" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "shadha-al-arf", term: "صرف" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "hashiyat-mulla-abdullah", term: "منطق" },
+  { nodeSlug: "najaf-muqaddimat-2", bookSlug: "al-mukhtasar-al-nafi", term: "فقه" },
+  { nodeSlug: "najaf-muqaddimat-4", bookSlug: "mabadi-usul-al-fiqh-fadli", term: "أصول تمهيدي" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "ulum-al-quran-al-hakim", term: "علوم قرآن" },
+  { nodeSlug: "qom-paya-1", bookSlug: "mabadi-al-arabiyya", term: "نحو وصرف" },
+  { nodeSlug: "qom-paya-2", bookSlug: "al-hadaiq-al-nadiyya", term: "نحو (الصمدية)" },
+  { nodeSlug: "qom-paya-2", bookSlug: "hashiyat-mulla-abdullah", term: "منطق" },
+  { nodeSlug: "qom-paya-3", bookSlug: "bidayat-al-maarif-al-ilahiyya", term: "عقائد" },
+  { nodeSlug: "qom-paya-3", bookSlug: "al-mukhtasar-al-nafi", term: "فقه" },
+  { nodeSlug: "qom-paya-10", bookSlug: "ulum-al-quran-al-hakim", term: "علوم القرآن" },
 ];
 
 async function syncCatalog() {

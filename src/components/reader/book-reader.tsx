@@ -50,6 +50,8 @@ export interface ReaderVolume {
   id: number;
   title: string;
   pdfUrl: string;
+  /** File size, when known: lets the reader fetch only the parts it needs. */
+  pdfSizeBytes?: number | null;
 }
 
 interface UndoEntry {
@@ -147,16 +149,65 @@ export function BookReader({
       try {
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
-        const task = pdfjs.getDocument({
-          url: volume.pdfUrl,
+        const common = {
           cMapUrl: "/pdfjs/cmaps/",
           cMapPacked: true,
           standardFontDataUrl: "/pdfjs/standard_fonts/",
-        });
-        task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
-          if (total) setProgress(Math.min(99, Math.round((loaded / total) * 100)));
         };
-        doc = await task.promise;
+        // Files on another origin (Vercel Blob) don't expose "Accept-Ranges" to the page, so pdf.js
+        // would download the whole book before showing a page. With a known size we fetch the
+        // byte ranges ourselves (a plain "bytes=a-b" range needs no CORS preflight).
+        const crossOrigin = new URL(volume.pdfUrl, window.location.href).origin !== window.location.origin;
+        const size = volume.pdfSizeBytes ?? 0;
+
+        const openWhole = () => {
+          const task = pdfjs.getDocument({ ...common, url: volume.pdfUrl });
+          task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+            if (total) setProgress(Math.min(99, Math.round((loaded / total) * 100)));
+          };
+          return task.promise;
+        };
+
+        const openRanged = async () => {
+          const transport = new pdfjs.PDFDataRangeTransport(size, null);
+          let failRange: (err: unknown) => void = () => {};
+          const failed = new Promise<never>((_, reject) => (failRange = reject));
+          failed.catch(() => {}); // later failures (once open) are only logged
+          transport.requestDataRange = (begin: number, end: number) => {
+            fetch(volume.pdfUrl, { headers: { Range: `bytes=${begin}-${end - 1}` } })
+              .then(async (res) => {
+                if (!res.ok) throw new Error(`range ${res.status}`);
+                const data = new Uint8Array(await res.arrayBuffer());
+                // A server that ignores Range sends the whole file (200): hand it over from byte 0.
+                transport.onDataRange(res.status === 206 ? begin : 0, data);
+              })
+              .catch((err) => {
+                console.error("pdf range failed", err);
+                failRange(err);
+              });
+          };
+          const task = pdfjs.getDocument({ ...common, range: transport, length: size, disableAutoFetch: true, rangeChunkSize: 256 * 1024 });
+          transport.transportReady();
+          try {
+            return await Promise.race([task.promise, failed]);
+          } catch (err) {
+            void task.destroy();
+            throw err;
+          }
+        };
+
+        if (crossOrigin && size > 0) {
+          try {
+            doc = await openRanged();
+          } catch (err) {
+            // Wrong size on record, or ranges blocked: fall back to downloading the whole file.
+            console.warn("ranged open failed, loading the whole file", err);
+            if (cancelled) return;
+            doc = await openWhole();
+          }
+        } else {
+          doc = await openWhole();
+        }
         if (cancelled) {
           doc.destroy();
           return;

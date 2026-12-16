@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
-    "totalBooks": 38,
+    "totalBooks": 47,
     "completedBooks": 28,
-    "remainingBooks": 10
+    "remainingBooks": 19
   },
   "books": [
     {
@@ -657,6 +657,96 @@
       "title": "الروضة البهية في شرح اللمعة الدمشقية",
       "volumes": 10,
       "pages": 4410,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 38,
+      "slug": "shadha-al-arf",
+      "title": "شذا العرف في فن الصرف",
+      "volumes": 1,
+      "pages": 263,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 39,
+      "slug": "mabadi-al-arabiyya",
+      "title": "مبادئ العربية في الصرف والنحو",
+      "volumes": 4,
+      "pages": 1056,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 40,
+      "slug": "al-hadaiq-al-nadiyya",
+      "title": "الحدائق الندية في شرح الفوائد الصمدية",
+      "volumes": 1,
+      "pages": 592,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 41,
+      "slug": "hashiyat-mulla-abdullah",
+      "title": "الحاشية على تهذيب المنطق (حاشية ملا عبد الله)",
+      "volumes": 1,
+      "pages": 406,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 42,
+      "slug": "minhaj-al-salihin-sistani",
+      "title": "منهاج الصالحين",
+      "volumes": 3,
+      "pages": 1392,
+      "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 43,
+      "slug": "al-mukhtasar-al-nafi",
+      "title": "المختصر النافع في فقه الإمامية",
+      "volumes": 1,
+      "pages": 503,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 44,
+      "slug": "mabadi-usul-al-fiqh-fadli",
+      "title": "مبادئ أصول الفقه",
+      "volumes": 1,
+      "pages": 142,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 45,
+      "slug": "bidayat-al-maarif-al-ilahiyya",
+      "title": "بداية المعارف الإلهية في شرح عقائد الإمامية",
+      "volumes": 2,
+      "pages": 636,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 8,
+      "order": 46,
+      "slug": "ulum-al-quran-al-hakim",
+      "title": "علوم القرآن",
+      "volumes": 1,
+      "pages": 544,
       "mode": "apple-ocr",
       "status": "pending"
     }

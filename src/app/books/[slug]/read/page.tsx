@@ -38,12 +38,12 @@ export default async function ReadPage({
   if (!book) notFound();
 
   const vols = await db
-    .select({ id: bookVolumes.id, title: bookVolumes.title, pdfPath: bookVolumes.pdfPath })
+    .select({ id: bookVolumes.id, title: bookVolumes.title, pdfPath: bookVolumes.pdfPath, pdfSizeBytes: bookVolumes.pdfSizeBytes })
     .from(bookVolumes)
     .where(eq(bookVolumes.bookId, book.id))
     .orderBy(asc(bookVolumes.sortOrder), asc(bookVolumes.volumeNumber), asc(bookVolumes.id));
   const volumes = vols
-    .map((v) => ({ id: v.id, title: v.title, pdfUrl: getFileUrl(v.pdfPath) ?? "" }))
+    .map((v) => ({ id: v.id, title: v.title, pdfUrl: getFileUrl(v.pdfPath) ?? "", pdfSizeBytes: v.pdfSizeBytes }))
     .filter((v) => v.pdfUrl);
   if (!volumes.length) notFound();
 
