@@ -131,6 +131,18 @@ async function ensureSchema() {
     )`,
     `CREATE INDEX IF NOT EXISTS "review_notes_book_idx" ON "review_notes" ("book_id")`,
     `CREATE INDEX IF NOT EXISTS "review_notes_topic_idx" ON "review_notes" ("topic_id")`,
+    // Student accounts: phone sign-in (no email) and profile.
+    `ALTER TABLE "users" ALTER COLUMN "email" DROP NOT NULL`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phone" text`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "users_phone_unique" ON "users" ("phone")`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "gender" text`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "country" text`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "city" text`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "hawza_node_id" integer REFERENCES "curriculum_nodes"("id") ON DELETE SET NULL`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "hawza_other" text`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "stage_node_id" integer REFERENCES "curriculum_nodes"("id") ON DELETE SET NULL`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "study_book_ids" jsonb DEFAULT '[]'::jsonb NOT NULL`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "teacher_status" text`,
     `CREATE TABLE IF NOT EXISTS "login_attempts" (
       "key" text PRIMARY KEY NOT NULL,
       "failures" integer DEFAULT 0 NOT NULL,

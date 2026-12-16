@@ -17,9 +17,25 @@ import { relations } from "drizzle-orm";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  // Staff sign in by email; students sign in by phone and have no email.
+  email: text("email").unique(),
+  phone: text("phone").unique(), // normalized "+9647701234567"
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("admin"), // 'admin' | 'editor' | 'reviewer' | 'student'
+  // Student profile (all null for staff).
+  gender: text("gender"), // 'male' | 'female'
+  country: text("country"), // ISO code from the list, or a written name
+  city: text("city"),
+  hawzaNodeId: integer("hawza_node_id").references((): AnyPgColumn => curriculumNodes.id, {
+    onDelete: "set null",
+  }),
+  hawzaOther: text("hawza_other"), // written in when the seminary is not on the site
+  stageNodeId: integer("stage_node_id").references((): AnyPgColumn => curriculumNodes.id, {
+    onDelete: "set null",
+  }),
+  studyBookIds: jsonb("study_book_ids").$type<number[]>().notNull().default([]),
+  // null | 'pending' | 'approved' | 'rejected' — "I'm a teacher" request reviewed by the admin.
+  teacherStatus: text("teacher_status"),
   // Optional link to the public scholar page (used for the "reviewed by" badge).
   scholarId: integer("scholar_id").references((): AnyPgColumn => scholars.id, {
     onDelete: "set null",

@@ -65,3 +65,26 @@ export function getClientIp(headers: Headers): string {
   if (forwarded) return forwarded.split(",")[0]!.trim();
   return headers.get("x-real-ip") ?? "unknown";
 }
+
+/**
+ * Generic fixed-window counter (shares the login_attempts table).
+ * Records one hit for `key` and returns true while the key is still under `max` hits in the window.
+ */
+export async function takeRateLimit(key: string, max: number, windowMinutes: number): Promise<boolean> {
+  try {
+    const { rows } = await pool.query<{ failures: number }>(
+      `INSERT INTO login_attempts (key, failures, window_start) VALUES ($1, 1, now())
+       ON CONFLICT (key) DO UPDATE SET
+         failures = CASE WHEN login_attempts.window_start <= now() - ($2 || ' minutes')::interval
+                         THEN 1 ELSE login_attempts.failures + 1 END,
+         window_start = CASE WHEN login_attempts.window_start <= now() - ($2 || ' minutes')::interval
+                             THEN now() ELSE login_attempts.window_start END
+       RETURNING failures`,
+      [key, String(windowMinutes)]
+    );
+    return (rows[0]?.failures ?? 0) <= max;
+  } catch (err) {
+    console.error("rate-limit failed:", err);
+    return true;
+  }
+}

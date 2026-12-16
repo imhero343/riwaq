@@ -34,6 +34,7 @@ export default async function AdminReviewersPage() {
     <ReviewersManager
       reviewers={reviewers.map((r) => ({
         ...r,
+        email: r.email ?? "",
         bookIds: assignments.filter((a) => a.userId === r.id).map((a) => a.bookId),
       }))}
       books={studyBooks}

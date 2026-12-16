@@ -12,8 +12,7 @@ import {
   Plus,
   Users,
   ClipboardCheck,
-  MessageSquareWarning,
-} from "lucide-react";
+  MessageSquareWarning, GraduationCap } from "lucide-react";
 import { RiwaqLogo } from "@/components/riwaq-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -37,6 +36,7 @@ export function AdminShell({
     { href: "/admin/books", label: t.admin.navBooks, icon: BookOpen, exact: false },
     { href: "/admin/scholars", label: "المؤلفون والأساتذة", icon: Users, exact: false },
     { href: "/admin/taxonomy", label: t.admin.navSciences, icon: Layers, exact: false },
+    { href: "/admin/students", label: "الطلاب", icon: GraduationCap, exact: false },
     { href: "/admin/reviewers", label: "مراجعة الأساتذة", icon: ClipboardCheck, exact: false },
     { href: "/admin/notes", label: "ملاحظات المراجعة", icon: MessageSquareWarning, exact: false },
   ];

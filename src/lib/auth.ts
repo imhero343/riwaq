@@ -67,6 +67,7 @@ export async function getCurrentUser() {
         id: users.id,
         name: users.name,
         email: users.email,
+        phone: users.phone,
         role: users.role,
       },
     })
@@ -84,4 +85,16 @@ export async function getCurrentAdmin() {
     return null;
   }
   return user;
+}
+
+/** Sign the user out of every device (e.g. after a password change). */
+export async function destroyAllSessions(userId: number, keepToken?: string): Promise<void> {
+  const rows = await db.select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, userId));
+  for (const r of rows) {
+    if (r.id !== keepToken) await db.delete(sessions).where(eq(sessions.id, r.id));
+  }
+}
+
+export async function getSessionToken(): Promise<string | undefined> {
+  return (await cookies()).get(SESSION_COOKIE_NAME)?.value;
 }

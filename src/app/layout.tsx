@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { SiteShell } from "@/components/site-shell";
+import { getCurrentUser } from "@/lib/auth";
 import { PwaManager } from "@/components/pwa-manager";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -88,7 +89,10 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getServerLocale();
   // Cheap presence check (no DB hit): admin links are only a convenience, /admin still checks auth.
+  // Only look the user up when a session cookie exists (most visitors have none).
   const hasSession = Boolean((await cookies()).get("riwaq_session")?.value);
+  const me = hasSession ? await getCurrentUser().catch(() => null) : null;
+  const account = me ? { name: me.name, isStaff: me.role === "admin" || me.role === "editor" } : null;
   const dir = getLocaleDir(locale);
 
   return (
@@ -104,7 +108,7 @@ export default async function RootLayout({
       <body className="antialiased">
         <NavigationProgress />
         <I18nProvider initialLocale={locale}>
-          <SiteShell showAdminLinks={hasSession}>{children}</SiteShell>
+          <SiteShell account={account}>{children}</SiteShell>
           <PwaManager />
         </I18nProvider>
       </body>

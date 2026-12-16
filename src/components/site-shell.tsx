@@ -11,6 +11,7 @@ import {
   Menu,
   Search,
   Settings,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { RiwaqLogo } from "./riwaq-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { useI18n } from "./i18n-provider";
+import { ACCOUNT_MESSAGES } from "@/lib/account-i18n";
 import { cn } from "@/lib/utils";
 import {
   listOfflineMedia,
@@ -26,14 +28,18 @@ import {
 
 export function SiteShell({
   children,
-  showAdminLinks = false,
+  account = null,
 }: {
   children: React.ReactNode;
-  /** Only true when the visitor has a session cookie; keeps admin links away from students. */
-  showAdminLinks?: boolean;
+  /** The signed-in user, if any; admin links only show for staff. */
+  account?: { name: string; isStaff: boolean } | null;
 }) {
+  const showAdminLinks = Boolean(account?.isStaff);
   const pathname = usePathname();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const accountT = ACCOUNT_MESSAGES[locale];
+  const accountHref = account ? "/account" : "/login";
+  const accountLabel = account ? accountT.account : accountT.login;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [downloadsCount, setDownloadsCount] = useState(0);
 
@@ -111,6 +117,27 @@ export function SiteShell({
               )}
             >
               <Search className="w-[18px] h-[18px]" aria-hidden />
+            </Link>
+            <Link
+              href={accountHref}
+              aria-label={accountLabel}
+              title={account ? account.name : accountLabel}
+              className={cn(
+                "flex h-10 rounded-2xl items-center justify-center gap-2 riwaq-pill hover:border-[var(--gold)] transition",
+                account ? "w-10" : "px-3 text-sm font-semibold",
+                (isActive("/account") || isActive("/login") || isActive("/register")) && "border-[var(--gold)] text-[var(--gold-dark)]"
+              )}
+            >
+              {account ? (
+                <span className="text-sm font-bold text-[var(--gold-dark)]" aria-hidden>
+                  {account.name.trim().charAt(0)}
+                </span>
+              ) : (
+                <>
+                  <UserRound className="w-[18px] h-[18px]" aria-hidden />
+                  <span className="hidden sm:inline">{accountLabel}</span>
+                </>
+              )}
             </Link>
             {/* On phones these live in the "more" drawer to keep the header to logo + search */}
             <div className="hidden md:flex items-center gap-2">
@@ -233,6 +260,20 @@ export function SiteShell({
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              <Link
+                href={accountHref}
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-2xl px-4 py-3 flex items-center gap-3 riwaq-pill-soft hover:border-[var(--gold)] transition"
+              >
+                <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-[var(--gold-soft)] text-[var(--gold-dark)] font-bold shrink-0">
+                  {account ? account.name.trim().charAt(0) : <UserRound className="w-4 h-4" aria-hidden />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold truncate">{account ? account.name : accountLabel}</span>
+                  {account && <span className="block text-[11px] text-[var(--text-muted)]">{accountT.account}</span>}
+                </span>
+              </Link>
 
               <div className="space-y-2.5">
                 {navItems.map((item) => {
