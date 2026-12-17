@@ -11,6 +11,7 @@ import { CityField, CountryField, Field, FormError, GenderField, PasswordField, 
 import { useAccountT } from "./use-account-t";
 import { useClassesT } from "./use-classes-t";
 import {
+  AdminCard,
   JoinedClassesCard,
   ManagerCard,
   ReviewerCard,
@@ -142,8 +143,19 @@ export function AccountView({
   const { c } = useClassesT();
   const router = useRouter();
   const roleLabel =
-    role === "teacher" ? c.roleTeacher : role === "reviewer" ? c.roleReviewer : role === "manager" ? c.roleManager : null;
-  const teaches = role === "teacher" || role === "reviewer";
+    role === "teacher"
+      ? c.roleTeacher
+      : role === "reviewer"
+        ? c.roleReviewer
+        : role === "manager"
+          ? c.roleManager
+          : role === "admin"
+            ? c.roleAdmin
+            : role === "editor"
+              ? c.roleEditor
+              : null;
+  const staffRole = role === "admin" || role === "editor";
+  const teaches = role === "teacher" || role === "reviewer" || staffRole;
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -219,6 +231,7 @@ export function AccountView({
         </a>
       )}
 
+      {staffRole && <AdminCard />}
       {role === "manager" && institutionName && <ManagerCard institutionName={institutionName} />}
       {role === "reviewer" && <ReviewerCard />}
       {teaches && <TeachingCard classes={teacherClasses} />}

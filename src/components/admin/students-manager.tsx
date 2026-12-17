@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, KeyRound, ShieldCheck, Trash2, X } from "lucide-react";
-import { MEMBER_ROLES, ROLE_LABELS, type MemberRole } from "@/lib/roles";
+import { ASSIGNABLE_ROLES, ROLE_LABELS, isStaffRole, type AssignableRole } from "@/lib/roles";
 
 interface StudentRow {
   id: number;
@@ -21,11 +21,13 @@ interface StudentRow {
   createdAt: string;
 }
 
-const ROLE_HINTS: Record<MemberRole, string> = {
+const ROLE_HINTS: Record<AssignableRole, string> = {
   student: "يقرأ ويؤشّر وينضم إلى الصفوف.",
   teacher: "ينشئ صفوفاً وينشر تأشيراته لطلابها أو في صفحة الكتاب.",
   reviewer: "أستاذ، ويراجع أيضاً محتوى الكتب المسندة إليه.",
   manager: "يرى أساتذة مؤسسته ويطلب إضافة أستاذ أو حذفه.",
+  editor: "يدخل لوحة التحكم ويعدّل الكتب والشجرة والمحتوى، بدون إدارة الحسابات والإعدادات.",
+  admin: "صلاحية كاملة: الحسابات وكلمات المرور والكتب والإعدادات. أعطها لمن تثق به فقط.",
 };
 
 async function call(url: string, method: "PATCH" | "DELETE", body?: unknown): Promise<string | null> {
@@ -46,14 +48,17 @@ async function call(url: string, method: "PATCH" | "DELETE", body?: unknown): Pr
 export function StudentsManager({
   students,
   institutions,
+  meId,
 }: {
   students: StudentRow[];
   institutions: Array<{ id: number; name: string }>;
+  /** The signed-in admin: their own role can't be changed here. */
+  meId: number;
 }) {
   const router = useRouter();
   const [resetFor, setResetFor] = useState<StudentRow | null>(null);
   const [roleFor, setRoleFor] = useState<StudentRow | null>(null);
-  const [roleValue, setRoleValue] = useState<MemberRole>("student");
+  const [roleValue, setRoleValue] = useState<AssignableRole>("student");
   const [institutionValue, setInstitutionValue] = useState<number | null>(null);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -123,11 +128,12 @@ export function StudentsManager({
                   </button>
                 </>
               )}
+              {s.id !== meId && (
               <button
                 type="button"
                 onClick={() => {
                   setRoleFor(s);
-                  setRoleValue((MEMBER_ROLES as readonly string[]).includes(s.role) ? (s.role as MemberRole) : "student");
+                  setRoleValue((ASSIGNABLE_ROLES as readonly string[]).includes(s.role) ? (s.role as AssignableRole) : "student");
                   setInstitutionValue(s.institutionId);
                   setMessage(null);
                 }}
@@ -135,6 +141,7 @@ export function StudentsManager({
               >
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden /> الصلاحية
               </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -146,6 +153,7 @@ export function StudentsManager({
               >
                 <KeyRound className="w-3.5 h-3.5" aria-hidden /> تغيير كلمة المرور
               </button>
+              {!isStaffRole(s.role) && s.id !== meId && (
               <button
                 type="button"
                 disabled={busy}
@@ -159,6 +167,7 @@ export function StudentsManager({
               >
                 <Trash2 className="w-4 h-4" aria-hidden />
               </button>
+              )}
             </div>
           </li>
         ))}
@@ -176,11 +185,18 @@ export function StudentsManager({
                 setMessage("اختر المؤسسة التي يديرها");
                 return;
               }
+              if (
+                roleValue === "admin" &&
+                roleFor.role !== "admin" &&
+                !window.confirm(`منح «${roleFor.name}» صلاحية مشرف كاملة؟ سيتمكن من إدارة كل الحسابات والإعدادات.`)
+              ) {
+                return;
+              }
               const ok = await run(
                 () =>
                   call(`/api/admin/students/${roleFor.id}`, "PATCH", {
                     role: roleValue,
-                    institutionId: roleValue === "student" ? null : institutionValue,
+                    institutionId: roleValue === "student" || isStaffRole(roleValue) ? null : institutionValue,
                   }),
                 `صار ${roleFor.name}: ${ROLE_LABELS[roleValue]}`
               );
@@ -190,7 +206,7 @@ export function StudentsManager({
             <h2 className="font-bold">صلاحية {roleFor.name}</h2>
             <fieldset className="space-y-2">
               <legend className="sr-only">نوع الحساب</legend>
-              {MEMBER_ROLES.map((r) => (
+              {ASSIGNABLE_ROLES.map((r) => (
                 <label
                   key={r}
                   className={`flex items-start gap-3 rounded-2xl p-3 border cursor-pointer ${
@@ -211,7 +227,7 @@ export function StudentsManager({
                 </label>
               ))}
             </fieldset>
-            {roleValue !== "student" && (
+            {roleValue !== "student" && !isStaffRole(roleValue) && (
               <label className="block space-y-1">
                 <span className="block text-xs font-semibold text-[var(--text-muted)]">
                   {roleValue === "manager" ? "المؤسسة التي يديرها" : "المؤسسة التي يدرّس فيها (اختياري)"}

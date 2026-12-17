@@ -12,6 +12,16 @@ export const ROLE_LABELS: Record<string, string> = {
   admin: "مشرف",
 };
 
+/** Staff roles the admin may also give to a site (phone) account. */
+export const STAFF_ROLES = ["editor", "admin"] as const;
+/** Every role the accounts page can assign. */
+export const ASSIGNABLE_ROLES = [...MEMBER_ROLES, ...STAFF_ROLES] as const;
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
+export function isAssignableRole(v: unknown): v is AssignableRole {
+  return typeof v === "string" && (ASSIGNABLE_ROLES as readonly string[]).includes(v);
+}
+
 export function isMemberRole(v: unknown): v is MemberRole {
   return typeof v === "string" && (MEMBER_ROLES as readonly string[]).includes(v);
 }

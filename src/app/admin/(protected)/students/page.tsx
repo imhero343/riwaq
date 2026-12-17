@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { curriculumNodes, institutions, users } from "@/db/schema";
-import { isMemberRole, MEMBER_ROLES, ROLE_LABELS } from "@/lib/roles";
+import { ASSIGNABLE_ROLES, isAssignableRole, ROLE_LABELS } from "@/lib/roles";
+import { getCurrentAdmin } from "@/lib/auth";
 import { countryName } from "@/lib/student";
 import { StudentsManager } from "@/components/admin/students-manager";
 
@@ -20,11 +21,12 @@ export default async function AdminStudentsPage({
   const q = sp.q?.trim() ?? "";
   const country = sp.country ?? "";
   const teacherPending = sp.teacher === "pending";
-  const role = isMemberRole(sp.role) ? sp.role : "";
+  const role = isAssignableRole(sp.role) ? sp.role : "";
   const institution = Number(sp.institution) || 0;
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const members = inArray(users.role, [...MEMBER_ROLES]);
+  // Site accounts (signed up with a phone), including ones made editor/admin here.
+  const members = and(inArray(users.role, [...ASSIGNABLE_ROLES]), isNotNull(users.phone)) as SQL;
   const conds: SQL[] = [role ? eq(users.role, role) : members];
   if (q) {
     const digits = q.replace(/[^\d]/g, "");
@@ -123,7 +125,7 @@ export default async function AdminStudentsPage({
       </div>
 
       <nav className="flex flex-wrap gap-2" aria-label="نوع الحساب">
-        {[["", "الكل"], ...MEMBER_ROLES.map((r) => [r, ROLE_LABELS[r]])].map(([value, label]) => {
+        {[["", "الكل"], ...ASSIGNABLE_ROLES.map((r) => [r, ROLE_LABELS[r]])].map(([value, label]) => {
           const active = role === value;
           const n = value ? (roleCount.get(value) ?? 0) : [...roleCount.values()].reduce((x, y) => x + y, 0);
           return (
@@ -165,6 +167,7 @@ export default async function AdminStudentsPage({
       </form>
 
       <StudentsManager
+        meId={(await getCurrentAdmin())?.id ?? 0}
         institutions={institutionRows}
         students={rows.map((r) => ({
           ...r,

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, ChevronLeft, ClipboardCheck, Plus, School, Users } from "lucide-react";
+import { Building2, ChevronLeft, ClipboardCheck, LayoutDashboard, Plus, School, Users } from "lucide-react";
 import { useClassesT } from "./use-classes-t";
 
 export interface JoinedClassData {
@@ -246,6 +246,18 @@ export function ReviewerCard() {
       <p className="text-xs text-[var(--text-muted)] leading-relaxed">{c.reviewBody}</p>
       <Link href="/review" className="inline-flex h-11 px-5 rounded-2xl bg-[var(--navy)] text-white text-sm font-bold items-center">
         {c.reviewArea}
+      </Link>
+    </Section>
+  );
+}
+
+export function AdminCard() {
+  const { c } = useClassesT();
+  return (
+    <Section title={c.adminArea} icon={LayoutDashboard}>
+      <p className="text-xs text-[var(--text-muted)] leading-relaxed">{c.adminBody}</p>
+      <Link href="/admin" className="inline-flex h-11 px-5 rounded-2xl bg-[var(--navy)] text-white text-sm font-bold items-center">
+        {c.adminArea}
       </Link>
     </Section>
   );

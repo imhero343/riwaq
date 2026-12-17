@@ -8,7 +8,7 @@ import { getServerLocale } from "@/lib/i18n-server";
 import { localizeBook, localizeNode } from "@/lib/i18n";
 import { buildHierarchyTree, flattenTreeForSelect } from "@/lib/tree";
 import { AccountView } from "@/components/account/account-view";
-import { isStaffRole, isTeacher } from "@/lib/roles";
+import { isTeacher } from "@/lib/roles";
 import { listJoinedClasses, listTeacherClasses } from "@/lib/classes";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +21,9 @@ export default async function AccountPage() {
 
   const [u] = await db.select().from(users).where(eq(users.id, me.id)).limit(1);
   if (!u) redirect("/login");
-  // Staff accounts (and old email-only reviewer accounts) have no student profile.
-  if (isStaffRole(u.role) || !u.phone) {
+  // Email-only accounts (the ADMIN_EMAIL admin, old reviewers) have no student profile.
+  // A site account made editor/admin keeps its profile, annotations and classes.
+  if (!u.phone) {
     return <AccountView staff={{ name: u.name, role: u.role }} />;
   }
 
