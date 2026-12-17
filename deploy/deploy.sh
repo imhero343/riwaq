@@ -6,7 +6,8 @@ as_riwaq() { sudo -u riwaq bash -c "set -a; . /etc/riwaq/riwaq.env; set +a; cd $
 
 as_riwaq "git pull --ff-only -q"
 echo "→ $(cd $APP && git log --oneline -1)"
-as_riwaq "npm ci --no-audit --no-fund >/dev/null"
+# build tools (tsx, typescript, tailwind) are devDependencies: NODE_ENV=production would skip them
+as_riwaq "npm ci --include=dev --no-audit --no-fund >/dev/null"
 
 # Same database steps as the Vercel prebuild (schema, seeds, catalog, links, study content).
 as_riwaq "VERCEL_ENV=production npx tsx scripts/vercel-prebuild.ts"
