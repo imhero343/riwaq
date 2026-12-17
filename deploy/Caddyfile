@@ -1,0 +1,42 @@
+# /etc/caddy/Caddyfile on the VPS.
+
+# The site.
+riwaqhawza.cloud {
+	encode zstd gzip
+	# Admin uploads (PDF, audio, video) up to 512 MB.
+	request_body {
+		max_size 512MB
+	}
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.riwaqhawza.cloud {
+	redir https://riwaqhawza.cloud{uri} permanent
+}
+
+# Book files, covers, audio and video.
+(files) {
+	root * /srv/riwaq-files
+	header {
+		Access-Control-Allow-Origin "*"
+		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+		Access-Control-Allow-Headers "Range, Content-Type"
+		Access-Control-Expose-Headers "Accept-Ranges, Content-Range, Content-Length, ETag"
+		Access-Control-Max-Age "86400"
+		Cache-Control "public, max-age=604800"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	@preflight method OPTIONS
+	respond @preflight 204
+	file_server
+}
+
+files.riwaqhawza.cloud {
+	import files
+}
+
+# Old temporary name: kept so links saved before the move keep working.
+files-191-45-6-64.sslip.io {
+	import files
+}

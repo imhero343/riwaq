@@ -1,0 +1,23 @@
+# /etc/systemd/system/riwaq.service — the Riwaq Next.js app on the VPS (behind Caddy).
+[Unit]
+Description=Riwaq (Next.js)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=riwaq
+Group=riwaq
+WorkingDirectory=/opt/riwaq/app
+EnvironmentFile=/etc/riwaq/riwaq.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=3
+# Keep the small VPS responsive if something leaks.
+MemoryMax=2G
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Deploy the latest main on the VPS: ssh riwaq-vps 'bash /opt/riwaq/app/deploy/deploy.sh'
+set -euo pipefail
+APP=/opt/riwaq/app
+as_riwaq() { sudo -u riwaq bash -c "set -a; . /etc/riwaq/riwaq.env; set +a; cd $APP && $1"; }
+
+as_riwaq "git pull --ff-only -q"
+echo "→ $(cd $APP && git log --oneline -1)"
+as_riwaq "npm ci --no-audit --no-fund >/dev/null"
+
+# Same database steps as the Vercel prebuild (schema, seeds, catalog, links, study content).
+as_riwaq "VERCEL_ENV=production npx tsx scripts/vercel-prebuild.ts"
+
+as_riwaq "NEXT_TELEMETRY_DISABLED=1 npx next build >/tmp/riwaq-build.log 2>&1" || { tail -40 /tmp/riwaq-build.log; exit 1; }
+systemctl restart riwaq
+for i in $(seq 1 30); do
+  if curl -fsS -o /dev/null http://127.0.0.1:3000/; then echo "✓ running"; exit 0; fi
+  sleep 2
+done
+echo "✗ the site did not answer after restart"; journalctl -u riwaq -n 30 --no-pager; exit 1

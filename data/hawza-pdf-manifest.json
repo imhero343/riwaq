@@ -29,14 +29,14 @@
       {
         "volumeNumber": 1,
         "title": "الجزء الأول",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-ibn-aqil-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-ibn-aqil-v1-r2.pdf",
         "pdfSizeBytes": 11793360,
         "pageCount": 297
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-ibn-aqil-v2-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-ibn-aqil-v2-r2.pdf",
         "pdfSizeBytes": 11888048,
         "pageCount": 297
       }
@@ -48,7 +48,7 @@
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً (الأجزاء 1–3)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/al-mantiq-al-muzaffar-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-mantiq-al-muzaffar-v1-r2.pdf",
         "pdfSizeBytes": 6455744,
         "pageCount": 688
       }
@@ -60,7 +60,7 @@
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً (تحقيق محيي الدين عبد الحميد)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-qatr-al-nada-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-qatr-al-nada-v1-r2.pdf",
         "pdfSizeBytes": 9037377,
         "pageCount": 655
       }
@@ -209,14 +209,14 @@
       {
         "volumeNumber": 1,
         "title": "الجزء الأول — الصرف",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/jami-al-muqaddimat-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/jami-al-muqaddimat-v1-r2.pdf",
         "pdfSizeBytes": 10799298,
         "pageCount": 610
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني — النحو والعوامل",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/jami-al-muqaddimat-v2-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/jami-al-muqaddimat-v2-r2.pdf",
         "pdfSizeBytes": 10693272,
         "pageCount": 608
       }
@@ -254,7 +254,7 @@
       {
         "volumeNumber": 3,
         "title": "الجزء الثالث — كتاب البيع (1)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/kitab-al-makasib-v3-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/kitab-al-makasib-v3-r2.pdf",
         "pdfSizeBytes": 5068316,
         "pageCount": 346
       },
@@ -368,7 +368,7 @@
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/al-hidaya-fi-al-nahw-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-hidaya-fi-al-nahw-v1-r2.pdf",
         "pdfSizeBytes": 3050808,
         "pageCount": 301
       }
@@ -540,7 +540,7 @@
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً (شرح النظام على شافية ابن الحاجب)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-nizam-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-nizam-v1-r2.pdf",
         "pdfSizeBytes": 42816201,
         "pageCount": 222
       }
@@ -633,238 +633,238 @@
     ]
   },
   "shadha-al-arf": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/shadha-al-arf.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/shadha-al-arf.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/shadha-al-arf-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/shadha-al-arf-v1.pdf",
         "pdfSizeBytes": 14479868,
         "pageCount": 263
       }
     ]
   },
   "mabadi-al-arabiyya": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/mabadi-al-arabiyya.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/mabadi-al-arabiyya.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الجزء الأول",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/mabadi-al-arabiyya-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mabadi-al-arabiyya-v1.pdf",
         "pdfSizeBytes": 5577412,
         "pageCount": 148
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/mabadi-al-arabiyya-v2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mabadi-al-arabiyya-v2.pdf",
         "pdfSizeBytes": 8741189,
         "pageCount": 233
       },
       {
         "volumeNumber": 3,
         "title": "الجزء الثالث",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/mabadi-al-arabiyya-v3.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mabadi-al-arabiyya-v3.pdf",
         "pdfSizeBytes": 7882307,
         "pageCount": 236
       },
       {
         "volumeNumber": 4,
         "title": "الجزء الرابع",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/mabadi-al-arabiyya-v4.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mabadi-al-arabiyya-v4.pdf",
         "pdfSizeBytes": 18681871,
         "pageCount": 439
       }
     ]
   },
   "al-hadaiq-al-nadiyya": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/al-hadaiq-al-nadiyya.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/al-hadaiq-al-nadiyya.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/al-hadaiq-al-nadiyya-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-hadaiq-al-nadiyya-v1-r2.pdf",
         "pdfSizeBytes": 72220768,
         "pageCount": 592
       }
     ]
   },
   "hashiyat-mulla-abdullah": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/hashiyat-mulla-abdullah.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/hashiyat-mulla-abdullah.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/hashiyat-mulla-abdullah-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/hashiyat-mulla-abdullah-v1.pdf",
         "pdfSizeBytes": 11700522,
         "pageCount": 406
       }
     ]
   },
   "minhaj-al-salihin-sistani": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/minhaj-al-salihin-sistani.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/minhaj-al-salihin-sistani.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الجزء الأول (الطبعة المصححة 1445هـ)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/minhaj-al-salihin-sistani-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/minhaj-al-salihin-sistani-v1.pdf",
         "pdfSizeBytes": 3357267,
         "pageCount": 520
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني (الطبعة المصححة 1445هـ)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/minhaj-al-salihin-sistani-v2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/minhaj-al-salihin-sistani-v2.pdf",
         "pdfSizeBytes": 3374666,
         "pageCount": 516
       },
       {
         "volumeNumber": 3,
         "title": "الجزء الثالث (الطبعة المصححة 1445هـ)",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/minhaj-al-salihin-sistani-v3.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/minhaj-al-salihin-sistani-v3.pdf",
         "pdfSizeBytes": 2457618,
         "pageCount": 356
       }
     ]
   },
   "al-mukhtasar-al-nafi": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/al-mukhtasar-al-nafi.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/al-mukhtasar-al-nafi.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/al-mukhtasar-al-nafi-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-mukhtasar-al-nafi-v1.pdf",
         "pdfSizeBytes": 14141515,
         "pageCount": 503
       }
     ]
   },
   "mabadi-usul-al-fiqh-fadli": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/mabadi-usul-al-fiqh-fadli.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/mabadi-usul-al-fiqh-fadli.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/mabadi-usul-al-fiqh-fadli-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mabadi-usul-al-fiqh-fadli-v1.pdf",
         "pdfSizeBytes": 3846317,
         "pageCount": 142
       }
     ]
   },
   "bidayat-al-maarif-al-ilahiyya": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/bidayat-al-maarif-al-ilahiyya.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/bidayat-al-maarif-al-ilahiyya.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الجزء الأول",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/bidayat-al-maarif-al-ilahiyya-v1-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/bidayat-al-maarif-al-ilahiyya-v1-r2.pdf",
         "pdfSizeBytes": 31036818,
         "pageCount": 332
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/bidayat-al-maarif-al-ilahiyya-v2-r2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/bidayat-al-maarif-al-ilahiyya-v2-r2.pdf",
         "pdfSizeBytes": 28809476,
         "pageCount": 304
       }
     ]
   },
   "ulum-al-quran-al-hakim": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/ulum-al-quran-al-hakim.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/ulum-al-quran-al-hakim.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/ulum-al-quran-al-hakim-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/ulum-al-quran-al-hakim-v1.pdf",
         "pdfSizeBytes": 17375106,
         "pageCount": 544
       }
     ]
   },
   "muhadarat-fi-al-ilahiyat": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/muhadarat-fi-al-ilahiyat.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/muhadarat-fi-al-ilahiyat.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/muhadarat-fi-al-ilahiyat-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/muhadarat-fi-al-ilahiyat-v1.pdf",
         "pdfSizeBytes": 13981195,
         "pageCount": 704
       }
     ]
   },
   "kulliyat-fi-ilm-al-rijal": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/kulliyat-fi-ilm-al-rijal.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/kulliyat-fi-ilm-al-rijal.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/kulliyat-fi-ilm-al-rijal-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/kulliyat-fi-ilm-al-rijal-v1.pdf",
         "pdfSizeBytes": 47640968,
         "pageCount": 492
       }
     ]
   },
   "sharh-al-bidaya-fi-ilm-al-diraya": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/sharh-al-bidaya-fi-ilm-al-diraya.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/sharh-al-bidaya-fi-ilm-al-diraya.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-bidaya-fi-ilm-al-diraya-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-bidaya-fi-ilm-al-diraya-v1.pdf",
         "pdfSizeBytes": 4774416,
         "pageCount": 162
       }
     ]
   },
   "sharh-al-manzuma-sabzawari": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/sharh-al-manzuma-sabzawari.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/sharh-al-manzuma-sabzawari.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الجزء الأول",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-manzuma-sabzawari-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-manzuma-sabzawari-v1.pdf",
         "pdfSizeBytes": 12150518,
         "pageCount": 434
       },
       {
         "volumeNumber": 2,
         "title": "الجزء الثاني",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-manzuma-sabzawari-v2.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-manzuma-sabzawari-v2.pdf",
         "pdfSizeBytes": 20490684,
         "pageCount": 499
       },
       {
         "volumeNumber": 3,
         "title": "الجزء الثالث",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-manzuma-sabzawari-v3.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-manzuma-sabzawari-v3.pdf",
         "pdfSizeBytes": 17041761,
         "pageCount": 410
       },
       {
         "volumeNumber": 4,
         "title": "الجزء الرابع",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-manzuma-sabzawari-v4.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-manzuma-sabzawari-v4.pdf",
         "pdfSizeBytes": 23582887,
         "pageCount": 498
       },
       {
         "volumeNumber": 5,
         "title": "الجزء الخامس",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/sharh-al-manzuma-sabzawari-v5.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/sharh-al-manzuma-sabzawari-v5.pdf",
         "pdfSizeBytes": 19960706,
         "pageCount": 466
       }
     ]
   },
   "al-mutawwal-taftazani": {
-    "coverUrl": "https://files-191-45-6-64.sslip.io/covers/al-mutawwal-taftazani.jpg",
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/al-mutawwal-taftazani.jpg",
     "volumes": [
       {
         "volumeNumber": 1,
         "title": "الكتاب كاملاً",
-        "pdfUrl": "https://files-191-45-6-64.sslip.io/books/al-mutawwal-taftazani-v1.pdf",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-mutawwal-taftazani-v1.pdf",
         "pdfSizeBytes": 17925941,
         "pageCount": 857
       }

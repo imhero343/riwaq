@@ -170,7 +170,8 @@ async function seed() {
   // the account or brings its password back in line with them. Same normalization
   // as the login form (trimmed, lowercase email).
   const adminEmail = (process.env.ADMIN_EMAIL ?? "admin@riwaq.local").trim().toLowerCase();
-  if (!process.env.ADMIN_PASSWORD && process.env.VERCEL) {
+  // Any deployed database (Vercel or our own server) must never fall back to the dev password.
+  if (!process.env.ADMIN_PASSWORD && (process.env.VERCEL || process.env.NODE_ENV === "production")) {
     throw new Error("ADMIN_PASSWORD must be set before seeding a deployed database.");
   }
   const adminPassword = (process.env.ADMIN_PASSWORD ?? "riwaq-admin-2026").trim();

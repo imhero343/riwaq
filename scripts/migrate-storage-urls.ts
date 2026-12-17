@@ -2,7 +2,7 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { pool } from "../src/db";
-import { fileHostUrl } from "../src/lib/hosted-files";
+import { FILE_HOST_BASE, fileHostUrl, OLD_FILE_HOST_BASES } from "../src/lib/hosted-files";
 
 /**
  * Runs on every deploy (after the catalog sync): links to files that are now on the Riwaq file
@@ -25,6 +25,17 @@ async function main() {
       WHERE table_schema = 'public' AND data_type IN ('text', 'character varying')`
   );
   let total = 0;
+  // Links on an earlier address of the file server move to the current one.
+  for (const c of cols) {
+    for (const old of OLD_FILE_HOST_BASES) {
+      const res = await pool.query(
+        `UPDATE "${c.table_name}" SET "${c.column_name}" = $1 || substr("${c.column_name}", $2)
+          WHERE "${c.column_name}" LIKE $3`,
+        [FILE_HOST_BASE, old.length + 1, `${old}/%`]
+      );
+      total += res.rowCount ?? 0;
+    }
+  }
   for (const c of cols) {
     const t = `"${c.table_name}"`;
     const col = `"${c.column_name}"`;
