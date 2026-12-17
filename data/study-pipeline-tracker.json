@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
-    "totalBooks": 47,
+    "totalBooks": 52,
     "completedBooks": 28,
-    "remainingBooks": 19
+    "remainingBooks": 24
   },
   "books": [
     {
@@ -748,6 +748,56 @@
       "volumes": 1,
       "pages": 544,
       "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 47,
+      "slug": "muhadarat-fi-al-ilahiyat",
+      "title": "محاضرات في الإلهيات",
+      "volumes": 1,
+      "pages": 704,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 48,
+      "slug": "kulliyat-fi-ilm-al-rijal",
+      "title": "كليات في علم الرجال",
+      "volumes": 1,
+      "pages": 492,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 49,
+      "slug": "sharh-al-bidaya-fi-ilm-al-diraya",
+      "title": "شرح البداية في علم الدراية",
+      "volumes": 1,
+      "pages": 162,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 50,
+      "slug": "sharh-al-manzuma-sabzawari",
+      "title": "شرح المنظومة",
+      "volumes": 5,
+      "pages": 2307,
+      "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 51,
+      "slug": "al-mutawwal-taftazani",
+      "title": "المطوّل في شرح تلخيص المفتاح",
+      "volumes": 1,
+      "pages": 857,
+      "mode": "pymupdf-text",
       "status": "pending"
     }
   ]

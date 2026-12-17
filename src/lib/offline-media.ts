@@ -1,3 +1,4 @@
+import { isHostedFileUrl } from "@/lib/hosted-files";
 /**
  * Riwaq In-App Offline Media Manager (Audio & Video) + Device (Phone) Download Helpers.
  *
@@ -63,15 +64,7 @@ function isProxyEligibleUrl(mediaUrl: string): boolean {
   if (mediaUrl.startsWith("/api/files/") || mediaUrl.startsWith("/uploads/")) {
     return true;
   }
-  try {
-    const u = new URL(mediaUrl);
-    return (
-      u.protocol === "https:" &&
-      u.hostname.endsWith(".public.blob.vercel-storage.com")
-    );
-  } catch {
-    return false;
-  }
+  return isHostedFileUrl(mediaUrl);
 }
 
 export function buildPhoneDownloadUrl(

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isHostedFileUrl } from "@/lib/hosted-files";
 
 /**
  * Safe media download & same-origin streaming endpoint for Riwaq Audio & Video files.
  * Strictly allows ONLY:
  *  - Local relative paths under `/api/files/` or `/uploads/`
- *  - Our Vercel Blob CDN URLs (`*.public.blob.vercel-storage.com`)
+ *  - Our hosted files: the Riwaq file server, or Vercel Blob (`*.public.blob.vercel-storage.com`)
  *
  * Ensures iOS Safari & Android Chrome actually SAVE files to the phone's Downloads/Files
  * with clean Arabic filenames (`Content-Disposition: attachment`) instead of opening a player tab,
@@ -15,13 +16,7 @@ function isAllowedMediaUrl(raw: string): boolean {
   if (raw.startsWith("/api/files/") || raw.startsWith("/uploads/")) {
     return !raw.includes("..");
   }
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:") return false;
-    return u.hostname.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
+  return isHostedFileUrl(raw);
 }
 
 function sanitizeDownloadFilename(rawName: string, fallbackExt: string): string {

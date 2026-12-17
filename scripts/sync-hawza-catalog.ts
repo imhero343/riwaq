@@ -678,6 +678,101 @@ const EXTRA_BOOKS: Array<{
       },
     },
   },
+  {
+    slug: "muhadarat-fi-al-ilahiyat",
+    title: "محاضرات في الإلهيات",
+    author: "الشيخ جعفر السبحاني (تلخيص الشيخ علي الرباني الگلپايگاني)",
+    description: "متن كلامي استدلالي في التوحيد والعدل والنبوة والإمامة والمعاد، يُدرس في مرحلة السطوح.",
+    scienceSlug: "aqaid",
+    translations: {
+      fa: {
+        title: "محاضرات فی الالهیات",
+        author: "شیخ جعفر سبحانی (تلخیص علی ربانی گلپایگانی)",
+        description: "متن کلامی استدلالی در توحید، عدل، نبوت، امامت و معاد؛ در دوره سطح تدریس می‌شود.",
+      },
+      en: {
+        title: "Muhadarat fi al-Ilahiyat (Lectures on Theology)",
+        author: "Sheikh Ja'far Subhani (abridged by Ali Rabbani Golpayegani)",
+        description: "Reasoned theology textbook on divine unity, justice, prophethood, imamate and resurrection.",
+      },
+    },
+  },
+  {
+    slug: "kulliyat-fi-ilm-al-rijal",
+    title: "كليات في علم الرجال",
+    author: "الشيخ جعفر السبحاني",
+    description: "القواعد العامة لعلم الرجال: مصادره، والتوثيقات العامة والخاصة، ومنهج تقييم رواة الحديث.",
+    scienceSlug: "hadith-rijal",
+    translations: {
+      fa: {
+        title: "کلیات فی علم الرجال",
+        author: "شیخ جعفر سبحانی",
+        description: "قواعد کلی علم رجال: منابع، توثیقات عام و خاص و روش ارزیابی راویان.",
+      },
+      en: {
+        title: "Kulliyat fi 'Ilm al-Rijal",
+        author: "Sheikh Ja'far Subhani",
+        description: "General rules of narrator criticism: sources, general and specific authentications, and method.",
+      },
+    },
+  },
+  {
+    slug: "sharh-al-bidaya-fi-ilm-al-diraya",
+    title: "شرح البداية في علم الدراية",
+    author: "الشهيد الثاني زين الدين العاملي (ضبط السيد محمد رضا الجلالي)",
+    description: "شرح الشهيد الثاني على متنه «البداية» في مصطلح الحديث وأقسامه وطرق تحمّله، يُدرس في مرحلة السطوح.",
+    scienceSlug: "hadith-rijal",
+    translations: {
+      fa: {
+        title: "شرح البدایة فی علم الدرایة",
+        author: "شهید ثانی",
+        description: "شرح شهید ثانی بر متن «البدایه» در اصطلاحات حدیث، اقسام آن و راه‌های تحمل حدیث.",
+      },
+      en: {
+        title: "Sharh al-Bidaya fi 'Ilm al-Diraya",
+        author: "Al-Shahid al-Thani",
+        description: "Al-Shahid al-Thani's commentary on his al-Bidaya: hadith terminology, categories and transmission.",
+      },
+    },
+  },
+  {
+    slug: "sharh-al-manzuma-sabzawari",
+    title: "شرح المنظومة",
+    author: "الحكيم الملا هادي السبزواري",
+    description: "منظومة السبزواري في المنطق والحكمة مع شرحها؛ من أهم متون الفلسفة الإسلامية في السطوح العالية.",
+    scienceSlug: "falsafa",
+    translations: {
+      fa: {
+        title: "شرح منظومه",
+        author: "حاج ملاهادی سبزواری",
+        description: "منظومه سبزواری در منطق و حکمت همراه با شرح آن؛ از مهم‌ترین متون فلسفه در سطوح عالی.",
+      },
+      en: {
+        title: "Sharh al-Manzuma",
+        author: "Mulla Hadi Sabzawari",
+        description: "Sabzawari's didactic poem on logic and philosophy with his commentary; a key upper-level text.",
+      },
+    },
+  },
+  {
+    slug: "al-mutawwal-taftazani",
+    title: "المطوّل في شرح تلخيص المفتاح",
+    author: "سعد الدين التفتازاني",
+    description: "الشرح الموسّع على «تلخيص المفتاح» في المعاني والبيان والبديع، بعد «مختصر المعاني».",
+    scienceSlug: "balagha",
+    translations: {
+      fa: {
+        title: "المطول",
+        author: "سعدالدین تفتازانی",
+        description: "شرح مفصل «تلخیص المفتاح» در معانی، بیان و بدیع؛ پس از «مختصر المعانی».",
+      },
+      en: {
+        title: "Al-Mutawwal",
+        author: "Sa'd al-Din al-Taftazani",
+        description: "The long commentary on Talkhis al-Miftah in rhetoric, studied after Mukhtasar al-Ma'ani.",
+      },
+    },
+  },
 ];
 
 // Additional Qom Payah nodes (Payah 4–10 + Bahth Kharij) to complete Qom's full 10-year system
@@ -858,6 +953,16 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   { nodeSlug: "qom-paya-3", bookSlug: "bidayat-al-maarif-al-ilahiyya", term: "عقائد" },
   { nodeSlug: "qom-paya-3", bookSlug: "al-mukhtasar-al-nafi", term: "فقه" },
   { nodeSlug: "qom-paya-10", bookSlug: "ulum-al-quran-al-hakim", term: "علوم القرآن" },
+  { nodeSlug: "najaf-sutuh-wusta-1", bookSlug: "muhadarat-fi-al-ilahiyat", term: "كلام" },
+  { nodeSlug: "najaf-sutuh-wusta-1", bookSlug: "al-mutawwal-taftazani", term: "بلاغة متقدمة" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },
+  { nodeSlug: "najaf-sutuh-wusta-2", bookSlug: "sharh-al-bidaya-fi-ilm-al-diraya", term: "دراية الحديث" },
+  { nodeSlug: "najaf-sutuh-ulya-1", bookSlug: "sharh-al-manzuma-sabzawari", term: "فلسفة" },
+  { nodeSlug: "qom-paya-5", bookSlug: "muhadarat-fi-al-ilahiyat", term: "كلام" },
+  { nodeSlug: "qom-paya-6", bookSlug: "al-mutawwal-taftazani", term: "بلاغة" },
+  { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-manzuma-sabzawari", term: "فلسفة" },
+  { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-bidaya-fi-ilm-al-diraya", term: "دراية الحديث" },
+  { nodeSlug: "qom-paya-9", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },
 ];
 
 async function syncCatalog() {

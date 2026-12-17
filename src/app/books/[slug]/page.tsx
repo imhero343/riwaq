@@ -50,9 +50,21 @@ export async function generateMetadata({
   ]);
   if (!rawBook) return {};
   const book = localizeBook(rawBook, locale);
+  const cover = getFileUrl(rawBook.coverPath);
+  const description = book.description ?? undefined;
+  const title = book.author ? `${book.title} — ${book.author}` : book.title;
   return {
     title: book.title,
-    description: book.description ?? undefined,
+    description,
+    alternates: { canonical: `/books/${encodeURIComponent(rawBook.slug)}` },
+    openGraph: {
+      type: "book",
+      siteName: MESSAGES[locale].brand.name,
+      title,
+      description,
+      ...(cover ? { images: [{ url: cover, alt: book.title }] } : {}),
+    },
+    twitter: { card: cover ? "summary_large_image" : "summary", title, description },
   };
 }
 
@@ -434,7 +446,9 @@ function ReviewBadge({
   reviewers: PublicReviewer[];
   labels: Record<"reviewDone" | "reviewDoneBy" | "reviewInProgress" | "reviewInProgressBy" | "reviewProgress" | "reviewAnd", string>;
 }) {
-  if (total === 0 || (approved === 0 && reviewers.length === 0)) return null;
+  // Visitors see the badge only once a teacher has approved something; an assigned
+  // reviewer with nothing approved yet ("0 of 86") reads as a warning, not a promise.
+  if (total === 0 || approved === 0) return null;
   const done = approved >= total;
   const named = reviewers.length > 0;
   return (

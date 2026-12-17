@@ -170,7 +170,8 @@ export function SiteShell({
         </div>
       </header>
 
-      <main className="flex-1 pb-24 md:pb-12">{children}</main>
+      {/* The footer already leaves room for the mobile bottom bar (pb-28), so main needs little. */}
+      <main className="flex-1 pb-6 md:pb-12">{children}</main>
 
       {/* Signature Royal Navy Footer */}
       <footer

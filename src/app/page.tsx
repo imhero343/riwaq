@@ -148,7 +148,7 @@ export default async function HomePage() {
     <div className="space-y-8">
       {/* Hero: title, one line, search, quick roots */}
       <section
-        className="text-white"
+        className="text-white max-sm:!mb-0"
         style={{ background: "linear-gradient(180deg, var(--navy) 0%, #0A1F3E 100%)" }}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-4">
@@ -199,9 +199,12 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* On phones the featured book sits flush under the hero (both are navy): see max-sm:!mb-0 above. */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Only shows when the student has saved progress */}
-        <ContinueStudyingStrip books={studyReadyBooks} />
+        <div className="max-sm:pt-6 empty:hidden">
+          <ContinueStudyingStrip books={studyReadyBooks} />
+        </div>
 
         {/* One featured book, big — like a lead story */}
         {heroBook && (
@@ -425,7 +428,7 @@ export default async function HomePage() {
                       </span>
                     )}
                     <span className="min-w-0">
-                      <span className="block text-xs font-bold text-[var(--text-main)] group-hover:text-[var(--gold-dark)] truncate">
+                      <span className="block text-xs font-bold leading-snug text-[var(--text-main)] group-hover:text-[var(--gold-dark)] line-clamp-2">
                         {sc.name}
                       </span>
                       <span className="block text-[11px] text-[var(--text-muted)] truncate">

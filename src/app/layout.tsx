@@ -10,6 +10,7 @@ import { NavigationProgress } from "@/components/navigation-progress";
 import { I18nProvider } from "@/components/i18n-provider";
 import { getServerLocale } from "@/lib/i18n-server";
 import { getLocaleDir, MESSAGES } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site-url";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -47,7 +48,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const brand = MESSAGES[locale].brand;
 
   return {
+    metadataBase: new URL(siteUrl()),
     applicationName: brand.name,
+    // Link previews (WhatsApp, Telegram, search results).
+    openGraph: {
+      type: "website",
+      siteName: brand.name,
+      title: brand.siteTitle,
+      description: brand.siteDescription,
+      locale: locale === "fa" ? "fa_IR" : locale === "en" ? "en_US" : "ar_IQ",
+      images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: brand.name }],
+    },
+    twitter: { card: "summary", title: brand.siteTitle, description: brand.siteDescription },
     title: {
       default: brand.siteTitle,
       template: `%s | ${brand.name}`,

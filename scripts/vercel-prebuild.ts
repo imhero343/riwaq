@@ -21,6 +21,7 @@ const steps = [
   "tsx scripts/seed-contact.ts",
   "tsx src/db/seed.ts",
   "tsx scripts/sync-hawza-catalog.ts",
+  "tsx scripts/migrate-storage-urls.ts",
   "tsx scripts/sync-scholars.ts",
   "tsx scripts/import-tuhfa.ts --if-empty",
   "tsx scripts/sync-study-packages.ts",
