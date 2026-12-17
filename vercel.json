@@ -3,6 +3,11 @@
   "buildCommand": "npm run vercel-build",
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://riwaqhawza.cloud/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "destination": "https://riwaqhawza.cloud/:path*",
       "permanent": true
