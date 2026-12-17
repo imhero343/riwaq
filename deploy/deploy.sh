@@ -8,7 +8,7 @@ APP=/opt/riwaq/app
 as_riwaq() { sudo -u riwaq bash -c "set -a; . /etc/riwaq/riwaq.env; set +a; cd $APP && $1"; }
 
 as_riwaq "git pull --ff-only -q"
-echo "→ $(cd $APP && git log --oneline -1)"
+echo "→ $(sudo -u riwaq git -C $APP log --oneline -1)"
 # build tools (tsx, typescript, tailwind) are devDependencies: NODE_ENV=production would skip them
 as_riwaq "npm ci --include=dev --no-audit --no-fund >/dev/null"
 
