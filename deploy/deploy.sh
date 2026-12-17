@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Deploy the latest main on the VPS: ssh riwaq-vps 'bash /opt/riwaq/app/deploy/deploy.sh'
 set -euo pipefail
+# Everything runs inside main(): bash reads the whole function before starting, so the
+# `git pull` below can update this very file without confusing the run in progress.
+main() {
 APP=/opt/riwaq/app
 as_riwaq() { sudo -u riwaq bash -c "set -a; . /etc/riwaq/riwaq.env; set +a; cd $APP && $1"; }
 
@@ -19,3 +22,5 @@ for i in $(seq 1 30); do
   sleep 2
 done
 echo "✗ the site did not answer after restart"; journalctl -u riwaq -n 30 --no-pager; exit 1
+}
+main "$@"
