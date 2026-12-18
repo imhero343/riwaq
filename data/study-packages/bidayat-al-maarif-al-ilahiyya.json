@@ -1,0 +1,296 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمة",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "المقدمة",
+          "page_start": 9,
+          "page_end": 12
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "تمهيد",
+      "page_start": 13,
+      "topics": [
+        {
+          "title": "عقيدتنا في النظر والمعرفة",
+          "page_start": 13,
+          "page_end": 22
+        },
+        {
+          "title": "عقيدتنا في التقليد بالفروع",
+          "page_start": 23,
+          "page_end": 24
+        },
+        {
+          "title": "عقيدتنا في الاجتهاد والمجتهد",
+          "page_start": 25,
+          "page_end": 30
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الفصل الأول: الإلهيات",
+      "page_start": 31,
+      "topics": [
+        {
+          "title": "عقيدتنا في الله تعالى: إثبات المبدأ المتعال",
+          "page_start": 31,
+          "page_end": 47
+        },
+        {
+          "title": "صفاته تعالى وعلمه وقدرته",
+          "page_start": 48,
+          "page_end": 57
+        },
+        {
+          "title": "توحيده تعالى",
+          "page_start": 58,
+          "page_end": 66
+        },
+        {
+          "title": "عقيدتنا في التوحيد",
+          "page_start": 67,
+          "page_end": 78
+        },
+        {
+          "title": "عقيدتنا في صفاته تعالى",
+          "page_start": 79,
+          "page_end": 102
+        },
+        {
+          "title": "عقيدتنا بالعدل والتحسين والتقبيح",
+          "page_start": 103,
+          "page_end": 130
+        },
+        {
+          "title": "بحث حول الشرور",
+          "page_start": 131,
+          "page_end": 148
+        },
+        {
+          "title": "عقيدتنا في التكليف",
+          "page_start": 149,
+          "page_end": 160
+        },
+        {
+          "title": "عقيدتنا في القضاء والقدر",
+          "page_start": 161,
+          "page_end": 200
+        },
+        {
+          "title": "عقيدتنا في البداء",
+          "page_start": 201,
+          "page_end": 212
+        },
+        {
+          "title": "عقيدتنا في أحكام الدين",
+          "page_start": 213,
+          "page_end": 218
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الفصل الثاني: النبوة",
+      "page_start": 219,
+      "topics": [
+        {
+          "title": "عقيدتنا في النبوة والنبوة لطف",
+          "page_start": 219,
+          "page_end": 248
+        },
+        {
+          "title": "عقيدتنا في معجزة الأنبياء",
+          "page_start": 249,
+          "page_end": 258
+        },
+        {
+          "title": "عقيدتنا في عصمة الأنبياء",
+          "page_start": 259,
+          "page_end": 270
+        },
+        {
+          "title": "عقيدتنا في صفات النبي (ص)",
+          "page_start": 271,
+          "page_end": 278
+        },
+        {
+          "title": "عقيدتنا في الأنبياء وكتبهم",
+          "page_start": 279,
+          "page_end": 282
+        },
+        {
+          "title": "عقيدتنا في الإسلام ومشرّع الإسلام",
+          "page_start": 283,
+          "page_end": 298
+        },
+        {
+          "title": "عقيدتنا في القرآن الكريم",
+          "page_start": 299,
+          "page_end": 312
+        },
+        {
+          "title": "طريقة إثبات الإسلام والشرائع السابقة",
+          "page_start": 313,
+          "page_end": 323
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفصل الثالث: الإمامة",
+      "page_start": 13,
+      "topics": [
+        {
+          "title": "عقيدتنا في الإمامة: معناها وشؤونها",
+          "page_start": 13,
+          "page_end": 29
+        },
+        {
+          "title": "كون الإمامة لطفاً ولزومها",
+          "page_start": 30,
+          "page_end": 48
+        },
+        {
+          "title": "عقيدتنا في عصمة الإمام",
+          "page_start": 49,
+          "page_end": 52
+        },
+        {
+          "title": "عقيدتنا في صفات الإمام وعلمه",
+          "page_start": 53,
+          "page_end": 66
+        },
+        {
+          "title": "عقيدتنا في طاعة الأئمة",
+          "page_start": 67,
+          "page_end": 92
+        },
+        {
+          "title": "عقيدتنا في حب آل البيت",
+          "page_start": 93,
+          "page_end": 110
+        },
+        {
+          "title": "عقيدتنا في الأئمة",
+          "page_start": 111,
+          "page_end": 114
+        },
+        {
+          "title": "عقيدتنا في أن الإمامة بالنص",
+          "page_start": 115,
+          "page_end": 123
+        },
+        {
+          "title": "حديث الغدير وآية الولاية",
+          "page_start": 124,
+          "page_end": 142
+        },
+        {
+          "title": "عقيدتنا في عدد الأئمة",
+          "page_start": 143,
+          "page_end": 148
+        },
+        {
+          "title": "عقيدتنا في المهدي (ع)",
+          "page_start": 149,
+          "page_end": 166
+        },
+        {
+          "title": "الغيبة الكبرى وانتظار الفرج",
+          "page_start": 167,
+          "page_end": 188
+        },
+        {
+          "title": "عقيدتنا في الرجعة",
+          "page_start": 189,
+          "page_end": 200
+        },
+        {
+          "title": "عقيدتنا في التقية",
+          "page_start": 201,
+          "page_end": 210
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفصل الرابع: ما أدّب به آل البيت شيعتهم",
+      "page_start": 211,
+      "topics": [
+        {
+          "title": "الفصل الرابع: ما أدّب به آل البيت شيعتهم",
+          "page_start": 211,
+          "page_end": 212
+        },
+        {
+          "title": "عقيدتنا في الدعاء وأدعية الصحيفة السجادية",
+          "page_start": 213,
+          "page_end": 224
+        },
+        {
+          "title": "عقيدتنا في زيارة القبور",
+          "page_start": 225,
+          "page_end": 228
+        },
+        {
+          "title": "معنى التشيع عند آل البيت",
+          "page_start": 229,
+          "page_end": 232
+        },
+        {
+          "title": "الجور والظلم والتعاون مع الظالمين والوظيفة في الدولة الظالمة",
+          "page_start": 233,
+          "page_end": 238
+        },
+        {
+          "title": "الدعوة إلى الوحدة الإسلامية وحق المسلم على المسلم",
+          "page_start": 239,
+          "page_end": 250
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفصل الخامس: المعاد",
+      "page_start": 251,
+      "topics": [
+        {
+          "title": "عقيدتنا في البعث والمعاد الجسماني",
+          "page_start": 251,
+          "page_end": 257
+        },
+        {
+          "title": "الحياة البرزخية وحقيقة الموت",
+          "page_start": 258,
+          "page_end": 266
+        },
+        {
+          "title": "إمكان المعاد وحتميته",
+          "page_start": 267,
+          "page_end": 271
+        },
+        {
+          "title": "الأدلة العقلية على المعاد",
+          "page_start": 272,
+          "page_end": 286
+        },
+        {
+          "title": "حشر الحيوانات وتأثير الإيمان بالآخرة",
+          "page_start": 287,
+          "page_end": 291
+        }
+      ]
+    }
+  ]
+}

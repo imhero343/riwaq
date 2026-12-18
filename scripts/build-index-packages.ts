@@ -11,6 +11,8 @@
  *   vol <n> offset <k> pages <p> [last <q>]
  *       printed page + k = PDF page; p = PDF page count; q = last PDF page of
  *       the text itself (before indexes / back matter), defaults to p
+ *   offset <k>                      the offset changes from this line on (scans with
+ *                                   unnumbered plates or missing pages)
  *   = <chapter title> | <printed page>
  *   - <topic title> | <printed page>
  * A chapter with no topics gets one topic covering its whole range.
@@ -42,6 +44,13 @@ function parse(slug: string, text: string) {
     if (v) {
       vol = Number(v[1]);
       vols.set(vol, { offset: Number(v[2]), pages: Number(v[3]), last: Number(v[4] ?? v[3]) });
+      return;
+    }
+    // "offset <k>" inside a volume: the scan's page offset changes from here on.
+    const o = line.match(/^offset\s+(-?\d+)$/);
+    if (o) {
+      if (!vol) throw new Error(`${where}: "offset" before any "vol" line`);
+      vols.get(vol)!.offset = Number(o[1]);
       return;
     }
     const m = line.match(/^([=-])\s*(.+?)\s*\|\s*(\d+)$/);

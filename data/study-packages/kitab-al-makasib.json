@@ -1,0 +1,611 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "النوع الأول: الاكتساب بالأعيان النجسة",
+      "page_start": 13,
+      "topics": [
+        {
+          "title": "النوع الأول: الاكتساب بالأعيان النجسة",
+          "page_start": 13,
+          "page_end": 14
+        },
+        {
+          "title": "المسألة الأولى: المعاوضة على بول غير مأكول اللحم",
+          "page_start": 15,
+          "page_end": 17
+        },
+        {
+          "title": "المسألة الثانية: بيع العذرة النجسة",
+          "page_start": 18,
+          "page_end": 20
+        },
+        {
+          "title": "المسألة الثالثة: المعاوضة على الدم",
+          "page_start": 21,
+          "page_end": 21
+        },
+        {
+          "title": "المسألة الخامسة: المعاوضة على الميتة",
+          "page_start": 22,
+          "page_end": 27
+        },
+        {
+          "title": "المسألة السادسة: التكسب بالكلب والخنزير البريين",
+          "page_start": 28,
+          "page_end": 28
+        },
+        {
+          "title": "المسألة الثامنة: المعاوضة على الأعيان المتنجسة",
+          "page_start": 29,
+          "page_end": 30
+        },
+        {
+          "title": "المستثنيات من حرمة بيع الأعيان النجسة",
+          "page_start": 31,
+          "page_end": 32
+        },
+        {
+          "title": "بيع المملوك الكافر",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "title": "المعاوضة على غير كلب الهراش",
+          "page_start": 35,
+          "page_end": 40
+        },
+        {
+          "title": "المعاوضة على العصير العنبي إذا غلى",
+          "page_start": 41,
+          "page_end": 43
+        },
+        {
+          "title": "المعاوضة على الدهن المتنجس",
+          "page_start": 44,
+          "page_end": 68
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "النوع الثاني: ما يحرم لتحريم ما يقصد به",
+      "page_start": 69,
+      "topics": [
+        {
+          "title": "النوع الثاني: ما يحرم لتحريم ما يقصد به",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "title": "القسم الأول: ما لا يقصد من وجوده على نحوه الخاص إلا الحرام",
+          "page_start": 71,
+          "page_end": 76
+        },
+        {
+          "title": "القسم الثاني: ما يقصد منه المتعاملان المنفعة المحرمة",
+          "page_start": 77,
+          "page_end": 77
+        },
+        {
+          "title": "بيع العنب على أن يعمل خمراً",
+          "page_start": 78,
+          "page_end": 80
+        },
+        {
+          "title": "المعاوضة على الجارية المغنية",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "title": "بيع العنب ممن يعمله خمراً",
+          "page_start": 82,
+          "page_end": 94
+        },
+        {
+          "title": "القسم الثالث: ما يحرم لتحريم ما يقصد منه شأناً",
+          "page_start": 95,
+          "page_end": 98
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "النوع الثالث: ما ليس فيه منفعة محللة معتد بها",
+      "page_start": 99,
+      "topics": [
+        {
+          "title": "النوع الثالث: ما ليس فيه منفعة محللة معتد بها",
+          "page_start": 99,
+          "page_end": 106
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "النوع الرابع: ما يحرم لكونه عملاً محرماً في نفسه",
+      "page_start": 107,
+      "topics": [
+        {
+          "title": "النوع الرابع: ما يحرم لكونه عملاً محرماً في نفسه",
+          "page_start": 107,
+          "page_end": 108
+        },
+        {
+          "title": "المسألة الأولى: تدليس الماشطة",
+          "page_start": 109,
+          "page_end": 114
+        },
+        {
+          "title": "المسألة الثانية: تزيين الرجل بما يحرم عليه",
+          "page_start": 115,
+          "page_end": 116
+        },
+        {
+          "title": "المسألة الثالثة: التشبيب بالمرأة الأجنبية",
+          "page_start": 117,
+          "page_end": 118
+        },
+        {
+          "title": "المسألة الرابعة: تصوير صور ذوات الأرواح",
+          "page_start": 119,
+          "page_end": 128
+        },
+        {
+          "title": "المسألة الخامسة: التطفيف",
+          "page_start": 129,
+          "page_end": 129
+        },
+        {
+          "title": "المسألة السادسة: التنجيم",
+          "page_start": 130,
+          "page_end": 144
+        },
+        {
+          "title": "المسألة السابعة: حفظ كتب الضلال",
+          "page_start": 145,
+          "page_end": 148
+        },
+        {
+          "title": "المسألة الثامنة: الرشوة",
+          "page_start": 149,
+          "page_end": 157
+        },
+        {
+          "title": "المسألة التاسعة: سب المؤمنين",
+          "page_start": 158,
+          "page_end": 160
+        },
+        {
+          "title": "المسألة العاشرة: السحر",
+          "page_start": 161,
+          "page_end": 169
+        },
+        {
+          "title": "المسألة الحادية عشرة: الشعبذة",
+          "page_start": 170,
+          "page_end": 170
+        },
+        {
+          "title": "المسألة الثانية عشرة: الغش",
+          "page_start": 171,
+          "page_end": 176
+        },
+        {
+          "title": "المسألة الثالثة عشرة: الغناء",
+          "page_start": 177,
+          "page_end": 193
+        },
+        {
+          "title": "المسألة الرابعة عشرة: الغيبة",
+          "page_start": 194,
+          "page_end": 227
+        },
+        {
+          "title": "المسألة الخامسة عشرة: القمار",
+          "page_start": 228,
+          "page_end": 235
+        },
+        {
+          "title": "المسألة السادسة عشرة: القيادة",
+          "page_start": 236,
+          "page_end": 236
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "تتمة النوع الرابع: ما يحرم لكونه عملاً محرماً في نفسه",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "المسألة السابعة عشرة: القيافة",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "title": "المسألة الثامنة عشرة: الكذب",
+          "page_start": 8,
+          "page_end": 15
+        },
+        {
+          "title": "مسوغات الكذب",
+          "page_start": 16,
+          "page_end": 23
+        },
+        {
+          "title": "المسألة التاسعة عشرة: الكهانة",
+          "page_start": 24,
+          "page_end": 26
+        },
+        {
+          "title": "المسألة العشرون: اللهو",
+          "page_start": 27,
+          "page_end": 31
+        },
+        {
+          "title": "المسألة الحادية والعشرون: مدح من لا يستحق المدح",
+          "page_start": 32,
+          "page_end": 32
+        },
+        {
+          "title": "المسألة الثانية والعشرون: معونة الظالمين",
+          "page_start": 33,
+          "page_end": 36
+        },
+        {
+          "title": "المسألة الثالثة والعشرون: النجش",
+          "page_start": 37,
+          "page_end": 37
+        },
+        {
+          "title": "المسألة الرابعة والعشرون: النميمة",
+          "page_start": 38,
+          "page_end": 39
+        },
+        {
+          "title": "المسألة الخامسة والعشرون: النوح بالباطل",
+          "page_start": 40,
+          "page_end": 40
+        },
+        {
+          "title": "المسألة السادسة والعشرون: الولاية من قبل الجائر",
+          "page_start": 41,
+          "page_end": 49
+        },
+        {
+          "title": "تنبيهات الولاية من قبل الجائر",
+          "page_start": 50,
+          "page_end": 64
+        },
+        {
+          "title": "المسألة السابعة والعشرون: هجاء المؤمن",
+          "page_start": 65,
+          "page_end": 65
+        },
+        {
+          "title": "المسألة الثامنة والعشرون: الهجر",
+          "page_start": 66,
+          "page_end": 68
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "النوع الخامس: مما يحرم التكسب به",
+      "page_start": 69,
+      "topics": [
+        {
+          "title": "النوع الخامس: مما يحرم التكسب به",
+          "page_start": 69,
+          "page_end": 88
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "خاتمة تشتمل على مسائل",
+      "page_start": 89,
+      "topics": [
+        {
+          "title": "خاتمة تشتمل على مسائل",
+          "page_start": 89,
+          "page_end": 131
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "حقيقة البيع",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "حقيقة البيع",
+          "page_start": 7,
+          "page_end": 16
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "الكلام في المعاطاة",
+      "page_start": 17,
+      "topics": [
+        {
+          "title": "الكلام في المعاطاة",
+          "page_start": 17,
+          "page_end": 71
+        },
+        {
+          "title": "تنبيهات المعاطاة",
+          "page_start": 72,
+          "page_end": 72
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "الكلام في عقد البيع",
+      "page_start": 73,
+      "topics": [
+        {
+          "title": "الكلام في عقد البيع",
+          "page_start": 73,
+          "page_end": 107
+        },
+        {
+          "title": "أحكام المقبوض بالعقد الفاسد",
+          "page_start": 108,
+          "page_end": 162
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "الكلام في شروط المتعاقدين",
+      "page_start": 163,
+      "topics": [
+        {
+          "title": "الكلام في شروط المتعاقدين",
+          "page_start": 163,
+          "page_end": 202
+        },
+        {
+          "title": "بيع الفضولي",
+          "page_start": 203,
+          "page_end": 232
+        },
+        {
+          "title": "القول في الإجازة والرد",
+          "page_start": 233,
+          "page_end": 252
+        },
+        {
+          "title": "القول في المجيز",
+          "page_start": 253,
+          "page_end": 273
+        },
+        {
+          "title": "القول في المجاز",
+          "page_start": 274,
+          "page_end": 278
+        },
+        {
+          "title": "أحكام الرد",
+          "page_start": 279,
+          "page_end": 309
+        },
+        {
+          "title": "ولاية الأب والجد",
+          "page_start": 310,
+          "page_end": 313
+        },
+        {
+          "title": "ولاية الفقيه",
+          "page_start": 314,
+          "page_end": 324
+        },
+        {
+          "title": "ولاية عدول المؤمنين",
+          "page_start": 325,
+          "page_end": 346
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "القول في شرائط العوضين",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "القول في شرائط العوضين",
+          "page_start": 7,
+          "page_end": 8
+        },
+        {
+          "title": "الأول: المالية",
+          "page_start": 9,
+          "page_end": 16
+        },
+        {
+          "title": "الثاني: كونه طلقاً",
+          "page_start": 17,
+          "page_end": 19
+        },
+        {
+          "title": "بيع الوقف",
+          "page_start": 20,
+          "page_end": 87
+        },
+        {
+          "title": "بيع المرهون",
+          "page_start": 88,
+          "page_end": 98
+        },
+        {
+          "title": "الثالث: القدرة على التسليم",
+          "page_start": 99,
+          "page_end": 116
+        },
+        {
+          "title": "الرابع: العلم بقدر الثمن",
+          "page_start": 117,
+          "page_end": 119
+        },
+        {
+          "title": "الخامس: العلم بقدر المثمن",
+          "page_start": 120,
+          "page_end": 183
+        },
+        {
+          "title": "الإندار للظرف",
+          "page_start": 184,
+          "page_end": 206
+        },
+        {
+          "title": "احتكار الطعام",
+          "page_start": 207,
+          "page_end": 214
+        }
+      ]
+    },
+    {
+      "volume_number": 5,
+      "title": "القول في الخيار وأقسامه وأحكامه",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "القول في الخيار وأقسامه وأحكامه",
+          "page_start": 7,
+          "page_end": 18
+        },
+        {
+          "title": "في أقسام الخيار",
+          "page_start": 19,
+          "page_end": 23
+        },
+        {
+          "title": "الأول: خيار المجلس",
+          "page_start": 24,
+          "page_end": 56
+        },
+        {
+          "title": "الثاني: خيار الحيوان",
+          "page_start": 57,
+          "page_end": 74
+        },
+        {
+          "title": "الثالث: خيار الشرط",
+          "page_start": 75,
+          "page_end": 104
+        },
+        {
+          "title": "الرابع: خيار الغبن",
+          "page_start": 105,
+          "page_end": 144
+        },
+        {
+          "title": "الخامس: خيار التأخير",
+          "page_start": 145,
+          "page_end": 164
+        },
+        {
+          "title": "السادس: خيار الرؤية",
+          "page_start": 165,
+          "page_end": 182
+        },
+        {
+          "title": "السابع: خيار العيب",
+          "page_start": 183,
+          "page_end": 232
+        },
+        {
+          "title": "القول في ماهية العيب",
+          "page_start": 233,
+          "page_end": 240
+        },
+        {
+          "title": "الكلام في بعض أفراد العيب",
+          "page_start": 241,
+          "page_end": 252
+        },
+        {
+          "title": "القول في الأرش",
+          "page_start": 253,
+          "page_end": 262
+        },
+        {
+          "title": "تعارض المقومين",
+          "page_start": 263,
+          "page_end": 272
+        }
+      ]
+    },
+    {
+      "volume_number": 6,
+      "title": "القول في الشروط",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "في الشروط التي يقع عليها العقد",
+          "page_start": 9,
+          "page_end": 12
+        },
+        {
+          "title": "في شروط صحة الشرط",
+          "page_start": 13,
+          "page_end": 42
+        },
+        {
+          "title": "في حكم الشرط الصحيح",
+          "page_start": 43,
+          "page_end": 64
+        },
+        {
+          "title": "في حكم الشرط الفاسد",
+          "page_start": 65,
+          "page_end": 78
+        }
+      ]
+    },
+    {
+      "volume_number": 6,
+      "title": "في أحكام الخيار",
+      "page_start": 79,
+      "topics": [
+        {
+          "title": "في أحكام الخيار",
+          "page_start": 79,
+          "page_end": 134
+        }
+      ]
+    },
+    {
+      "volume_number": 6,
+      "title": "القول في النقد والنسيئة",
+      "page_start": 135,
+      "topics": [
+        {
+          "title": "القول في النقد والنسيئة",
+          "page_start": 135,
+          "page_end": 162
+        }
+      ]
+    },
+    {
+      "volume_number": 6,
+      "title": "القول في القبض",
+      "page_start": 163,
+      "topics": [
+        {
+          "title": "القول في القبض",
+          "page_start": 163,
+          "page_end": 204
+        }
+      ]
+    }
+  ]
+}

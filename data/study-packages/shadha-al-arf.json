@@ -1,0 +1,215 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "مقدمات الكتاب",
+      "page_start": 2,
+      "topics": [
+        {
+          "title": "مقدمة المحقق والتعريف بالمؤلف",
+          "page_start": 2,
+          "page_end": 45
+        },
+        {
+          "title": "خطبة الكتاب",
+          "page_start": 46,
+          "page_end": 47
+        },
+        {
+          "title": "مقدمة في معنى الصرف وتقسيم الكلمة",
+          "page_start": 48,
+          "page_end": 51
+        },
+        {
+          "title": "الميزان الصرفي",
+          "page_start": 52,
+          "page_end": 54
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الأول: في الفعل",
+      "page_start": 55,
+      "topics": [
+        {
+          "title": "تقسيم الفعل إلى ماض ومضارع وأمر",
+          "page_start": 55,
+          "page_end": 56
+        },
+        {
+          "title": "الصحيح والمعتل وأقسامهما",
+          "page_start": 57,
+          "page_end": 59
+        },
+        {
+          "title": "المجرد والمزيد: أبواب الثلاثي المجرد",
+          "page_start": 60,
+          "page_end": 70
+        },
+        {
+          "title": "أوزان الرباعي المجرد والمزيد",
+          "page_start": 71,
+          "page_end": 75
+        },
+        {
+          "title": "معاني صيغ الزوائد",
+          "page_start": 76,
+          "page_end": 83
+        },
+        {
+          "title": "الجمود والتصرف وتصريف الأفعال",
+          "page_start": 84,
+          "page_end": 85
+        },
+        {
+          "title": "التعدي واللزوم",
+          "page_start": 86,
+          "page_end": 88
+        },
+        {
+          "title": "البناء للفاعل وللمفعول",
+          "page_start": 89,
+          "page_end": 92
+        },
+        {
+          "title": "الفعل المؤكد وغير المؤكد",
+          "page_start": 93,
+          "page_end": 101
+        },
+        {
+          "title": "حكم الأفعال عند إسنادها إلى الضمائر",
+          "page_start": 102,
+          "page_end": 105
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الثاني: في الكلام على الاسم",
+      "page_start": 106,
+      "topics": [
+        {
+          "title": "الباب الثاني: في الكلام على الاسم",
+          "page_start": 106,
+          "page_end": 109
+        },
+        {
+          "title": "الجامد والمشتق والمصدر ومصادر الثلاثي",
+          "page_start": 110,
+          "page_end": 114
+        },
+        {
+          "title": "مصادر غير الثلاثي",
+          "page_start": 115,
+          "page_end": 119
+        },
+        {
+          "title": "اسم الفاعل وصيغ المبالغة واسم المفعول",
+          "page_start": 120,
+          "page_end": 122
+        },
+        {
+          "title": "الصفة المشبهة واسم التفضيل",
+          "page_start": 123,
+          "page_end": 131
+        },
+        {
+          "title": "اسما الزمان والمكان واسم الآلة",
+          "page_start": 132,
+          "page_end": 134
+        },
+        {
+          "title": "المذكر والمؤنث",
+          "page_start": 135,
+          "page_end": 140
+        },
+        {
+          "title": "المقصور والممدود والمنقوص",
+          "page_start": 141,
+          "page_end": 143
+        },
+        {
+          "title": "التثنية وجمع المذكر والمؤنث السالمين",
+          "page_start": 144,
+          "page_end": 151
+        },
+        {
+          "title": "جمع التكسير",
+          "page_start": 152,
+          "page_end": 166
+        },
+        {
+          "title": "خاتمة في مسائل",
+          "page_start": 167,
+          "page_end": 170
+        },
+        {
+          "title": "التصغير",
+          "page_start": 171,
+          "page_end": 179
+        },
+        {
+          "title": "النسب",
+          "page_start": 180,
+          "page_end": 190
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الثالث: في أحكام تعم الاسم والفعل",
+      "page_start": 191,
+      "topics": [
+        {
+          "title": "حروف الزيادة وهمزة الوصل",
+          "page_start": 191,
+          "page_end": 198
+        },
+        {
+          "title": "الإعلال والإبدال: الإعلال في الهمزة",
+          "page_start": 199,
+          "page_end": 207
+        },
+        {
+          "title": "الإعلال في حروف العلة",
+          "page_start": 208,
+          "page_end": 218
+        },
+        {
+          "title": "الإعلال بالنقل والحذف",
+          "page_start": 219,
+          "page_end": 222
+        },
+        {
+          "title": "الإدغام",
+          "page_start": 223,
+          "page_end": 231
+        },
+        {
+          "title": "التقاء الساكنين",
+          "page_start": 232,
+          "page_end": 234
+        },
+        {
+          "title": "الإمالة",
+          "page_start": 235,
+          "page_end": 239
+        },
+        {
+          "title": "مسائل للتمرين",
+          "page_start": 240,
+          "page_end": 252
+        },
+        {
+          "title": "الوقف",
+          "page_start": 253,
+          "page_end": 257
+        }
+      ]
+    }
+  ]
+}

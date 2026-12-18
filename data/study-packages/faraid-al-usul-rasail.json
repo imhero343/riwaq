@@ -1,0 +1,323 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "مقدمة: أقسام حالات المكلف ومجاري الأصول",
+      "page_start": 24,
+      "topics": [
+        {
+          "title": "مقدمة: أقسام حالات المكلف ومجاري الأصول",
+          "page_start": 24,
+          "page_end": 27
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقصد الأول: في القطع",
+      "page_start": 28,
+      "topics": [
+        {
+          "title": "وجوب متابعة القطع وأقسامه",
+          "page_start": 28,
+          "page_end": 35
+        },
+        {
+          "title": "التنبيه على أمور: مبحث التجري",
+          "page_start": 36,
+          "page_end": 49
+        },
+        {
+          "title": "القطع الحاصل من المقدمات العقلية",
+          "page_start": 50,
+          "page_end": 63
+        },
+        {
+          "title": "قطع القطّاع",
+          "page_start": 64,
+          "page_end": 67
+        },
+        {
+          "title": "العلم الإجمالي",
+          "page_start": 68,
+          "page_end": 103
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقصد الثاني: في الظن",
+      "page_start": 104,
+      "topics": [
+        {
+          "title": "في إمكان التعبد بالظن",
+          "page_start": 104,
+          "page_end": 123
+        },
+        {
+          "title": "في وقوع التعبد بالظن",
+          "page_start": 124,
+          "page_end": 137
+        },
+        {
+          "title": "حجية ظواهر الكتاب",
+          "page_start": 138,
+          "page_end": 158
+        },
+        {
+          "title": "حجية الظواهر بالنسبة إلى من لم يقصد إفهامه",
+          "page_start": 159,
+          "page_end": 171
+        },
+        {
+          "title": "حجية قول اللغوي",
+          "page_start": 172,
+          "page_end": 177
+        },
+        {
+          "title": "حجية الإجماع المنقول",
+          "page_start": 178,
+          "page_end": 229
+        },
+        {
+          "title": "حجية الشهرة الفتوائية",
+          "page_start": 230,
+          "page_end": 235
+        },
+        {
+          "title": "حجية الخبر الواحد",
+          "page_start": 236,
+          "page_end": 365
+        },
+        {
+          "title": "حجية مطلق الظن",
+          "page_start": 366,
+          "page_end": 382
+        },
+        {
+          "title": "دليل الانسداد",
+          "page_start": 383,
+          "page_end": 551
+        },
+        {
+          "title": "الظن في أصول الدين",
+          "page_start": 552,
+          "page_end": 583
+        },
+        {
+          "title": "كون الظن جابراً أو موهناً أو مرجحاً",
+          "page_start": 584,
+          "page_end": 619
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "المقصد الثالث: في الشك (الموضع الأول: الشك في التكليف)",
+      "page_start": 18,
+      "topics": [
+        {
+          "title": "المقصد الثالث: في الشك (الموضع الأول: الشك في التكليف)",
+          "page_start": 18,
+          "page_end": 19
+        },
+        {
+          "title": "الشبهة التحريمية",
+          "page_start": 20,
+          "page_end": 21
+        },
+        {
+          "title": "أدلة البراءة",
+          "page_start": 22,
+          "page_end": 63
+        },
+        {
+          "title": "أدلة الاحتياط",
+          "page_start": 64,
+          "page_end": 119
+        },
+        {
+          "title": "الشبهة التحريمية الموضوعية",
+          "page_start": 120,
+          "page_end": 141
+        },
+        {
+          "title": "الشبهة الوجوبية",
+          "page_start": 142,
+          "page_end": 177
+        },
+        {
+          "title": "دوران الأمر بين المحذورين",
+          "page_start": 178,
+          "page_end": 195
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الموضع الثاني: الشك في المكلف به",
+      "page_start": 196,
+      "topics": [
+        {
+          "title": "الموضع الثاني: الشك في المكلف به",
+          "page_start": 196,
+          "page_end": 199
+        },
+        {
+          "title": "الشبهة المحصورة",
+          "page_start": 200,
+          "page_end": 257
+        },
+        {
+          "title": "الشبهة غير المحصورة",
+          "page_start": 258,
+          "page_end": 278
+        },
+        {
+          "title": "دوران الأمر بين المتباينين",
+          "page_start": 279,
+          "page_end": 314
+        },
+        {
+          "title": "دوران الأمر بين الأقل والأكثر",
+          "page_start": 315,
+          "page_end": 405
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الخاتمة: فيما يعتبر في العمل بالأصل",
+      "page_start": 406,
+      "topics": [
+        {
+          "title": "شرائط العمل بالأصل",
+          "page_start": 406,
+          "page_end": 457
+        },
+        {
+          "title": "قاعدة «لا ضرر ولا ضرار»",
+          "page_start": 458,
+          "page_end": 475
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "المقام الثاني: في الاستصحاب",
+      "page_start": 10,
+      "topics": [
+        {
+          "title": "المقام الثاني: في الاستصحاب",
+          "page_start": 10,
+          "page_end": 13
+        },
+        {
+          "title": "الكلام في أمور",
+          "page_start": 14,
+          "page_end": 55
+        },
+        {
+          "title": "أخبار الاستصحاب",
+          "page_start": 56,
+          "page_end": 83
+        },
+        {
+          "title": "الأقوال في حجية الاستصحاب",
+          "page_start": 84,
+          "page_end": 191
+        },
+        {
+          "title": "تنبيهات الاستصحاب",
+          "page_start": 192,
+          "page_end": 289
+        },
+        {
+          "title": "شرائط العمل بالاستصحاب",
+          "page_start": 290,
+          "page_end": 320
+        },
+        {
+          "title": "تعارض الاستصحاب مع سائر الأمارات والأصول",
+          "page_start": 321,
+          "page_end": 325
+        },
+        {
+          "title": "قاعدة الفراغ والتجاوز",
+          "page_start": 326,
+          "page_end": 345
+        },
+        {
+          "title": "أصالة الصحة في فعل الغير",
+          "page_start": 346,
+          "page_end": 393
+        },
+        {
+          "title": "تعارض الاستصحابين",
+          "page_start": 394,
+          "page_end": 419
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "خاتمة: في التعادل والتراجيح",
+      "page_start": 20,
+      "topics": [
+        {
+          "title": "قاعدة «الجمع مهما أمكن أولى من الطرح»",
+          "page_start": 20,
+          "page_end": 33
+        },
+        {
+          "title": "المقام الأول: في المتكافئين",
+          "page_start": 34,
+          "page_end": 47
+        },
+        {
+          "title": "المقام الثاني: في التراجيح",
+          "page_start": 48,
+          "page_end": 57
+        },
+        {
+          "title": "الأخبار العلاجية",
+          "page_start": 58,
+          "page_end": 73
+        },
+        {
+          "title": "التعدي عن المرجحات المنصوصة",
+          "page_start": 74,
+          "page_end": 80
+        },
+        {
+          "title": "المرجحات الداخلية",
+          "page_start": 81,
+          "page_end": 93
+        },
+        {
+          "title": "المرجحات الدلالية",
+          "page_start": 94,
+          "page_end": 139
+        },
+        {
+          "title": "المرجحات الخارجية",
+          "page_start": 140,
+          "page_end": 146
+        },
+        {
+          "title": "الترجيح بموافقة الكتاب والسنة",
+          "page_start": 147,
+          "page_end": 151
+        },
+        {
+          "title": "الترجيح بموافقة الأصل",
+          "page_start": 152,
+          "page_end": 166
+        }
+      ]
+    }
+  ]
+}

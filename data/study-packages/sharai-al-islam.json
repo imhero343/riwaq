@@ -1,0 +1,1373 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمة",
+      "page_start": 5,
+      "topics": [
+        {
+          "title": "المقدمة",
+          "page_start": 5,
+          "page_end": 7
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الطهارة",
+      "page_start": 8,
+      "topics": [
+        {
+          "title": "كتاب الطهارة",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "title": "المياه",
+          "page_start": 9,
+          "page_end": 12
+        },
+        {
+          "title": "الوضوء",
+          "page_start": 13,
+          "page_end": 20
+        },
+        {
+          "title": "الجنابة",
+          "page_start": 21,
+          "page_end": 22
+        },
+        {
+          "title": "الحيض",
+          "page_start": 23,
+          "page_end": 25
+        },
+        {
+          "title": "الاستحاضة والنفاس",
+          "page_start": 26,
+          "page_end": 28
+        },
+        {
+          "title": "أحكام الأموات",
+          "page_start": 29,
+          "page_end": 36
+        },
+        {
+          "title": "التيمم",
+          "page_start": 37,
+          "page_end": 40
+        },
+        {
+          "title": "النجاسات",
+          "page_start": 41,
+          "page_end": 45
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الصلاة",
+      "page_start": 46,
+      "topics": [
+        {
+          "title": "أعداد الصلاة والمواقيت",
+          "page_start": 46,
+          "page_end": 50
+        },
+        {
+          "title": "القبلة",
+          "page_start": 51,
+          "page_end": 53
+        },
+        {
+          "title": "لباس المصلي ومكانه",
+          "page_start": 54,
+          "page_end": 57
+        },
+        {
+          "title": "ما يسجد عليه",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "title": "الأذان والإقامة",
+          "page_start": 59,
+          "page_end": 61
+        },
+        {
+          "title": "أفعال الصلاة",
+          "page_start": 62,
+          "page_end": 71
+        },
+        {
+          "title": "المسنون في الصلاة",
+          "page_start": 72,
+          "page_end": 74
+        },
+        {
+          "title": "صلاة الجمعة",
+          "page_start": 75,
+          "page_end": 79
+        },
+        {
+          "title": "صلاة العيدين",
+          "page_start": 80,
+          "page_end": 80
+        },
+        {
+          "title": "صلاة الكسوف",
+          "page_start": 81,
+          "page_end": 82
+        },
+        {
+          "title": "الصلاة على الأموات",
+          "page_start": 83,
+          "page_end": 85
+        },
+        {
+          "title": "الصلوات المرغبات",
+          "page_start": 86,
+          "page_end": 88
+        },
+        {
+          "title": "الخلل الواقع في الصلاة",
+          "page_start": 89,
+          "page_end": 93
+        },
+        {
+          "title": "قضاء الصلوات",
+          "page_start": 94,
+          "page_end": 95
+        },
+        {
+          "title": "الجماعة",
+          "page_start": 96,
+          "page_end": 101
+        },
+        {
+          "title": "صلاة الخوف",
+          "page_start": 102,
+          "page_end": 104
+        },
+        {
+          "title": "صلاة المسافر",
+          "page_start": 105,
+          "page_end": 108
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الزكاة",
+      "page_start": 109,
+      "topics": [
+        {
+          "title": "كتاب الزكاة",
+          "page_start": 109,
+          "page_end": 110
+        },
+        {
+          "title": "زكاة الأنعام",
+          "page_start": 111,
+          "page_end": 117
+        },
+        {
+          "title": "زكاة الذهب والفضة",
+          "page_start": 118,
+          "page_end": 119
+        },
+        {
+          "title": "زكاة الغلات",
+          "page_start": 120,
+          "page_end": 121
+        },
+        {
+          "title": "مال التجارة",
+          "page_start": 122,
+          "page_end": 124
+        },
+        {
+          "title": "أصناف المستحقين وأوصافهم",
+          "page_start": 125,
+          "page_end": 133
+        },
+        {
+          "title": "زكاة الفطرة",
+          "page_start": 134,
+          "page_end": 137
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الخمس",
+      "page_start": 138,
+      "topics": [
+        {
+          "title": "ما يجب الخمس فيه",
+          "page_start": 138,
+          "page_end": 139
+        },
+        {
+          "title": "مسائل قسمة الخمس",
+          "page_start": 140,
+          "page_end": 143
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الصوم",
+      "page_start": 144,
+      "topics": [
+        {
+          "title": "كتاب الصوم",
+          "page_start": 144,
+          "page_end": 144
+        },
+        {
+          "title": "ما يمسك عنه الصائم",
+          "page_start": 145,
+          "page_end": 146
+        },
+        {
+          "title": "ما يترتب على الإمساك",
+          "page_start": 147,
+          "page_end": 152
+        },
+        {
+          "title": "أقسام الصوم",
+          "page_start": 153,
+          "page_end": 154
+        },
+        {
+          "title": "شروط الصوم",
+          "page_start": 155,
+          "page_end": 156
+        },
+        {
+          "title": "صوم الكفارات",
+          "page_start": 157,
+          "page_end": 162
+        },
+        {
+          "title": "لواحق الصوم",
+          "page_start": 163,
+          "page_end": 165
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الاعتكاف",
+      "page_start": 166,
+      "topics": [
+        {
+          "title": "كتاب الاعتكاف",
+          "page_start": 166,
+          "page_end": 170
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الحج",
+      "page_start": 171,
+      "topics": [
+        {
+          "title": "شرائط وجوب الحج ومسائله",
+          "page_start": 171,
+          "page_end": 177
+        },
+        {
+          "title": "النيابة في الحج",
+          "page_start": 178,
+          "page_end": 181
+        },
+        {
+          "title": "أقسام الحج",
+          "page_start": 182,
+          "page_end": 186
+        },
+        {
+          "title": "المواقيت",
+          "page_start": 187,
+          "page_end": 187
+        },
+        {
+          "title": "أفعال الحج وأحكامه",
+          "page_start": 188,
+          "page_end": 192
+        },
+        {
+          "title": "تروك الإحرام",
+          "page_start": 193,
+          "page_end": 199
+        },
+        {
+          "title": "الوقوف بالمشعر",
+          "page_start": 200,
+          "page_end": 202
+        },
+        {
+          "title": "نزول منى وأعماله",
+          "page_start": 203,
+          "page_end": 204
+        },
+        {
+          "title": "الأضحية",
+          "page_start": 205,
+          "page_end": 207
+        },
+        {
+          "title": "الحلق والتقصير",
+          "page_start": 208,
+          "page_end": 209
+        },
+        {
+          "title": "الطواف",
+          "page_start": 210,
+          "page_end": 215
+        },
+        {
+          "title": "الأحكام المتعلقة بمنى",
+          "page_start": 216,
+          "page_end": 221
+        },
+        {
+          "title": "الإحصار والصد",
+          "page_start": 222,
+          "page_end": 224
+        },
+        {
+          "title": "أحكام الصيد والكفارة",
+          "page_start": 225,
+          "page_end": 234
+        },
+        {
+          "title": "محظورات الحج",
+          "page_start": 235,
+          "page_end": 238
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب العمرة",
+      "page_start": 239,
+      "topics": [
+        {
+          "title": "كتاب العمرة",
+          "page_start": 239,
+          "page_end": 240
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الجهاد",
+      "page_start": 241,
+      "topics": [
+        {
+          "title": "من يجب عليه الجهاد وكيفيته",
+          "page_start": 241,
+          "page_end": 243
+        },
+        {
+          "title": "كيفية القتال",
+          "page_start": 244,
+          "page_end": 246
+        },
+        {
+          "title": "الذمام",
+          "page_start": 247,
+          "page_end": 249
+        },
+        {
+          "title": "الأسارى",
+          "page_start": 250,
+          "page_end": 251
+        },
+        {
+          "title": "أحكام الغنيمة",
+          "page_start": 252,
+          "page_end": 257
+        },
+        {
+          "title": "أحكام أهل الذمة",
+          "page_start": 258,
+          "page_end": 264
+        },
+        {
+          "title": "قتال أهل البغي",
+          "page_start": 265,
+          "page_end": 266
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الأمر بالمعروف والنهي عن المنكر",
+      "page_start": 267,
+      "topics": [
+        {
+          "title": "كتاب الأمر بالمعروف والنهي عن المنكر",
+          "page_start": 267,
+          "page_end": 270
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب التجارة",
+      "page_start": 271,
+      "topics": [
+        {
+          "title": "كتاب التجارة",
+          "page_start": 271,
+          "page_end": 272
+        },
+        {
+          "title": "ما يحرم التكسب به",
+          "page_start": 273,
+          "page_end": 276
+        },
+        {
+          "title": "عقد البيع",
+          "page_start": 277,
+          "page_end": 279
+        },
+        {
+          "title": "شروط المبيع",
+          "page_start": 280,
+          "page_end": 285
+        },
+        {
+          "title": "الخيار",
+          "page_start": 286,
+          "page_end": 287
+        },
+        {
+          "title": "أحكام العقود",
+          "page_start": 288,
+          "page_end": 293
+        },
+        {
+          "title": "التسليم وبيع ما لم يقبض",
+          "page_start": 294,
+          "page_end": 297
+        },
+        {
+          "title": "اختلاف المتبايعين",
+          "page_start": 298,
+          "page_end": 299
+        },
+        {
+          "title": "لواحق العقود",
+          "page_start": 300,
+          "page_end": 300
+        },
+        {
+          "title": "أحكام العيوب",
+          "page_start": 301,
+          "page_end": 305
+        },
+        {
+          "title": "المرابحة والمواضعة والتولية",
+          "page_start": 306,
+          "page_end": 308
+        },
+        {
+          "title": "الربا",
+          "page_start": 309,
+          "page_end": 317
+        },
+        {
+          "title": "بيع الثمار",
+          "page_start": 318,
+          "page_end": 322
+        },
+        {
+          "title": "بيع الحيوان",
+          "page_start": 323,
+          "page_end": 329
+        },
+        {
+          "title": "السلف",
+          "page_start": 330,
+          "page_end": 335
+        },
+        {
+          "title": "الإقالة",
+          "page_start": 336,
+          "page_end": 336
+        },
+        {
+          "title": "القرض ودين المملوك",
+          "page_start": 336,
+          "page_end": 340
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الرهن",
+      "page_start": 341,
+      "topics": [
+        {
+          "title": "كتاب الرهن",
+          "page_start": 341,
+          "page_end": 354
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب المفلس",
+      "page_start": 355,
+      "topics": [
+        {
+          "title": "كتاب المفلس",
+          "page_start": 355,
+          "page_end": 362
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الحجر",
+      "page_start": 363,
+      "topics": [
+        {
+          "title": "كتاب الحجر",
+          "page_start": 363,
+          "page_end": 364
+        },
+        {
+          "title": "أحكام الحجر",
+          "page_start": 365,
+          "page_end": 366
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الضمان",
+      "page_start": 367,
+      "topics": [
+        {
+          "title": "ضمان المال",
+          "page_start": 367,
+          "page_end": 372
+        },
+        {
+          "title": "الحوالة",
+          "page_start": 373,
+          "page_end": 375
+        },
+        {
+          "title": "الكفالة",
+          "page_start": 376,
+          "page_end": 378
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الصلح",
+      "page_start": 379,
+      "topics": [
+        {
+          "title": "كتاب الصلح",
+          "page_start": 379,
+          "page_end": 385
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الشركة",
+      "page_start": 386,
+      "topics": [
+        {
+          "title": "أقسام الشركة",
+          "page_start": 386,
+          "page_end": 388
+        },
+        {
+          "title": "القسمة وأحكام الشركة",
+          "page_start": 389,
+          "page_end": 391
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب المضاربة",
+      "page_start": 392,
+      "topics": [
+        {
+          "title": "كتاب المضاربة",
+          "page_start": 392,
+          "page_end": 401
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب المزارعة والمساقاة",
+      "page_start": 402,
+      "topics": [
+        {
+          "title": "شروط المزارعة",
+          "page_start": 402,
+          "page_end": 406
+        },
+        {
+          "title": "المساقاة وشروطها وأحكامها",
+          "page_start": 407,
+          "page_end": 412
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الوديعة",
+      "page_start": 413,
+      "topics": [
+        {
+          "title": "كتاب الوديعة",
+          "page_start": 413,
+          "page_end": 418
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب العارية",
+      "page_start": 419,
+      "topics": [
+        {
+          "title": "كتاب العارية",
+          "page_start": 419,
+          "page_end": 423
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الإجارة",
+      "page_start": 424,
+      "topics": [
+        {
+          "title": "كتاب الإجارة",
+          "page_start": 424,
+          "page_end": 436
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الوكالة",
+      "page_start": 437,
+      "topics": [
+        {
+          "title": "كتاب الوكالة",
+          "page_start": 437,
+          "page_end": 454
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الوقوف والصدقات",
+      "page_start": 455,
+      "topics": [
+        {
+          "title": "كتاب الوقوف والصدقات",
+          "page_start": 455,
+          "page_end": 467
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب العطية والسكنى والحبس",
+      "page_start": 468,
+      "topics": [
+        {
+          "title": "كتاب العطية والسكنى والحبس",
+          "page_start": 468,
+          "page_end": 470
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الهبات",
+      "page_start": 471,
+      "topics": [
+        {
+          "title": "كتاب الهبات",
+          "page_start": 471,
+          "page_end": 474
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب السبق والرماية",
+      "page_start": 475,
+      "topics": [
+        {
+          "title": "كتاب السبق والرماية",
+          "page_start": 475,
+          "page_end": 480
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الوصايا",
+      "page_start": 481,
+      "topics": [
+        {
+          "title": "الوصية والموصي",
+          "page_start": 481,
+          "page_end": 482
+        },
+        {
+          "title": "الموصى به",
+          "page_start": 483,
+          "page_end": 489
+        },
+        {
+          "title": "أحكام الوصية والموصى له",
+          "page_start": 490,
+          "page_end": 494
+        },
+        {
+          "title": "الأوصياء",
+          "page_start": 495,
+          "page_end": 497
+        },
+        {
+          "title": "لواحق الوصية وتصرفات المريض",
+          "page_start": 498,
+          "page_end": 503
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب النكاح",
+      "page_start": 504,
+      "topics": [
+        {
+          "title": "كتاب النكاح",
+          "page_start": 504,
+          "page_end": 504
+        },
+        {
+          "title": "آداب الخلوة",
+          "page_start": 505,
+          "page_end": 508
+        },
+        {
+          "title": "مسائل النظر إلى الأجنبية",
+          "page_start": 509,
+          "page_end": 509
+        },
+        {
+          "title": "خصائص النبي (ص)",
+          "page_start": 510,
+          "page_end": 510
+        },
+        {
+          "title": "العقد وأولياؤه",
+          "page_start": 511,
+          "page_end": 519
+        },
+        {
+          "title": "أسباب التحريم",
+          "page_start": 520,
+          "page_end": 521
+        },
+        {
+          "title": "الرضاع",
+          "page_start": 522,
+          "page_end": 527
+        },
+        {
+          "title": "المصاهرة",
+          "page_start": 528,
+          "page_end": 532
+        },
+        {
+          "title": "أحكام محرمات النكاح",
+          "page_start": 533,
+          "page_end": 539
+        },
+        {
+          "title": "اختلاف دين الزوجين",
+          "page_start": 540,
+          "page_end": 541
+        },
+        {
+          "title": "النكاح المنقطع",
+          "page_start": 542,
+          "page_end": 546
+        },
+        {
+          "title": "نكاح الإماء",
+          "page_start": 547,
+          "page_end": 554
+        },
+        {
+          "title": "ما يرد به النكاح والعيوب",
+          "page_start": 555,
+          "page_end": 560
+        },
+        {
+          "title": "المهور",
+          "page_start": 561,
+          "page_end": 570
+        },
+        {
+          "title": "التنازع",
+          "page_start": 571,
+          "page_end": 571
+        },
+        {
+          "title": "القسم والشقاق",
+          "page_start": 572,
+          "page_end": 581
+        },
+        {
+          "title": "أحكام الرضاع والحضانة",
+          "page_start": 582,
+          "page_end": 584
+        },
+        {
+          "title": "النفقة",
+          "page_start": 585,
+          "page_end": 592
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الطلاق",
+      "page_start": 5,
+      "topics": [
+        {
+          "title": "المطلِّق والمطلَّقة وشروطها",
+          "page_start": 5,
+          "page_end": 8
+        },
+        {
+          "title": "صيغة الطلاق وأحكامها والإشهاد",
+          "page_start": 9,
+          "page_end": 13
+        },
+        {
+          "title": "أقسام الطلاق وطلاق المريض",
+          "page_start": 14,
+          "page_end": 18
+        },
+        {
+          "title": "ما يزول به تحريم الثلاث",
+          "page_start": 19,
+          "page_end": 20
+        },
+        {
+          "title": "الرجعة",
+          "page_start": 21,
+          "page_end": 23
+        },
+        {
+          "title": "العدة",
+          "page_start": 24,
+          "page_end": 28
+        },
+        {
+          "title": "عدة الحمل والوفاة والإماء",
+          "page_start": 29,
+          "page_end": 34
+        },
+        {
+          "title": "أحكام العدة وسكنى المطلقة",
+          "page_start": 35,
+          "page_end": 41
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الخلع والمباراة",
+      "page_start": 42,
+      "topics": [
+        {
+          "title": "كتاب الخلع والمباراة",
+          "page_start": 42,
+          "page_end": 52
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الظهار",
+      "page_start": 53,
+      "topics": [
+        {
+          "title": "صيغة الظهار وأحكامه",
+          "page_start": 53,
+          "page_end": 58
+        },
+        {
+          "title": "الكفارات",
+          "page_start": 59,
+          "page_end": 72
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الإيلاء",
+      "page_start": 73,
+      "topics": [
+        {
+          "title": "كتاب الإيلاء",
+          "page_start": 73,
+          "page_end": 79
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب اللعان",
+      "page_start": 80,
+      "topics": [
+        {
+          "title": "كتاب اللعان",
+          "page_start": 80,
+          "page_end": 90
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب العتق",
+      "page_start": 91,
+      "topics": [
+        {
+          "title": "كتاب العتق",
+          "page_start": 91,
+          "page_end": 101
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب التدبير والمكاتبة والاستيلاد",
+      "page_start": 102,
+      "topics": [
+        {
+          "title": "كتاب التدبير والمكاتبة والاستيلاد",
+          "page_start": 102,
+          "page_end": 102
+        },
+        {
+          "title": "التدبير",
+          "page_start": 103,
+          "page_end": 108
+        },
+        {
+          "title": "المكاتبة",
+          "page_start": 109,
+          "page_end": 122
+        },
+        {
+          "title": "الاستيلاد",
+          "page_start": 123,
+          "page_end": 125
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الإقرار",
+      "page_start": 126,
+      "topics": [
+        {
+          "title": "كتاب الإقرار",
+          "page_start": 126,
+          "page_end": 143
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الجعالة",
+      "page_start": 144,
+      "topics": [
+        {
+          "title": "كتاب الجعالة",
+          "page_start": 144,
+          "page_end": 147
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الأيمان",
+      "page_start": 148,
+      "topics": [
+        {
+          "title": "كتاب الأيمان",
+          "page_start": 148,
+          "page_end": 162
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب النذر",
+      "page_start": 163,
+      "topics": [
+        {
+          "title": "كتاب النذر",
+          "page_start": 163,
+          "page_end": 174
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الصيد والذباحة",
+      "page_start": 175,
+      "topics": [
+        {
+          "title": "كتاب الصيد والذباحة",
+          "page_start": 175,
+          "page_end": 175
+        },
+        {
+          "title": "الصيد",
+          "page_start": 176,
+          "page_end": 178
+        },
+        {
+          "title": "الذباحة وشروطها وأحكامها",
+          "page_start": 179,
+          "page_end": 189
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الأطعمة والأشربة",
+      "page_start": 190,
+      "topics": [
+        {
+          "title": "كتاب الأطعمة والأشربة",
+          "page_start": 190,
+          "page_end": 190
+        },
+        {
+          "title": "أكل الحيوان",
+          "page_start": 191,
+          "page_end": 195
+        },
+        {
+          "title": "المائعات",
+          "page_start": 196,
+          "page_end": 197
+        },
+        {
+          "title": "لواحق الأكل وأحكامه والآداب",
+          "page_start": 198,
+          "page_end": 203
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الغصب",
+      "page_start": 204,
+      "topics": [
+        {
+          "title": "كتاب الغصب",
+          "page_start": 204,
+          "page_end": 220
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الشفعة",
+      "page_start": 221,
+      "topics": [
+        {
+          "title": "كتاب الشفعة",
+          "page_start": 221,
+          "page_end": 238
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب إحياء الموات",
+      "page_start": 239,
+      "topics": [
+        {
+          "title": "كتاب إحياء الموات",
+          "page_start": 239,
+          "page_end": 247
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب اللقطة",
+      "page_start": 248,
+      "topics": [
+        {
+          "title": "كتاب اللقطة",
+          "page_start": 248,
+          "page_end": 248
+        },
+        {
+          "title": "اللقيط",
+          "page_start": 249,
+          "page_end": 252
+        },
+        {
+          "title": "الملتقط وأحكام اللقطة",
+          "page_start": 253,
+          "page_end": 260
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الفرائض",
+      "page_start": 261,
+      "topics": [
+        {
+          "title": "موجبات الإرث وموانعه",
+          "page_start": 261,
+          "page_end": 268
+        },
+        {
+          "title": "الحجب ومقادير السهام",
+          "page_start": 269,
+          "page_end": 273
+        },
+        {
+          "title": "ميراث الأنساب",
+          "page_start": 274,
+          "page_end": 286
+        },
+        {
+          "title": "الميراث بالولاء",
+          "page_start": 287,
+          "page_end": 292
+        },
+        {
+          "title": "ميراث الملاعنة والزنا والخنثى",
+          "page_start": 293,
+          "page_end": 299
+        },
+        {
+          "title": "ميراث الغرقى والمهدوم عليهم والمجوسي",
+          "page_start": 300,
+          "page_end": 303
+        },
+        {
+          "title": "مخارج الفروض والمناسخات ومعرفة السهام",
+          "page_start": 304,
+          "page_end": 314
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب القضاء",
+      "page_start": 315,
+      "topics": [
+        {
+          "title": "صفات القاضي وأحكامه وآدابه",
+          "page_start": 315,
+          "page_end": 325
+        },
+        {
+          "title": "كيفية الحكم والدعوى والجواب",
+          "page_start": 326,
+          "page_end": 331
+        },
+        {
+          "title": "كيفية الاستحلاف واليمين مع الشاهد",
+          "page_start": 332,
+          "page_end": 340
+        },
+        {
+          "title": "أحكام القضاء والقسمة",
+          "page_start": 341,
+          "page_end": 350
+        },
+        {
+          "title": "الاختلاف في الدعوى والعقود والمواريث",
+          "page_start": 351,
+          "page_end": 369
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الشهادات",
+      "page_start": 370,
+      "topics": [
+        {
+          "title": "صفات الشهود وشرائطهم",
+          "page_start": 370,
+          "page_end": 380
+        },
+        {
+          "title": "أقسام الحقوق",
+          "page_start": 381,
+          "page_end": 383
+        },
+        {
+          "title": "الشهادة على الشهادة وتوارد الشاهدين",
+          "page_start": 384,
+          "page_end": 387
+        },
+        {
+          "title": "الطوارئ وأحكام الشهادة",
+          "page_start": 388,
+          "page_end": 393
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الحدود والتعزيرات",
+      "page_start": 394,
+      "topics": [
+        {
+          "title": "حد الزنا",
+          "page_start": 394,
+          "page_end": 403
+        },
+        {
+          "title": "اللواط والسحق والقيادة",
+          "page_start": 404,
+          "page_end": 406
+        },
+        {
+          "title": "حد القذف",
+          "page_start": 407,
+          "page_end": 411
+        },
+        {
+          "title": "حد المسكر والفقاع",
+          "page_start": 412,
+          "page_end": 414
+        },
+        {
+          "title": "حد السرقة",
+          "page_start": 415,
+          "page_end": 421
+        },
+        {
+          "title": "حد المحارب",
+          "page_start": 422,
+          "page_end": 424
+        },
+        {
+          "title": "المرتد",
+          "page_start": 425,
+          "page_end": 428
+        },
+        {
+          "title": "إتيان البهائم والدفاع عن النفس",
+          "page_start": 429,
+          "page_end": 434
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب القصاص",
+      "page_start": 435,
+      "topics": [
+        {
+          "title": "الموجب والمباشر والاشتراك في القتل",
+          "page_start": 435,
+          "page_end": 444
+        },
+        {
+          "title": "الشروط المعتبرة في القصاص",
+          "page_start": 445,
+          "page_end": 457
+        },
+        {
+          "title": "دعوى القتل واللوث والقسامة",
+          "page_start": 458,
+          "page_end": 468
+        },
+        {
+          "title": "كيفية استيفاء القصاص",
+          "page_start": 469,
+          "page_end": 475
+        },
+        {
+          "title": "قصاص الطرف والأطراف",
+          "page_start": 476,
+          "page_end": 486
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الديات",
+      "page_start": 487,
+      "topics": [
+        {
+          "title": "أقسام القتل وموجبات الضمان",
+          "page_start": 487,
+          "page_end": 502
+        },
+        {
+          "title": "الجناية على الأطراف وديات الأعضاء",
+          "page_start": 503,
+          "page_end": 513
+        },
+        {
+          "title": "الجناية على المنافع والشجاج والجراح",
+          "page_start": 514,
+          "page_end": 520
+        },
+        {
+          "title": "الجناية على الجنين والحيوان",
+          "page_start": 521,
+          "page_end": 527
+        },
+        {
+          "title": "كفارة القتل والعاقلة",
+          "page_start": 528,
+          "page_end": 534
+        },
+        {
+          "title": "خاتمة",
+          "page_start": 535,
+          "page_end": 536
+        }
+      ]
+    }
+  ]
+}
