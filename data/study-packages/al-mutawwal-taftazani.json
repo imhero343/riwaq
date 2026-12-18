@@ -1,0 +1,272 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمات",
+      "page_start": 6,
+      "topics": [
+        {
+          "title": "مقدمة المحقق والتراجم",
+          "page_start": 6,
+          "page_end": 15
+        },
+        {
+          "title": "متن كتاب التلخيص",
+          "page_start": 16,
+          "page_end": 138
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "مقدمة في بيان معنى الفصاحة والبلاغة",
+      "page_start": 139,
+      "topics": [
+        {
+          "title": "الفصاحة والغرابة والمخالفة",
+          "page_start": 139,
+          "page_end": 147
+        },
+        {
+          "title": "التعقيد وأقسامه",
+          "page_start": 148,
+          "page_end": 153
+        },
+        {
+          "title": "البلاغة في الكلام",
+          "page_start": 154,
+          "page_end": 166
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الفن الأول: علم المعاني",
+      "page_start": 167,
+      "topics": [
+        {
+          "title": "الفن الأول: علم المعاني",
+          "page_start": 167,
+          "page_end": 170
+        },
+        {
+          "title": "مباحث علم المعاني ووجه انحصاره فيها",
+          "page_start": 171,
+          "page_end": 179
+        },
+        {
+          "title": "أحوال الإسناد الخبري: أغراض الخبر وأضربه",
+          "page_start": 180,
+          "page_end": 192
+        },
+        {
+          "title": "الحقيقة والمجاز العقلي",
+          "page_start": 193,
+          "page_end": 211
+        },
+        {
+          "title": "أحوال المسند إليه: الحذف والذكر",
+          "page_start": 212,
+          "page_end": 214
+        },
+        {
+          "title": "تعريف المسند إليه",
+          "page_start": 215,
+          "page_end": 234
+        },
+        {
+          "title": "تنكير المسند إليه ووصفه وتوكيده وتوابعه",
+          "page_start": 235,
+          "page_end": 252
+        },
+        {
+          "title": "تقديم المسند إليه وتأخيره",
+          "page_start": 253,
+          "page_end": 281
+        },
+        {
+          "title": "الخروج على مقتضى الظاهر والالتفات والقلب",
+          "page_start": 282,
+          "page_end": 301
+        },
+        {
+          "title": "أحوال المسند",
+          "page_start": 302,
+          "page_end": 314
+        },
+        {
+          "title": "تقييد الفعل بالشرط",
+          "page_start": 315,
+          "page_end": 342
+        },
+        {
+          "title": "تنكير المسند وتعريفه وتقديمه وتأخيره",
+          "page_start": 343,
+          "page_end": 362
+        },
+        {
+          "title": "أحوال متعلقات الفعل",
+          "page_start": 363,
+          "page_end": 381
+        },
+        {
+          "title": "القصر",
+          "page_start": 382,
+          "page_end": 406
+        },
+        {
+          "title": "الإنشاء: التمني والاستفهام",
+          "page_start": 407,
+          "page_end": 424
+        },
+        {
+          "title": "الأمر والنهي والعرض والنداء",
+          "page_start": 425,
+          "page_end": 434
+        },
+        {
+          "title": "الفصل والوصل",
+          "page_start": 435,
+          "page_end": 456
+        },
+        {
+          "title": "الجامع ومحسنات الوصل والجملة الحالية",
+          "page_start": 457,
+          "page_end": 479
+        },
+        {
+          "title": "الإيجاز والإطناب والمساواة",
+          "page_start": 480,
+          "page_end": 491
+        },
+        {
+          "title": "الإطناب وأقسامه",
+          "page_start": 492,
+          "page_end": 506
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الفن الثاني: علم البيان",
+      "page_start": 507,
+      "topics": [
+        {
+          "title": "التعريف بعلم البيان ودلالة اللفظ",
+          "page_start": 507,
+          "page_end": 516
+        },
+        {
+          "title": "التشبيه: معناه وأركانه",
+          "page_start": 517,
+          "page_end": 521
+        },
+        {
+          "title": "وجه الشبه",
+          "page_start": 522,
+          "page_end": 538
+        },
+        {
+          "title": "الأداة والغرض من التشبيه",
+          "page_start": 539,
+          "page_end": 549
+        },
+        {
+          "title": "أقسام التشبيه",
+          "page_start": 550,
+          "page_end": 567
+        },
+        {
+          "title": "الحقيقة والمجاز: المجاز المرسل",
+          "page_start": 568,
+          "page_end": 578
+        },
+        {
+          "title": "الاستعارة وأقسامها",
+          "page_start": 579,
+          "page_end": 606
+        },
+        {
+          "title": "المجاز المركب والاستعارة بالكناية والتخييلية",
+          "page_start": 607,
+          "page_end": 628
+        },
+        {
+          "title": "مجاز الحذف والزيادة",
+          "page_start": 629,
+          "page_end": 630
+        },
+        {
+          "title": "الكناية",
+          "page_start": 631,
+          "page_end": 640
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الفن الثالث: علم البديع",
+      "page_start": 641,
+      "topics": [
+        {
+          "title": "الفن الثالث: علم البديع",
+          "page_start": 641,
+          "page_end": 641
+        },
+        {
+          "title": "المحسنات المعنوية: الطباق والمقابلة ومراعاة النظير",
+          "page_start": 642,
+          "page_end": 649
+        },
+        {
+          "title": "المشاكلة والمزاوجة والعكس والرجوع",
+          "page_start": 650,
+          "page_end": 652
+        },
+        {
+          "title": "التورية والاستخدام واللف والنشر والجمع والتفريق والتقسيم",
+          "page_start": 653,
+          "page_end": 662
+        },
+        {
+          "title": "التجريد والمبالغة والمذهب الكلامي وحسن التعليل",
+          "page_start": 663,
+          "page_end": 672
+        },
+        {
+          "title": "تأكيد المدح بما يشبه الذم وغيره",
+          "page_start": 673,
+          "page_end": 682
+        },
+        {
+          "title": "المحسنات اللفظية: الجناس",
+          "page_start": 683,
+          "page_end": 689
+        },
+        {
+          "title": "رد العجز على الصدر والسجع والموازنة",
+          "page_start": 690,
+          "page_end": 709
+        },
+        {
+          "title": "خاتمة في السرقات الشعرية",
+          "page_start": 710,
+          "page_end": 723
+        },
+        {
+          "title": "الاقتباس والتضمين والعقد والحل والتلميح",
+          "page_start": 724,
+          "page_end": 734
+        },
+        {
+          "title": "مواضع يجب التأنق فيها",
+          "page_start": 735,
+          "page_end": 742
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "مقدمة الناشر",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "مقدمة الناشر",
+          "page_start": 7,
+          "page_end": 8
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب الأمثلة",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "كتاب الأمثلة",
+          "page_start": 9,
+          "page_end": 14
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب شرح الأمثلة",
+      "page_start": 15,
+      "topics": [
+        {
+          "title": "كتاب شرح الأمثلة",
+          "page_start": 15,
+          "page_end": 68
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب صرف مير",
+      "page_start": 69,
+      "topics": [
+        {
+          "title": "كتاب صرف مير",
+          "page_start": 69,
+          "page_end": 158
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب التصريف",
+      "page_start": 159,
+      "topics": [
+        {
+          "title": "كتاب التصريف",
+          "page_start": 159,
+          "page_end": 192
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب شرح التصريف",
+      "page_start": 193,
+      "topics": [
+        {
+          "title": "كتاب شرح التصريف",
+          "page_start": 193,
+          "page_end": 480
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب العوامل للجرجاني",
+      "page_start": 481,
+      "topics": [
+        {
+          "title": "كتاب العوامل للجرجاني",
+          "page_start": 481,
+          "page_end": 486
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب العوامل المنظومة",
+      "page_start": 487,
+      "topics": [
+        {
+          "title": "كتاب العوامل المنظومة",
+          "page_start": 487,
+          "page_end": 492
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب عوامل ملا محسن",
+      "page_start": 493,
+      "topics": [
+        {
+          "title": "كتاب عوامل ملا محسن",
+          "page_start": 493,
+          "page_end": 554
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "كتاب شرح العوامل في النحو",
+      "page_start": 555,
+      "topics": [
+        {
+          "title": "كتاب شرح العوامل في النحو",
+          "page_start": 555,
+          "page_end": 608
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الكبرى في المنطق",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "كتاب الكبرى في المنطق",
+          "page_start": 7,
+          "page_end": 46
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب آداب المتعلمين",
+      "page_start": 47,
+      "topics": [
+        {
+          "title": "كتاب آداب المتعلمين",
+          "page_start": 47,
+          "page_end": 60
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الهداية في النحو",
+      "page_start": 61,
+      "topics": [
+        {
+          "title": "كتاب الهداية في النحو",
+          "page_start": 61,
+          "page_end": 177
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب صيغ المشكلة",
+      "page_start": 178,
+      "topics": [
+        {
+          "title": "كتاب صيغ المشكلة",
+          "page_start": 178,
+          "page_end": 186
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب شرح الأنموذج",
+      "page_start": 187,
+      "topics": [
+        {
+          "title": "كتاب شرح الأنموذج",
+          "page_start": 187,
+          "page_end": 428
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "كتاب الصمدية",
+      "page_start": 429,
+      "topics": [
+        {
+          "title": "كتاب الصمدية",
+          "page_start": 429,
+          "page_end": 606
+        }
+      ]
+    }
+  ]
+}

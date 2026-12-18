@@ -1,0 +1,844 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمات",
+      "page_start": 12,
+      "topics": [
+        {
+          "title": "مقدمة الناشر وديباجة",
+          "page_start": 12,
+          "page_end": 23
+        },
+        {
+          "title": "خطبة الكتاب وشرحها",
+          "page_start": 24,
+          "page_end": 55
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقدمة",
+      "page_start": 56,
+      "topics": [
+        {
+          "title": "المقدمة",
+          "page_start": 56,
+          "page_end": 76
+        },
+        {
+          "title": "غوص في تقسيم العلم إلى التصور والتصديق",
+          "page_start": 77,
+          "page_end": 87
+        },
+        {
+          "title": "غوص في تقسيم مباد لاستخراج لآلي مواد",
+          "page_start": 88,
+          "page_end": 93
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "سباحة في بعض مباحث الألفاظ",
+      "page_start": 94,
+      "topics": [
+        {
+          "title": "سباحة في بعض مباحث الألفاظ",
+          "page_start": 94,
+          "page_end": 103
+        },
+        {
+          "title": "الدلالات",
+          "page_start": 104,
+          "page_end": 108
+        },
+        {
+          "title": "المفرد والمركب",
+          "page_start": 109,
+          "page_end": 121
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في الكلي والجزئي",
+      "page_start": 122,
+      "topics": [
+        {
+          "title": "غوص في الكلي والجزئي",
+          "page_start": 122,
+          "page_end": 125
+        },
+        {
+          "title": "غوص في المتواطي والمشكك",
+          "page_start": 126,
+          "page_end": 129
+        },
+        {
+          "title": "غوص في النسب الأربع وأقسام أخرى للكلي",
+          "page_start": 130,
+          "page_end": 155
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في إيساغوجي",
+      "page_start": 156,
+      "topics": [
+        {
+          "title": "غوص في إيساغوجي",
+          "page_start": 156,
+          "page_end": 156
+        },
+        {
+          "title": "النوع وتقسيمه وترتب الكليات",
+          "page_start": 157,
+          "page_end": 170
+        },
+        {
+          "title": "الفصل والعرض الخاص والعام",
+          "page_start": 171,
+          "page_end": 177
+        },
+        {
+          "title": "غوص في الفرق بين الذاتي والعرضي",
+          "page_start": 178,
+          "page_end": 187
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في المعرّفات",
+      "page_start": 188,
+      "topics": [
+        {
+          "title": "غوص في المعرّفات",
+          "page_start": 188,
+          "page_end": 190
+        },
+        {
+          "title": "غوص في المطالب",
+          "page_start": 191,
+          "page_end": 203
+        },
+        {
+          "title": "غوص في أقسام ما هو في شيئية الماهية",
+          "page_start": 204,
+          "page_end": 208
+        },
+        {
+          "title": "غوص في مشاركة الحد والبرهان",
+          "page_start": 209,
+          "page_end": 220
+        },
+        {
+          "title": "تقسيم للحد بنحو آخر",
+          "page_start": 221,
+          "page_end": 239
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في القضايا",
+      "page_start": 240,
+      "topics": [
+        {
+          "title": "غوص في القضايا",
+          "page_start": 240,
+          "page_end": 243
+        },
+        {
+          "title": "أقسام الحملية بحسب الموضوع",
+          "page_start": 244,
+          "page_end": 249
+        },
+        {
+          "title": "أقسام الحملية بحسب المحمول",
+          "page_start": 250,
+          "page_end": 259
+        },
+        {
+          "title": "الموجّهات",
+          "page_start": 260,
+          "page_end": 265
+        },
+        {
+          "title": "غوص في التناقض",
+          "page_start": 266,
+          "page_end": 273
+        },
+        {
+          "title": "غوص في العكس المستوي وعكس النقيض",
+          "page_start": 274,
+          "page_end": 285
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في القياس",
+      "page_start": 286,
+      "topics": [
+        {
+          "title": "غوص في القياس",
+          "page_start": 286,
+          "page_end": 297
+        },
+        {
+          "title": "تقسيم للقياس",
+          "page_start": 298,
+          "page_end": 308
+        },
+        {
+          "title": "القياس الاقتراني الشرطي والاستثنائي وقياس الخلف",
+          "page_start": 309,
+          "page_end": 312
+        },
+        {
+          "title": "غوص في الاستقراء والتمثيل",
+          "page_start": 313,
+          "page_end": 321
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "غوص في الصناعات الخمس",
+      "page_start": 322,
+      "topics": [
+        {
+          "title": "غوص في الصناعات الخمس",
+          "page_start": 322,
+          "page_end": 323
+        },
+        {
+          "title": "البرهان والضروريات",
+          "page_start": 324,
+          "page_end": 328
+        },
+        {
+          "title": "في البرهان اللمّي والإنّي",
+          "page_start": 329,
+          "page_end": 338
+        },
+        {
+          "title": "مقدمات صناعات أخرى غير البرهان",
+          "page_start": 339,
+          "page_end": 342
+        },
+        {
+          "title": "الجدل والخطابة والشعر",
+          "page_start": 343,
+          "page_end": 344
+        },
+        {
+          "title": "القياس المغالطي وأنواع المغالطة",
+          "page_start": 345,
+          "page_end": 359
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "خاتمة الكتاب",
+      "page_start": 360,
+      "topics": [
+        {
+          "title": "خاتمة الكتاب",
+          "page_start": 360,
+          "page_end": 359
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "مقدمة المحقق",
+      "page_start": 5,
+      "topics": [
+        {
+          "title": "مقدمة المحقق",
+          "page_start": 5,
+          "page_end": 56
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "المقصد الأول: في الأمور العامة — الفريدة الأولى: في الوجود والعدم",
+      "page_start": 57,
+      "topics": [
+        {
+          "title": "المقصد الأول: في الأمور العامة — الفريدة الأولى: في الوجود والعدم",
+          "page_start": 57,
+          "page_end": 62
+        },
+        {
+          "title": "غرر في بداهة الوجود",
+          "page_start": 63,
+          "page_end": 64
+        },
+        {
+          "title": "غرر في أصالة الوجود",
+          "page_start": 65,
+          "page_end": 80
+        },
+        {
+          "title": "غرر في اشتراك الوجود",
+          "page_start": 81,
+          "page_end": 92
+        },
+        {
+          "title": "غرر في زيادة الوجود على الماهية",
+          "page_start": 93,
+          "page_end": 100
+        },
+        {
+          "title": "غرر في أن الحق تعالى إنية صرفة",
+          "page_start": 101,
+          "page_end": 105
+        },
+        {
+          "title": "غرر في بيان الأقوال",
+          "page_start": 106,
+          "page_end": 124
+        },
+        {
+          "title": "غرر في الوجود الذهني",
+          "page_start": 125,
+          "page_end": 166
+        },
+        {
+          "title": "غرر في المعقول الثاني وأحكام سلبية للوجود",
+          "page_start": 167,
+          "page_end": 182
+        },
+        {
+          "title": "غرر في أن تكثر الوجود بالماهيات وأنه مقول بالتشكيك",
+          "page_start": 183,
+          "page_end": 186
+        },
+        {
+          "title": "غرر في أن المعدوم ليس بشيء ولا تمايز في الأعدام",
+          "page_start": 187,
+          "page_end": 198
+        },
+        {
+          "title": "غرر في أن المعدوم لا يعاد بعينه",
+          "page_start": 199,
+          "page_end": 210
+        },
+        {
+          "title": "غرر في دفع شبهة المعدوم المطلق ومناط الصدق في القضية",
+          "page_start": 211,
+          "page_end": 224
+        },
+        {
+          "title": "غرر في الجعل",
+          "page_start": 225,
+          "page_end": 236
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة الثانية: في المواد الثلاث",
+      "page_start": 237,
+      "topics": [
+        {
+          "title": "الفريدة الثانية: في المواد الثلاث",
+          "page_start": 237,
+          "page_end": 240
+        },
+        {
+          "title": "غرر في المواد الثلاث وأنها اعتبارية",
+          "page_start": 241,
+          "page_end": 252
+        },
+        {
+          "title": "غرر في أقسام كل واحد من المواد الثلاث",
+          "page_start": 253,
+          "page_end": 274
+        },
+        {
+          "title": "غرر في الوجوب الغيري والإمكان الاستعدادي",
+          "page_start": 275,
+          "page_end": 284
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة الثالثة: في القدم والحدوث",
+      "page_start": 285,
+      "topics": [
+        {
+          "title": "الفريدة الثالثة: في القدم والحدوث",
+          "page_start": 285,
+          "page_end": 288
+        },
+        {
+          "title": "غرر في تعريفهما وتقسيمهما",
+          "page_start": 289,
+          "page_end": 308
+        },
+        {
+          "title": "غرر في أقسام السبق",
+          "page_start": 309,
+          "page_end": 320
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة الرابعة: في الفعل والقوة",
+      "page_start": 321,
+      "topics": [
+        {
+          "title": "الفريدة الرابعة: في الفعل والقوة",
+          "page_start": 321,
+          "page_end": 328
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة الخامسة: في الماهية",
+      "page_start": 329,
+      "topics": [
+        {
+          "title": "الفريدة الخامسة: في الماهية",
+          "page_start": 329,
+          "page_end": 332
+        },
+        {
+          "title": "غرر في تعريفها وبعض أحكامها",
+          "page_start": 333,
+          "page_end": 342
+        },
+        {
+          "title": "غرر في اعتبارات الماهية",
+          "page_start": 343,
+          "page_end": 352
+        },
+        {
+          "title": "غرر في أحكام أجزاء الماهية وأن حقيقة النوع فصله الأخير",
+          "page_start": 353,
+          "page_end": 366
+        },
+        {
+          "title": "غرر في خواص الأجزاء والتشخص",
+          "page_start": 367,
+          "page_end": 382
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة السادسة: في الوحدة والكثرة",
+      "page_start": 383,
+      "topics": [
+        {
+          "title": "الفريدة السادسة: في الوحدة والكثرة",
+          "page_start": 383,
+          "page_end": 404
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفريدة السابعة: في العلة والمعلول",
+      "page_start": 405,
+      "topics": [
+        {
+          "title": "الفريدة السابعة: في العلة والمعلول",
+          "page_start": 405,
+          "page_end": 408
+        },
+        {
+          "title": "غرر في التعريف والتقسيم وأقسام الفاعل",
+          "page_start": 409,
+          "page_end": 422
+        },
+        {
+          "title": "غرر في الغاية",
+          "page_start": 423,
+          "page_end": 438
+        },
+        {
+          "title": "غرر في العلة المادية وأحكام مشتركة بين العلل الأربع",
+          "page_start": 439,
+          "page_end": 458
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "المقصد الثاني: في الجوهر والعرض",
+      "page_start": 459,
+      "topics": [
+        {
+          "title": "المقصد الثاني: في الجوهر والعرض",
+          "page_start": 459,
+          "page_end": 460
+        },
+        {
+          "title": "الفريدة الأولى: في رسم الجوهر وأقسامه",
+          "page_start": 461,
+          "page_end": 468
+        },
+        {
+          "title": "الفريدة الثانية: في رسم العرض وأقسامه",
+          "page_start": 469,
+          "page_end": 474
+        },
+        {
+          "title": "الفريدة الثالثة: في الكم والكيف",
+          "page_start": 475,
+          "page_end": 494
+        },
+        {
+          "title": "غرر في الأعراض النسبية",
+          "page_start": 495,
+          "page_end": 499
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "المقصد الثالث: في الإلهيات بالمعنى الأخص",
+      "page_start": 10,
+      "topics": [
+        {
+          "title": "المقصد الثالث: في الإلهيات بالمعنى الأخص",
+          "page_start": 10,
+          "page_end": 15
+        },
+        {
+          "title": "الفريدة الأولى: غرر في إثباته تعالى",
+          "page_start": 16,
+          "page_end": 35
+        },
+        {
+          "title": "غرر في توحيد إله العالم ودفع شبهة الثنوية",
+          "page_start": 36,
+          "page_end": 49
+        },
+        {
+          "title": "غرر في بساطته تعالى",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "title": "الفريدة الثانية: في صفاته تعالى وتقسيمها",
+          "page_start": 52,
+          "page_end": 59
+        },
+        {
+          "title": "غرر في عينية الصفات وذكر أقوال المتكلمين",
+          "page_start": 60,
+          "page_end": 85
+        },
+        {
+          "title": "غرر في العلم وأقواله",
+          "page_start": 86,
+          "page_end": 121
+        },
+        {
+          "title": "غرر في مراتب علمه تعالى",
+          "page_start": 122,
+          "page_end": 127
+        },
+        {
+          "title": "غرر في القدرة",
+          "page_start": 128,
+          "page_end": 143
+        },
+        {
+          "title": "غرر في الحياة والتكلم والإرادة",
+          "page_start": 144,
+          "page_end": 169
+        },
+        {
+          "title": "الفريدة الثالثة: في أفعاله تعالى",
+          "page_start": 170,
+          "page_end": 181
+        },
+        {
+          "title": "غرر في أن أول ما صدر هو العقل وكيفية حصول الكثرة",
+          "page_start": 182,
+          "page_end": 189
+        },
+        {
+          "title": "غرر في ربط الحادث بالقديم",
+          "page_start": 190,
+          "page_end": 197
+        },
+        {
+          "title": "غرر في طريقة الإشراقيين وأرباب الأنواع",
+          "page_start": 198,
+          "page_end": 217
+        },
+        {
+          "title": "غرر في المثل الأفلاطونية وتأويلاتها",
+          "page_start": 218,
+          "page_end": 243
+        },
+        {
+          "title": "غرر في قاعدة إمكان الأشرف",
+          "page_start": 244,
+          "page_end": 410
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "تتمة المقصد الثالث",
+      "page_start": 1,
+      "topics": [
+        {
+          "title": "تتمة المقصد الثالث",
+          "page_start": 1,
+          "page_end": 99
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "المقصد الرابع: في الطبيعيات",
+      "page_start": 100,
+      "topics": [
+        {
+          "title": "المقصد الرابع: في الطبيعيات",
+          "page_start": 100,
+          "page_end": 104
+        },
+        {
+          "title": "الفريدة الأولى: في حقيقة الجسم الطبيعي",
+          "page_start": 105,
+          "page_end": 147
+        },
+        {
+          "title": "غرر في إثبات الهيولى وأحكامها",
+          "page_start": 148,
+          "page_end": 171
+        },
+        {
+          "title": "غرر في إبطال الجزء الذي لا يتجزأ",
+          "page_start": 172,
+          "page_end": 189
+        },
+        {
+          "title": "غرر في إثبات تناهي الأبعاد",
+          "page_start": 190,
+          "page_end": 217
+        },
+        {
+          "title": "غرر في تلازم الصورة والهيولى والصورة النوعية",
+          "page_start": 218,
+          "page_end": 239
+        },
+        {
+          "title": "الفريدة الثانية: في لواحق الجسم الطبيعي — الحركة",
+          "page_start": 240,
+          "page_end": 271
+        },
+        {
+          "title": "غرر في الحركة في المقولة",
+          "page_start": 272,
+          "page_end": 283
+        },
+        {
+          "title": "غرر في المقولات التي تقع فيها الحركة",
+          "page_start": 284,
+          "page_end": 319
+        },
+        {
+          "title": "غرر في وحدة الحركة والسكون",
+          "page_start": 320,
+          "page_end": 327
+        },
+        {
+          "title": "غرر في الزمان",
+          "page_start": 328,
+          "page_end": 337
+        },
+        {
+          "title": "غرر في المكان وامتناع الخلاء والشكل والجهة",
+          "page_start": 338,
+          "page_end": 361
+        },
+        {
+          "title": "غرر في حدوث الأجسام",
+          "page_start": 362,
+          "page_end": 379
+        },
+        {
+          "title": "الفريدة الرابعة: في الفلكيات",
+          "page_start": 380,
+          "page_end": 435
+        },
+        {
+          "title": "غرر في الجسم المركب وكائنات الجو",
+          "page_start": 436,
+          "page_end": 459
+        },
+        {
+          "title": "غرر في تكون المعادن",
+          "page_start": 460,
+          "page_end": 498
+        }
+      ]
+    },
+    {
+      "volume_number": 5,
+      "title": "الفريدة السادسة: في أحوال النفس",
+      "page_start": 14,
+      "topics": [
+        {
+          "title": "الفريدة السادسة: في أحوال النفس",
+          "page_start": 14,
+          "page_end": 17
+        },
+        {
+          "title": "غرر في أنها ما هي وهل هي وكم هي",
+          "page_start": 18,
+          "page_end": 29
+        },
+        {
+          "title": "غرر في المشاعر الظاهرة وكيفية الإبصار",
+          "page_start": 30,
+          "page_end": 55
+        },
+        {
+          "title": "غرر في الحواس الباطنة",
+          "page_start": 56,
+          "page_end": 75
+        },
+        {
+          "title": "غرر في القوى المحركة والنباتية والحيوانية",
+          "page_start": 76,
+          "page_end": 115
+        },
+        {
+          "title": "غرر في النفس الناطقة وأدلة تجردها",
+          "page_start": 116,
+          "page_end": 167
+        },
+        {
+          "title": "غرر في العقل النظري والعملي",
+          "page_start": 168,
+          "page_end": 187
+        },
+        {
+          "title": "غرر في بعض أحوال النفس وإبطال التناسخ",
+          "page_start": 188,
+          "page_end": 207
+        },
+        {
+          "title": "غرر في أحكام النفوس الفلكية",
+          "page_start": 208,
+          "page_end": 215
+        }
+      ]
+    },
+    {
+      "volume_number": 5,
+      "title": "المقصد الخامس: في النبوات والمنامات",
+      "page_start": 216,
+      "topics": [
+        {
+          "title": "المقصد الخامس: في النبوات والمنامات",
+          "page_start": 216,
+          "page_end": 219
+        },
+        {
+          "title": "الفريدة الأولى: في صدق الرؤيا وتلقيات النفس",
+          "page_start": 220,
+          "page_end": 249
+        },
+        {
+          "title": "الفريدة الثانية: في أصول المعجزات والكرامات",
+          "page_start": 250,
+          "page_end": 269
+        }
+      ]
+    },
+    {
+      "volume_number": 5,
+      "title": "المقصد السادس: في المعاد",
+      "page_start": 270,
+      "topics": [
+        {
+          "title": "المقصد السادس: في المعاد",
+          "page_start": 270,
+          "page_end": 285
+        },
+        {
+          "title": "الفريدة الأولى: في المعاد الروحاني",
+          "page_start": 286,
+          "page_end": 303
+        },
+        {
+          "title": "الفريدة الثانية: في المعاد الجسماني",
+          "page_start": 304,
+          "page_end": 331
+        },
+        {
+          "title": "الفريدة الثالثة",
+          "page_start": 332,
+          "page_end": 343
+        },
+        {
+          "title": "الفريدة الرابعة: في دفع شبهات المعاد الجسماني",
+          "page_start": 344,
+          "page_end": 359
+        }
+      ]
+    },
+    {
+      "volume_number": 5,
+      "title": "المقصد السابع: في الأخلاق",
+      "page_start": 360,
+      "topics": [
+        {
+          "title": "المقصد السابع: في الأخلاق",
+          "page_start": 360,
+          "page_end": 365
+        },
+        {
+          "title": "فريدة في الإيمان والكفر",
+          "page_start": 366,
+          "page_end": 371
+        },
+        {
+          "title": "فريدة في التوبة والتقوى",
+          "page_start": 372,
+          "page_end": 379
+        },
+        {
+          "title": "فريدة في الصدق والإنابة",
+          "page_start": 380,
+          "page_end": 387
+        },
+        {
+          "title": "فريدة في المحاسبة والمراقبة والإخلاص",
+          "page_start": 388,
+          "page_end": 399
+        },
+        {
+          "title": "فريدة في التوكل والرضا والتسليم",
+          "page_start": 400,
+          "page_end": 466
+        }
+      ]
+    }
+  ]
+}

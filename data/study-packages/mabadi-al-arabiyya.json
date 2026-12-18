@@ -1,0 +1,1445 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "القسم الابتدائي",
+      "page_start": 6,
+      "topics": [
+        {
+          "title": "الدرس 1: الحروف الصحيحة والمعتلة",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "title": "الدرس 2: الحركات",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "title": "الدرس 3: السكون والتنوين",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "title": "الدرس 4: الحروف الشمسية والقمرية",
+          "page_start": 9,
+          "page_end": 14
+        },
+        {
+          "title": "الدرس 7: الفعل الماضي والضمير المنفصل",
+          "page_start": 15,
+          "page_end": 16
+        },
+        {
+          "title": "الدرس 8: الفعل المضارع",
+          "page_start": 17,
+          "page_end": 21
+        },
+        {
+          "title": "الدرس 10: الفعل الصحيح والفعل المعتل",
+          "page_start": 22,
+          "page_end": 24
+        },
+        {
+          "title": "الدرس 11: الفعل اللازم",
+          "page_start": 25,
+          "page_end": 25
+        },
+        {
+          "title": "الدرس 12: الفعل المتعدي",
+          "page_start": 26,
+          "page_end": 26
+        },
+        {
+          "title": "الدرس 13: الفعل المعلوم والفعل المجهول",
+          "page_start": 27,
+          "page_end": 29
+        },
+        {
+          "title": "الدرس 14: الفعل المبني والمعرب",
+          "page_start": 30,
+          "page_end": 31
+        },
+        {
+          "title": "الدرس 15: المضارع المرفوع",
+          "page_start": 32,
+          "page_end": 32
+        },
+        {
+          "title": "الدرس 16: المضارع المنصوب",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "title": "الدرس 17: المضارع المجزوم",
+          "page_start": 35,
+          "page_end": 36
+        },
+        {
+          "title": "الدرس 18: المذكر والمؤنث",
+          "page_start": 37,
+          "page_end": 38
+        },
+        {
+          "title": "الدرس 19: المفرد والمثنى",
+          "page_start": 39,
+          "page_end": 40
+        },
+        {
+          "title": "الدرس 20: انواع الجمع",
+          "page_start": 41,
+          "page_end": 42
+        },
+        {
+          "title": "الدرس 21: اسم الفاعل واسم المفعول",
+          "page_start": 43,
+          "page_end": 43
+        },
+        {
+          "title": "الدرس 22: النكرة والمعرفة",
+          "page_start": 44,
+          "page_end": 44
+        },
+        {
+          "title": "الدرس 23: اسم العلم والضمير",
+          "page_start": 45,
+          "page_end": 46
+        },
+        {
+          "title": "الدرس 24: اسم الاشارة",
+          "page_start": 47,
+          "page_end": 47
+        },
+        {
+          "title": "الدرس 25: اسم الموصول",
+          "page_start": 48,
+          "page_end": 48
+        },
+        {
+          "title": "الدرس 26: المعرف بأل والمضاف الى معرفة",
+          "page_start": 49,
+          "page_end": 49
+        },
+        {
+          "title": "الدرس 27: الاسم المبني والمعرب",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "title": "الدرس 28: كيف يرفع الاسم",
+          "page_start": 51,
+          "page_end": 53
+        },
+        {
+          "title": "الدرس 30: المبتدأ والخبر",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "title": "الدرس 31: اسم كان وخبرها",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "title": "الدرس 32: خبر إن واسمها",
+          "page_start": 56,
+          "page_end": 56
+        },
+        {
+          "title": "الدرس 33: كيف ينصب الاسم",
+          "page_start": 57,
+          "page_end": 57
+        },
+        {
+          "title": "الدرس 34: المفعول به والمفعول المطلق",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "title": "الدرس 35: المفعول لاجله والمفعول فيه",
+          "page_start": 59,
+          "page_end": 60
+        },
+        {
+          "title": "الدرس 37: المنادى",
+          "page_start": 61,
+          "page_end": 61
+        },
+        {
+          "title": "الدرس 38: كيف يجر الاسم",
+          "page_start": 62,
+          "page_end": 63
+        },
+        {
+          "title": "الدرس 39: النعت والعطف",
+          "page_start": 64,
+          "page_end": 64
+        },
+        {
+          "title": "الدرس 40: العطف والبدل",
+          "page_start": 65,
+          "page_end": 65
+        },
+        {
+          "title": "الدرس 41: التوكيد",
+          "page_start": 66,
+          "page_end": 66
+        },
+        {
+          "title": "الدرس 42: امثلة على الاعراب",
+          "page_start": 67,
+          "page_end": 69
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الجزء الأول: باب الصرف",
+      "page_start": 70,
+      "topics": [
+        {
+          "title": "الحروف الهجائية والحركات",
+          "page_start": 70,
+          "page_end": 72
+        },
+        {
+          "title": "الضوابط والهمزة وحروف العلة",
+          "page_start": 73,
+          "page_end": 75
+        },
+        {
+          "title": "تقسيم الكلمة إلى اسم وفعل وحرف",
+          "page_start": 76,
+          "page_end": 77
+        },
+        {
+          "title": "تقسيم الفعل إلى مجرد ومزيد",
+          "page_start": 78,
+          "page_end": 83
+        },
+        {
+          "title": "تقسيم الفعل إلى معرب ومبني",
+          "page_start": 84,
+          "page_end": 88
+        },
+        {
+          "title": "تقسيم الفعل إلى معلوم ومجهول",
+          "page_start": 89,
+          "page_end": 102
+        },
+        {
+          "title": "الموصول والمعرّف بأل والمضاف إلى معرفة",
+          "page_start": 103,
+          "page_end": 104
+        },
+        {
+          "title": "تقسيم الاسم إلى معرب ومبني وبناء الاسم",
+          "page_start": 105,
+          "page_end": 107
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الجزء الأول: باب النحو",
+      "page_start": 108,
+      "topics": [
+        {
+          "title": "الجملة المفيدة",
+          "page_start": 108,
+          "page_end": 117
+        },
+        {
+          "title": "الفاعل",
+          "page_start": 118,
+          "page_end": 123
+        },
+        {
+          "title": "المبتدأ والخبر",
+          "page_start": 124,
+          "page_end": 125
+        },
+        {
+          "title": "اسم كان وأخواتها وخبر إن وأخواتها",
+          "page_start": 126,
+          "page_end": 127
+        },
+        {
+          "title": "مواضع نصب الاسم: المفعول به والمطلق",
+          "page_start": 128,
+          "page_end": 133
+        },
+        {
+          "title": "المفعول معه والمستثنى",
+          "page_start": 134,
+          "page_end": 141
+        },
+        {
+          "title": "النعت والعطف",
+          "page_start": 142,
+          "page_end": 148
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "باب الصرف",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "الدرس 1: تعريف الصرف",
+          "page_start": 9,
+          "page_end": 10
+        },
+        {
+          "title": "الدرس 2: تقسيم الفعل",
+          "page_start": 11,
+          "page_end": 12
+        },
+        {
+          "title": "الدرس 3: الفعل الصحيح والمعتل",
+          "page_start": 13,
+          "page_end": 15
+        },
+        {
+          "title": "الدرس 4: مزيدات الثلاثي",
+          "page_start": 16,
+          "page_end": 18
+        },
+        {
+          "title": "الدرس 5: مزيدات الرباعي",
+          "page_start": 19,
+          "page_end": 20
+        },
+        {
+          "title": "الدرس 6: صيغة الماضي",
+          "page_start": 21,
+          "page_end": 22
+        },
+        {
+          "title": "الدرس 7: صيغة المضارع",
+          "page_start": 23,
+          "page_end": 25
+        },
+        {
+          "title": "الدرس 8: صيغة الامر",
+          "page_start": 26,
+          "page_end": 28
+        },
+        {
+          "title": "الدرس 9: اللازم والمتعدي",
+          "page_start": 29,
+          "page_end": 31
+        },
+        {
+          "title": "الدرس 10: تقسيم الاسم",
+          "page_start": 32,
+          "page_end": 36
+        },
+        {
+          "title": "الدرس 11: اسم العلم والجنس",
+          "page_start": 37,
+          "page_end": 39
+        },
+        {
+          "title": "الدرس 12: المصدر",
+          "page_start": 40,
+          "page_end": 42
+        },
+        {
+          "title": "الدرس 13: اسم الفاعل واسم المفعول",
+          "page_start": 43,
+          "page_end": 45
+        },
+        {
+          "title": "الدرس 14: الصفة المشبهة",
+          "page_start": 46,
+          "page_end": 47
+        },
+        {
+          "title": "الدرس 15: أوزان المبالغة",
+          "page_start": 48,
+          "page_end": 50
+        },
+        {
+          "title": "الدرس 16: اسم التفضيل",
+          "page_start": 51,
+          "page_end": 52
+        },
+        {
+          "title": "الدرس 17: التنكير والتعريف",
+          "page_start": 53,
+          "page_end": 54
+        },
+        {
+          "title": "الدرس 18: التذكير والتأنيث",
+          "page_start": 55,
+          "page_end": 58
+        },
+        {
+          "title": "الدرس 19: المقصور والممدود والمنقوص",
+          "page_start": 59,
+          "page_end": 59
+        },
+        {
+          "title": "الدرس 20: المفرد والمثنى",
+          "page_start": 60,
+          "page_end": 62
+        },
+        {
+          "title": "الدرس 21: أقسام الجمع",
+          "page_start": 63,
+          "page_end": 66
+        },
+        {
+          "title": "الدرس 22: النسبة",
+          "page_start": 67,
+          "page_end": 68
+        },
+        {
+          "title": "الدرس 23: التصغير",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "title": "الدرس 24: الضمير",
+          "page_start": 71,
+          "page_end": 75
+        },
+        {
+          "title": "الدرس 25: اسم الإشارة",
+          "page_start": 76,
+          "page_end": 77
+        },
+        {
+          "title": "الدرس 26: الاسم الموصول",
+          "page_start": 78,
+          "page_end": 80
+        },
+        {
+          "title": "الدرس 27: الشرط والاستفهام والظرف",
+          "page_start": 81,
+          "page_end": 83
+        },
+        {
+          "title": "العدد الأصلي والترتيبي",
+          "page_start": 84,
+          "page_end": 89
+        },
+        {
+          "title": "إعراب الأسماء والأفعال",
+          "page_start": 90,
+          "page_end": 93
+        },
+        {
+          "title": "بناء الأسماء والأفعال وتقدير الحركات",
+          "page_start": 94,
+          "page_end": 98
+        },
+        {
+          "title": "المنصرف وغير المنصرف",
+          "page_start": 99,
+          "page_end": 101
+        },
+        {
+          "title": "الحروف",
+          "page_start": 102,
+          "page_end": 110
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "باب النحو",
+      "page_start": 111,
+      "topics": [
+        {
+          "title": "الدرس 1: موضوع النحو",
+          "page_start": 111,
+          "page_end": 111
+        },
+        {
+          "title": "الدرس 2: مواضع رفع الفعل المضارع ونصبه",
+          "page_start": 112,
+          "page_end": 116
+        },
+        {
+          "title": "الدرس 3: مواضع جزم الفعل المضارع",
+          "page_start": 117,
+          "page_end": 123
+        },
+        {
+          "title": "الدرس 4: مواضع رفع الاسم : الفاعل",
+          "page_start": 124,
+          "page_end": 127
+        },
+        {
+          "title": "الدرس 5: مواضع رفع الاسم : نائب الفاعل",
+          "page_start": 128,
+          "page_end": 131
+        },
+        {
+          "title": "الدرس 6: مواضع رفع الاسم : المبتدأ والخبر",
+          "page_start": 132,
+          "page_end": 137
+        },
+        {
+          "title": "الدرس 7: النواسخ : الافعال الناقصة وافعال المقاربة",
+          "page_start": 138,
+          "page_end": 143
+        },
+        {
+          "title": "الدرس 8: النواسخ : الاحرف المشبهة بالفعل",
+          "page_start": 144,
+          "page_end": 154
+        },
+        {
+          "title": "الدرس 10: ملحق المفعول به : التعجب",
+          "page_start": 155,
+          "page_end": 159
+        },
+        {
+          "title": "الدرس 12: مواضع نصب الاسم : المفعول المطلق",
+          "page_start": 160,
+          "page_end": 162
+        },
+        {
+          "title": "الدرس 13: مواضع نصب الاسم : المفعول لاجله",
+          "page_start": 163,
+          "page_end": 164
+        },
+        {
+          "title": "الدرس 14: مواضع نصب الاسم : المفعول فيه",
+          "page_start": 165,
+          "page_end": 167
+        },
+        {
+          "title": "الدرس 15: مواضع نصب الاسم : المفعول معه",
+          "page_start": 168,
+          "page_end": 170
+        },
+        {
+          "title": "الدرس 16: مواضع نصب الاسم المستثنى",
+          "page_start": 171,
+          "page_end": 173
+        },
+        {
+          "title": "الدرس 17: مواضع نصب الاسم : الحال",
+          "page_start": 174,
+          "page_end": 177
+        },
+        {
+          "title": "الدرس 18: مواضع نصب الاسم : التمييز",
+          "page_start": 178,
+          "page_end": 180
+        },
+        {
+          "title": "الدرس 19: مواضع نصب الاسم : المنادى",
+          "page_start": 181,
+          "page_end": 186
+        },
+        {
+          "title": "الدرس 20: مواضع جر الاسم : الجر بالحرف",
+          "page_start": 187,
+          "page_end": 188
+        },
+        {
+          "title": "الدرس 21: مواضع جر الاسم : المضاف اليه",
+          "page_start": 189,
+          "page_end": 190
+        },
+        {
+          "title": "الدرس 22: التوابع : النعت",
+          "page_start": 191,
+          "page_end": 193
+        },
+        {
+          "title": "الدرس 23: التوابع : العطف",
+          "page_start": 194,
+          "page_end": 230
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "باب الصرف",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "الدرس 1: تعريف الصرف",
+          "page_start": 9,
+          "page_end": 9
+        },
+        {
+          "title": "الدرس 2: الفعل ماض ومضارع وامر",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "title": "الدرس 3: الفعل المجرد والمزيد",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "title": "الدرس 4: مزيد الثلاثي ومزيد الرباعي",
+          "page_start": 13,
+          "page_end": 14
+        },
+        {
+          "title": "الدرس 5: الفعل الصحيح والمعتل",
+          "page_start": 15,
+          "page_end": 16
+        },
+        {
+          "title": "الدرس 6: اللازم والمتعدي",
+          "page_start": 17,
+          "page_end": 18
+        },
+        {
+          "title": "الدرس 7: المعلوم والمجهول",
+          "page_start": 19,
+          "page_end": 19
+        },
+        {
+          "title": "الدرس 8: تصريف الفعل مع الضمائر",
+          "page_start": 20,
+          "page_end": 22
+        },
+        {
+          "title": "الدرس 9: الادغام",
+          "page_start": 23,
+          "page_end": 23
+        },
+        {
+          "title": "الدرس 10: الاعلال",
+          "page_start": 24,
+          "page_end": 27
+        },
+        {
+          "title": "الدرس 11: تصريف الفعل غير السالم",
+          "page_start": 28,
+          "page_end": 29
+        },
+        {
+          "title": "الدرس 12: المؤكد وغير المؤكد",
+          "page_start": 30,
+          "page_end": 31
+        },
+        {
+          "title": "الدرس 13: تصريف الفعل المجهول",
+          "page_start": 32,
+          "page_end": 32
+        },
+        {
+          "title": "الدرس 14: اقسام الاسم",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "title": "الدرس 15: المصدر",
+          "page_start": 35,
+          "page_end": 37
+        },
+        {
+          "title": "الدرس 16: المصدر الميمي وأسم المصدر",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "title": "الدرس 17: في المرة والنوع",
+          "page_start": 39,
+          "page_end": 39
+        },
+        {
+          "title": "الدرس 18: اسما الفاعل والمفعول",
+          "page_start": 40,
+          "page_end": 41
+        },
+        {
+          "title": "الدرس 19: الصفة المشبهة",
+          "page_start": 42,
+          "page_end": 42
+        },
+        {
+          "title": "الدرس 20: أفعل التفضيل",
+          "page_start": 43,
+          "page_end": 43
+        },
+        {
+          "title": "الدرس 21: اوزان المبالغة",
+          "page_start": 44,
+          "page_end": 44
+        },
+        {
+          "title": "الدرس 22: إسما المكان والزمان واسم الالة",
+          "page_start": 45,
+          "page_end": 46
+        },
+        {
+          "title": "الدرس 23: أبنية الاسماء",
+          "page_start": 47,
+          "page_end": 47
+        },
+        {
+          "title": "الدرس 24: الاسم المقصور والممدود والمنقوص",
+          "page_start": 48,
+          "page_end": 49
+        },
+        {
+          "title": "الدرس 25: أحكام المثنى",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "title": "الدرس 26: جمع المذكر السالم",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "title": "الدرس 27: جمع المؤنث السالم",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "title": "الدرس 28: جمع التكسير",
+          "page_start": 55,
+          "page_end": 56
+        },
+        {
+          "title": "الدرس 29: جموع التكسير المطردة",
+          "page_start": 57,
+          "page_end": 58
+        },
+        {
+          "title": "الدرس 30: الموصوف والصفة",
+          "page_start": 59,
+          "page_end": 59
+        },
+        {
+          "title": "الدرس 31: اسم الجنس والعلم",
+          "page_start": 60,
+          "page_end": 61
+        },
+        {
+          "title": "الدرس 32: المذكر والمؤنث",
+          "page_start": 62,
+          "page_end": 64
+        },
+        {
+          "title": "الدرس 33: النسبة",
+          "page_start": 65,
+          "page_end": 67
+        },
+        {
+          "title": "الدرس 34: التصغير",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "title": "الدرس 35: الاعراب",
+          "page_start": 70,
+          "page_end": 72
+        },
+        {
+          "title": "الدرس 36: تقدير علامات الاعراب",
+          "page_start": 73,
+          "page_end": 74
+        },
+        {
+          "title": "الدرس 37: المعرب المنصرف وغير المنصرف",
+          "page_start": 75,
+          "page_end": 76
+        },
+        {
+          "title": "الدرس 38: البناء",
+          "page_start": 77,
+          "page_end": 79
+        },
+        {
+          "title": "الدرس 39: الضمير",
+          "page_start": 80,
+          "page_end": 81
+        },
+        {
+          "title": "الدرس 40: اسم الاشارة",
+          "page_start": 82,
+          "page_end": 82
+        },
+        {
+          "title": "الدرس 41: الاسم الموصول",
+          "page_start": 83,
+          "page_end": 84
+        },
+        {
+          "title": "الدرس 42: صلة الموصول",
+          "page_start": 85,
+          "page_end": 85
+        },
+        {
+          "title": "الدرس 43: أسماء الشرط",
+          "page_start": 86,
+          "page_end": 86
+        },
+        {
+          "title": "الدرس 44: أسماء الاستفهام",
+          "page_start": 87,
+          "page_end": 88
+        },
+        {
+          "title": "الدرس 45: الكنايات",
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "title": "الدرس 46: الظروف",
+          "page_start": 90,
+          "page_end": 92
+        },
+        {
+          "title": "الدرس 47: أسماء الافعال",
+          "page_start": 93,
+          "page_end": 94
+        },
+        {
+          "title": "الدرس 48: العدد الاصلي",
+          "page_start": 95,
+          "page_end": 97
+        },
+        {
+          "title": "الدرس 49: العدد الترتيبي",
+          "page_start": 98,
+          "page_end": 98
+        },
+        {
+          "title": "حروف المعاني وملحقات الصرف",
+          "page_start": 99,
+          "page_end": 106
+        }
+      ]
+    },
+    {
+      "volume_number": 3,
+      "title": "باب النحو",
+      "page_start": 107,
+      "topics": [
+        {
+          "title": "الدرس 1: موضوع النحو",
+          "page_start": 107,
+          "page_end": 107
+        },
+        {
+          "title": "الدرس 2: مواضع رفع الفعل المضارع ونصبه",
+          "page_start": 108,
+          "page_end": 110
+        },
+        {
+          "title": "الدرس 3: مواضع جزم الفعل المضارع",
+          "page_start": 111,
+          "page_end": 113
+        },
+        {
+          "title": "الدرس 4: الفاعل",
+          "page_start": 114,
+          "page_end": 117
+        },
+        {
+          "title": "الدرس 5: نائب الفاعل",
+          "page_start": 118,
+          "page_end": 119
+        },
+        {
+          "title": "الدرس 6: المبتدأ والخبر",
+          "page_start": 120,
+          "page_end": 121
+        },
+        {
+          "title": "الدرس 7: مرتبة المبتدأ والخبر",
+          "page_start": 122,
+          "page_end": 123
+        },
+        {
+          "title": "الدرس 8: علاقات الخبر بالمبتدإ",
+          "page_start": 124,
+          "page_end": 126
+        },
+        {
+          "title": "الدرس 9: ملحقات المبتدإ والخبر",
+          "page_start": 127,
+          "page_end": 129
+        },
+        {
+          "title": "الدرس 10: اسم كان واخواتها",
+          "page_start": 130,
+          "page_end": 132
+        },
+        {
+          "title": "الدرس 11: اسم كاد واخواتها",
+          "page_start": 133,
+          "page_end": 134
+        },
+        {
+          "title": "الدرس 12: الأحرف المشبهة بليس",
+          "page_start": 135,
+          "page_end": 136
+        },
+        {
+          "title": "الدرس 13: خبر إن وأخواتها",
+          "page_start": 137,
+          "page_end": 139
+        },
+        {
+          "title": "الدرس 14: «لا» النافية للجنس",
+          "page_start": 140,
+          "page_end": 141
+        },
+        {
+          "title": "الدرس 15: ضمير الشأن",
+          "page_start": 142,
+          "page_end": 142
+        },
+        {
+          "title": "الدرس 16: المفعول المطلق",
+          "page_start": 143,
+          "page_end": 145
+        },
+        {
+          "title": "الدرس 18: تعدي الفعل الى اكثر من مفعول",
+          "page_start": 146,
+          "page_end": 148
+        },
+        {
+          "title": "الدرس 19: اسم الفعل",
+          "page_start": 149,
+          "page_end": 149
+        },
+        {
+          "title": "الدرس 20: اسم الفاعل وامثلة المبالغة",
+          "page_start": 150,
+          "page_end": 151
+        },
+        {
+          "title": "الدرس 21: أسم المفعول",
+          "page_start": 152,
+          "page_end": 152
+        },
+        {
+          "title": "الدرس 22: الصفة المشبهة",
+          "page_start": 153,
+          "page_end": 154
+        },
+        {
+          "title": "الدرس 23: المصدر",
+          "page_start": 155,
+          "page_end": 155
+        },
+        {
+          "title": "الدرس 24: أفعل التعجب",
+          "page_start": 156,
+          "page_end": 157
+        },
+        {
+          "title": "الدرس 25: التحذير والاغراء",
+          "page_start": 158,
+          "page_end": 159
+        },
+        {
+          "title": "الدرس 26: الاختصاص",
+          "page_start": 160,
+          "page_end": 160
+        },
+        {
+          "title": "الدرس 27: الاشتغال",
+          "page_start": 161,
+          "page_end": 162
+        },
+        {
+          "title": "الدرس 28: التنازع",
+          "page_start": 163,
+          "page_end": 163
+        },
+        {
+          "title": "الدرس 29: المنادى",
+          "page_start": 164,
+          "page_end": 166
+        },
+        {
+          "title": "الدرس 30: الاستغاثة",
+          "page_start": 167,
+          "page_end": 167
+        },
+        {
+          "title": "الدرس 31: الندبة",
+          "page_start": 168,
+          "page_end": 168
+        },
+        {
+          "title": "الدرس 32: الترخيم",
+          "page_start": 169,
+          "page_end": 169
+        },
+        {
+          "title": "الدرس 33: المفعول لاجله او له",
+          "page_start": 170,
+          "page_end": 170
+        },
+        {
+          "title": "الدرس 34: المفعول فيه",
+          "page_start": 171,
+          "page_end": 172
+        },
+        {
+          "title": "الدرس 35: المفعول معه",
+          "page_start": 173,
+          "page_end": 174
+        },
+        {
+          "title": "الدرس 36: الحال",
+          "page_start": 175,
+          "page_end": 176
+        },
+        {
+          "title": "الدرس 37: أقسام الحال وارتباطها بصاحبها",
+          "page_start": 177,
+          "page_end": 178
+        },
+        {
+          "title": "الدرس 38: مرتبة الحال وصاحبها وعاملها",
+          "page_start": 179,
+          "page_end": 180
+        },
+        {
+          "title": "الدرس 39: التمييز",
+          "page_start": 181,
+          "page_end": 184
+        },
+        {
+          "title": "الدرس 40: أفعل التفضيل",
+          "page_start": 185,
+          "page_end": 188
+        },
+        {
+          "title": "الدرس 42: الاستثناء",
+          "page_start": 189,
+          "page_end": 191
+        },
+        {
+          "title": "الدرس 43: حروف الجر",
+          "page_start": 192,
+          "page_end": 192
+        },
+        {
+          "title": "الدرس 44: الاضافة",
+          "page_start": 193,
+          "page_end": 200
+        },
+        {
+          "title": "الدرس 46: التوكيد",
+          "page_start": 201,
+          "page_end": 202
+        },
+        {
+          "title": "الدرس 47: البدل",
+          "page_start": 203,
+          "page_end": 203
+        },
+        {
+          "title": "الدرس 48: العطف",
+          "page_start": 204,
+          "page_end": 210
+        },
+        {
+          "title": "الدرس 50: أحرف القسم",
+          "page_start": 211,
+          "page_end": 215
+        },
+        {
+          "title": "الدرس 52: احرف الاستفهام والجواب والنفي والردع",
+          "page_start": 216,
+          "page_end": 217
+        },
+        {
+          "title": "الدرس 53: احرف التنبيه والتحضيض",
+          "page_start": 218,
+          "page_end": 218
+        },
+        {
+          "title": "الدرس 54: احرف الشرط والتفصيل والمصدر",
+          "page_start": 219,
+          "page_end": 220
+        },
+        {
+          "title": "الدرس 55: احرف التفسير والمفاجأة والاستقبال",
+          "page_start": 221,
+          "page_end": 221
+        },
+        {
+          "title": "الدرس 56: حرف التوقع واللامات وأحرف الزيادة",
+          "page_start": 222,
+          "page_end": 224
+        },
+        {
+          "title": "الدرس 57: الجملة",
+          "page_start": 225,
+          "page_end": 227
+        },
+        {
+          "title": "الدرس 58: الاعراب",
+          "page_start": 228,
+          "page_end": 233
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "باب الصرف",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "الدرس 1: تعريف الصرف",
+          "page_start": 9,
+          "page_end": 10
+        },
+        {
+          "title": "الدرس 2: الفعل ماضٍ ومضارع وأمر",
+          "page_start": 11,
+          "page_end": 14
+        },
+        {
+          "title": "الدرس 3: الفعل المجرَّد والمزيد",
+          "page_start": 15,
+          "page_end": 18
+        },
+        {
+          "title": "الدرس 4: مزيد الثلاثي ومزيد الرباعي",
+          "page_start": 19,
+          "page_end": 23
+        },
+        {
+          "title": "الدرس 5: الفعل الصحيح والمعتل",
+          "page_start": 24,
+          "page_end": 27
+        },
+        {
+          "title": "الدرس 7: المعلوم والمجهول",
+          "page_start": 28,
+          "page_end": 29
+        },
+        {
+          "title": "الدرس 8: تصريف الفعل مع الضمائر",
+          "page_start": 30,
+          "page_end": 33
+        },
+        {
+          "title": "الدرس 9: الادغام",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "title": "الدرس 10: الاعلال",
+          "page_start": 36,
+          "page_end": 46
+        },
+        {
+          "title": "الدرس 11: تصريف الفعل غير السالم",
+          "page_start": 47,
+          "page_end": 49
+        },
+        {
+          "title": "الدرس 12: تصريف الفعل المجهول",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "title": "الدرس 13: المؤكد وغير المؤكد",
+          "page_start": 51,
+          "page_end": 53
+        },
+        {
+          "title": "الدرس 14: أقسام الاسم",
+          "page_start": 54,
+          "page_end": 55
+        },
+        {
+          "title": "الدرس 15: المصدر",
+          "page_start": 56,
+          "page_end": 63
+        },
+        {
+          "title": "الدرس 17: في المرة والنوع",
+          "page_start": 64,
+          "page_end": 68
+        },
+        {
+          "title": "الدرس 19: الصفة المشبهة",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "title": "الدرس 20: أفعل التفضيل",
+          "page_start": 71,
+          "page_end": 73
+        },
+        {
+          "title": "الدرس 21: أوزان المبالغة",
+          "page_start": 74,
+          "page_end": 79
+        },
+        {
+          "title": "الدرس 24: الاسم المقصور والمدود والمنقوص",
+          "page_start": 80,
+          "page_end": 81
+        },
+        {
+          "title": "الدرس 25: أحكام المثنى",
+          "page_start": 82,
+          "page_end": 84
+        },
+        {
+          "title": "الدرس 26: جمع المذكر السالم",
+          "page_start": 85,
+          "page_end": 87
+        },
+        {
+          "title": "الدرس 27: جمع المؤنث السالم",
+          "page_start": 88,
+          "page_end": 89
+        },
+        {
+          "title": "الدرس 28: جمع التكسير",
+          "page_start": 90,
+          "page_end": 93
+        },
+        {
+          "title": "الدرس 29: في جموع التكسير المطردة",
+          "page_start": 94,
+          "page_end": 99
+        },
+        {
+          "title": "الدرس 30: الموصوف والصفة",
+          "page_start": 100,
+          "page_end": 101
+        },
+        {
+          "title": "الدرس 31: اسم الجنس والعلم",
+          "page_start": 102,
+          "page_end": 103
+        },
+        {
+          "title": "الدرس 32: المذكر والمؤنث",
+          "page_start": 104,
+          "page_end": 108
+        },
+        {
+          "title": "الدرس 33: النسبة",
+          "page_start": 109,
+          "page_end": 112
+        },
+        {
+          "title": "الدرس 34: التصغير",
+          "page_start": 113,
+          "page_end": 116
+        },
+        {
+          "title": "الدرس 35: الاعراب",
+          "page_start": 117,
+          "page_end": 119
+        },
+        {
+          "title": "الدرس 36: تقدير علامات الاعراب",
+          "page_start": 120,
+          "page_end": 121
+        },
+        {
+          "title": "الدرس 37: المعرب المنصرف وغير المنصرف",
+          "page_start": 122,
+          "page_end": 126
+        },
+        {
+          "title": "الدرس 38: البناء",
+          "page_start": 127,
+          "page_end": 134
+        },
+        {
+          "title": "الدرس 40: اسم الاشارة",
+          "page_start": 135,
+          "page_end": 136
+        },
+        {
+          "title": "الدرس 41: الاسم الموصول",
+          "page_start": 137,
+          "page_end": 139
+        },
+        {
+          "title": "الدرس 42: صلة الموصول",
+          "page_start": 140,
+          "page_end": 142
+        },
+        {
+          "title": "الدرس 43: أسماء الشرط",
+          "page_start": 143,
+          "page_end": 153
+        },
+        {
+          "title": "الدرس 48: العدد الأصلي والترتيبي",
+          "page_start": 154,
+          "page_end": 159
+        },
+        {
+          "title": "الدرس 50: حروف المعاني",
+          "page_start": 160,
+          "page_end": 162
+        },
+        {
+          "title": "الدرس 51: ملحقات الصرف",
+          "page_start": 163,
+          "page_end": 168
+        }
+      ]
+    },
+    {
+      "volume_number": 4,
+      "title": "باب النحو",
+      "page_start": 169,
+      "topics": [
+        {
+          "title": "الدرس 1: موضوع النحو",
+          "page_start": 169,
+          "page_end": 170
+        },
+        {
+          "title": "الدرس 2: مواضع رفع الفعل المضارع ونصبه",
+          "page_start": 171,
+          "page_end": 174
+        },
+        {
+          "title": "الدرس 3: مواضع جزم الفعل المضارع",
+          "page_start": 175,
+          "page_end": 183
+        },
+        {
+          "title": "الفاعل",
+          "page_start": 184,
+          "page_end": 188
+        },
+        {
+          "title": "نائب الفاعل",
+          "page_start": 189,
+          "page_end": 191
+        },
+        {
+          "title": "المبتدأ والخبر ومرتبتهما",
+          "page_start": 192,
+          "page_end": 197
+        },
+        {
+          "title": "علاقات الخبر بالمبتدأ وملحقاتهما",
+          "page_start": 198,
+          "page_end": 208
+        },
+        {
+          "title": "اسم كان وأخواتها وكاد وأخواتها",
+          "page_start": 209,
+          "page_end": 217
+        },
+        {
+          "title": "الأحرف المشبهة بليس",
+          "page_start": 218,
+          "page_end": 220
+        },
+        {
+          "title": "خبر إن وأخواتها",
+          "page_start": 221,
+          "page_end": 228
+        },
+        {
+          "title": "لا النافية للجنس وضمير الشأن",
+          "page_start": 229,
+          "page_end": 234
+        },
+        {
+          "title": "المفعول المطلق والمفعول به",
+          "page_start": 235,
+          "page_end": 241
+        },
+        {
+          "title": "تعدي الفعل إلى أكثر من مفعول",
+          "page_start": 242,
+          "page_end": 248
+        },
+        {
+          "title": "اسم الفاعل وأمثلة المبالغة واسم المفعول",
+          "page_start": 249,
+          "page_end": 263
+        },
+        {
+          "title": "التحذير والإغراء والاختصاص",
+          "page_start": 264,
+          "page_end": 268
+        },
+        {
+          "title": "الاشتغال والتنازع",
+          "page_start": 269,
+          "page_end": 276
+        },
+        {
+          "title": "المنادى والاستغاثة والندبة والترخيم",
+          "page_start": 277,
+          "page_end": 289
+        },
+        {
+          "title": "المفعول لأجله وفيه ومعه",
+          "page_start": 290,
+          "page_end": 297
+        },
+        {
+          "title": "الحال",
+          "page_start": 298,
+          "page_end": 310
+        },
+        {
+          "title": "التمييز",
+          "page_start": 311,
+          "page_end": 315
+        },
+        {
+          "title": "أفعل التفضيل وأفعال المدح والذم",
+          "page_start": 316,
+          "page_end": 323
+        },
+        {
+          "title": "الاستثناء",
+          "page_start": 324,
+          "page_end": 331
+        },
+        {
+          "title": "الإضافة وحروف الجر",
+          "page_start": 332,
+          "page_end": 340
+        },
+        {
+          "title": "النعت والتوكيد والبدل",
+          "page_start": 341,
+          "page_end": 353
+        },
+        {
+          "title": "العطف والحكاية",
+          "page_start": 354,
+          "page_end": 363
+        },
+        {
+          "title": "حروف المعاني",
+          "page_start": 364,
+          "page_end": 383
+        },
+        {
+          "title": "الجملة والإعراب",
+          "page_start": 384,
+          "page_end": 404
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمات",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "المقدمات",
+          "page_start": 7,
+          "page_end": 16
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "القسم الأول: موضوعات عامة حول القرآن",
+      "page_start": 17,
+      "topics": [
+        {
+          "title": "تمهيد: القرآن وأسماؤه وعلوم القرآن وتأريخها",
+          "page_start": 17,
+          "page_end": 24
+        },
+        {
+          "title": "نزول القرآن الكريم عن طريق الوحي",
+          "page_start": 25,
+          "page_end": 27
+        },
+        {
+          "title": "التدرج في التنزيل والنزول باللغة العربية",
+          "page_start": 28,
+          "page_end": 36
+        },
+        {
+          "title": "أسباب النزول",
+          "page_start": 37,
+          "page_end": 44
+        },
+        {
+          "title": "الهدف من نزول القرآن",
+          "page_start": 45,
+          "page_end": 61
+        },
+        {
+          "title": "القرآن الكريم يحقق الهدف من نزوله",
+          "page_start": 62,
+          "page_end": 72
+        },
+        {
+          "title": "المكي والمدني",
+          "page_start": 73,
+          "page_end": 78
+        },
+        {
+          "title": "شبهات حول المكي والمدني",
+          "page_start": 79,
+          "page_end": 90
+        },
+        {
+          "title": "الفروق الحقيقية بين المكي والمدني",
+          "page_start": 91,
+          "page_end": 98
+        },
+        {
+          "title": "ثبوت النص القرآني وتدوينه",
+          "page_start": 99,
+          "page_end": 109
+        },
+        {
+          "title": "جمع القرآن والشبهات حوله",
+          "page_start": 110,
+          "page_end": 126
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "القسم الثاني: أبحاث في القرآن",
+      "page_start": 127,
+      "topics": [
+        {
+          "title": "إعجاز القرآن",
+          "page_start": 127,
+          "page_end": 139
+        },
+        {
+          "title": "شبهات حول إعجاز القرآن",
+          "page_start": 140,
+          "page_end": 147
+        },
+        {
+          "title": "شبهة المستشرقين حول الوحي ومناقشتها",
+          "page_start": 148,
+          "page_end": 164
+        },
+        {
+          "title": "المحكم والمتشابه في القرآن",
+          "page_start": 165,
+          "page_end": 171
+        },
+        {
+          "title": "الاتجاهات الرئيسة في المحكم والمتشابه",
+          "page_start": 172,
+          "page_end": 181
+        },
+        {
+          "title": "الحكمة في وجود المتشابه",
+          "page_start": 182,
+          "page_end": 190
+        },
+        {
+          "title": "النسخ في القرآن",
+          "page_start": 191,
+          "page_end": 202
+        },
+        {
+          "title": "النسخ في الشريعة الإسلامية ونماذج الآيات المدعى نسخها",
+          "page_start": 203,
+          "page_end": 216
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "القسم الثالث: التفسير والمفسرون",
+      "page_start": 217,
+      "topics": [
+        {
+          "title": "التفسير والتأويل",
+          "page_start": 217,
+          "page_end": 230
+        },
+        {
+          "title": "التدبر والتفسير بالرأي",
+          "page_start": 231,
+          "page_end": 241
+        },
+        {
+          "title": "المفسر وشروطه",
+          "page_start": 242,
+          "page_end": 246
+        },
+        {
+          "title": "التفسير في عصر الرسول (ص)",
+          "page_start": 247,
+          "page_end": 261
+        },
+        {
+          "title": "التفسير في عصر التكوين",
+          "page_start": 262,
+          "page_end": 270
+        },
+        {
+          "title": "التفسير في عصر الصحابة والتابعين",
+          "page_start": 271,
+          "page_end": 301
+        },
+        {
+          "title": "نماذج للتفسير بدوافع مختلفة",
+          "page_start": 302,
+          "page_end": 306
+        },
+        {
+          "title": "التفسير في مدرسة أهل البيت (ع)",
+          "page_start": 307,
+          "page_end": 317
+        },
+        {
+          "title": "معالم نظرية أهل البيت (ع) في التفسير",
+          "page_start": 318,
+          "page_end": 342
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "القسم الرابع: التفسير الموضوعي",
+      "page_start": 343,
+      "topics": [
+        {
+          "title": "التعريف بالتفسير الموضوعي والحاجة إليه",
+          "page_start": 343,
+          "page_end": 352
+        },
+        {
+          "title": "القصص القرآني وأغراضه",
+          "page_start": 353,
+          "page_end": 365
+        },
+        {
+          "title": "ظواهر عامة في القصة القرآنية",
+          "page_start": 366,
+          "page_end": 378
+        },
+        {
+          "title": "دراسة قصة موسى (ع)",
+          "page_start": 379,
+          "page_end": 419
+        },
+        {
+          "title": "دراسة عامة مختصرة لقصة موسى (ع)",
+          "page_start": 420,
+          "page_end": 436
+        },
+        {
+          "title": "فواتح السور",
+          "page_start": 437,
+          "page_end": 448
+        },
+        {
+          "title": "استخلاف آدم: الحكمة في الاستخلاف",
+          "page_start": 449,
+          "page_end": 466
+        },
+        {
+          "title": "مسيرة الاستخلاف",
+          "page_start": 467,
+          "page_end": 480
+        }
+      ]
+    }
+  ]
+}

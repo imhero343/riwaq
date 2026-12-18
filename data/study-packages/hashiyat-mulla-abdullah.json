@@ -1,0 +1,214 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمات",
+      "page_start": 8,
+      "topics": [
+        {
+          "title": "ترجمة التفتازاني والمحشي",
+          "page_start": 8,
+          "page_end": 9
+        },
+        {
+          "title": "خطبة الكتاب",
+          "page_start": 10,
+          "page_end": 16
+        },
+        {
+          "title": "مقدمة علم المنطق وموضوعه",
+          "page_start": 17,
+          "page_end": 23
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقصد الأول: في التصورات",
+      "page_start": 24,
+      "topics": [
+        {
+          "title": "المقصد الأول: في التصورات",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "title": "بحث الدلالات",
+          "page_start": 25,
+          "page_end": 26
+        },
+        {
+          "title": "المفرد والمركب وأقسامهما",
+          "page_start": 27,
+          "page_end": 32
+        },
+        {
+          "title": "المفاهيم والنسب الأربع",
+          "page_start": 33,
+          "page_end": 37
+        },
+        {
+          "title": "الكليات الخمس",
+          "page_start": 38,
+          "page_end": 50
+        },
+        {
+          "title": "مفهوم الكلي: المنطقي والطبيعي والعقلي",
+          "page_start": 51,
+          "page_end": 52
+        },
+        {
+          "title": "المعرّف",
+          "page_start": 53,
+          "page_end": 55
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقصد الثاني: في التصديقات",
+      "page_start": 56,
+      "topics": [
+        {
+          "title": "المقصد الثاني: في التصديقات",
+          "page_start": 56,
+          "page_end": 56
+        },
+        {
+          "title": "أقسام القضية",
+          "page_start": 57,
+          "page_end": 67
+        },
+        {
+          "title": "أقسام الشرطية",
+          "page_start": 68,
+          "page_end": 72
+        },
+        {
+          "title": "التناقض",
+          "page_start": 73,
+          "page_end": 76
+        },
+        {
+          "title": "العكس المستوي وعكس النقيض",
+          "page_start": 77,
+          "page_end": 87
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "باب الحجة وهيئة تأليفها",
+      "page_start": 88,
+      "topics": [
+        {
+          "title": "باب الحجة وهيئة تأليفها",
+          "page_start": 88,
+          "page_end": 88
+        },
+        {
+          "title": "القياس وأقسامه باعتبار الهيئة",
+          "page_start": 89,
+          "page_end": 100
+        },
+        {
+          "title": "ضابطة شرائط الأشكال الأربعة",
+          "page_start": 101,
+          "page_end": 104
+        },
+        {
+          "title": "القياس الشرطي والاستثنائي",
+          "page_start": 105,
+          "page_end": 107
+        },
+        {
+          "title": "الاستقراء والتمثيل",
+          "page_start": 108,
+          "page_end": 111
+        },
+        {
+          "title": "الصناعات الخمس وأقسام القياس باعتبار المادة",
+          "page_start": 112,
+          "page_end": 116
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "خاتمة: أجزاء العلوم الثلاثة",
+      "page_start": 117,
+      "topics": [
+        {
+          "title": "خاتمة: أجزاء العلوم الثلاثة",
+          "page_start": 117,
+          "page_end": 121
+        },
+        {
+          "title": "الرؤوس الثمانية",
+          "page_start": 122,
+          "page_end": 127
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "حواشي الحاشية",
+      "page_start": 128,
+      "topics": [
+        {
+          "title": "حواشي الحاشية",
+          "page_start": 128,
+          "page_end": 129
+        },
+        {
+          "title": "حواشي خطبة الكتاب ومقدمته",
+          "page_start": 130,
+          "page_end": 167
+        },
+        {
+          "title": "حواشي مقدمة علم المنطق",
+          "page_start": 168,
+          "page_end": 190
+        },
+        {
+          "title": "حواشي التصورات: بحث الدلالات",
+          "page_start": 191,
+          "page_end": 218
+        },
+        {
+          "title": "حواشي المفاهيم والكليات والمعرّف",
+          "page_start": 219,
+          "page_end": 265
+        },
+        {
+          "title": "حواشي التصديقات: أقسام القضية والشرطية",
+          "page_start": 266,
+          "page_end": 314
+        },
+        {
+          "title": "حواشي التناقض والعكوس",
+          "page_start": 315,
+          "page_end": 343
+        },
+        {
+          "title": "حواشي القياس",
+          "page_start": 344,
+          "page_end": 374
+        },
+        {
+          "title": "حواشي الاستقراء والتمثيل وأقسام القياس",
+          "page_start": 375,
+          "page_end": 386
+        },
+        {
+          "title": "حواشي أجزاء العلوم",
+          "page_start": 387,
+          "page_end": 397
+        }
+      ]
+    }
+  ]
+}

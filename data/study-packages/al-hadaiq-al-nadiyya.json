@@ -1,0 +1,189 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمة وخطبة الكتاب",
+      "page_start": 7,
+      "topics": [
+        {
+          "title": "المقدمة وخطبة الكتاب",
+          "page_start": 7,
+          "page_end": 19
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الحديقة الأولى: فيما أردت تقديمه",
+      "page_start": 20,
+      "topics": [
+        {
+          "title": "الحديقة الأولى: فيما أردت تقديمه",
+          "page_start": 20,
+          "page_end": 25
+        },
+        {
+          "title": "الكلمة والكلام والاسم وعلاماته",
+          "page_start": 26,
+          "page_end": 59
+        },
+        {
+          "title": "المعرب والمبني وأنواع الإعراب",
+          "page_start": 60,
+          "page_end": 71
+        },
+        {
+          "title": "الأسماء الستة والمثنى والجمع وعلامات الإعراب",
+          "page_start": 72,
+          "page_end": 87
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الحديقة الثانية: فيما يختص بالأسماء",
+      "page_start": 88,
+      "topics": [
+        {
+          "title": "الحديقة الثانية: فيما يختص بالأسماء",
+          "page_start": 88,
+          "page_end": 91
+        },
+        {
+          "title": "المرفوعات: الفاعل ونائب الفاعل",
+          "page_start": 92,
+          "page_end": 107
+        },
+        {
+          "title": "المبتدأ والخبر",
+          "page_start": 108,
+          "page_end": 119
+        },
+        {
+          "title": "كان وأخواتها وما يلحق بها",
+          "page_start": 120,
+          "page_end": 155
+        },
+        {
+          "title": "أفعال المقاربة",
+          "page_start": 156,
+          "page_end": 163
+        },
+        {
+          "title": "المنصوبات: المفعول به",
+          "page_start": 164,
+          "page_end": 167
+        },
+        {
+          "title": "المفعول المطلق والمفعول له وفيه ومعه",
+          "page_start": 168,
+          "page_end": 195
+        },
+        {
+          "title": "الحال والتمييز",
+          "page_start": 196,
+          "page_end": 211
+        },
+        {
+          "title": "المجرورات والإضافة",
+          "page_start": 212,
+          "page_end": 243
+        },
+        {
+          "title": "المستثنى",
+          "page_start": 244,
+          "page_end": 267
+        },
+        {
+          "title": "المعارف: الضمير والعلم والإشارة والموصول",
+          "page_start": 268,
+          "page_end": 327
+        },
+        {
+          "title": "التوابع: النعت",
+          "page_start": 328,
+          "page_end": 339
+        },
+        {
+          "title": "العطف والتوكيد والبدل",
+          "page_start": 340,
+          "page_end": 371
+        },
+        {
+          "title": "الأسماء العاملة عمل الفعل: المصدر واسم الفاعل والمفعول",
+          "page_start": 372,
+          "page_end": 383
+        },
+        {
+          "title": "الصفة المشبهة واسم التفضيل",
+          "page_start": 384,
+          "page_end": 399
+        },
+        {
+          "title": "الممنوع من الصرف",
+          "page_start": 400,
+          "page_end": 415
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الحديقة الثالثة: فيما يختص بالأفعال",
+      "page_start": 416,
+      "topics": [
+        {
+          "title": "إعراب المضارع ونواصبه وجوازمه",
+          "page_start": 416,
+          "page_end": 439
+        },
+        {
+          "title": "أفعال المدح والذم",
+          "page_start": 440,
+          "page_end": 447
+        },
+        {
+          "title": "التعجب",
+          "page_start": 448,
+          "page_end": 459
+        },
+        {
+          "title": "خاتمة: التنازع والاشتغال",
+          "page_start": 460,
+          "page_end": 471
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الحديقة الرابعة: في الجمل وما يتبعها",
+      "page_start": 472,
+      "topics": [
+        {
+          "title": "الجمل التي لها محل من الإعراب والتي لا محل لها",
+          "page_start": 472,
+          "page_end": 503
+        },
+        {
+          "title": "أحكام الجار والمجرور والظرف",
+          "page_start": 504,
+          "page_end": 509
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الحديقة الخامسة: في المفردات",
+      "page_start": 510,
+      "topics": [
+        {
+          "title": "الحديقة الخامسة: في المفردات",
+          "page_start": 510,
+          "page_end": 586
+        }
+      ]
+    }
+  ]
+}
