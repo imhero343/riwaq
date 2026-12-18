@@ -33,6 +33,12 @@ export function getUploadRoot(): string {
   return path.resolve(process.cwd(), configured);
 }
 
+/** e.g. https://files.riwaqhawza.cloud/uploads — set when UPLOAD_DIR is served by the file server. */
+function uploadPublicBase(): string | null {
+  const raw = process.env.UPLOAD_PUBLIC_BASE?.trim();
+  return raw ? raw.replace(/\/+$/, "") : null;
+}
+
 export function getPublicUploadsRoot(): string {
   return path.resolve(process.cwd(), "public/uploads");
 }
@@ -82,14 +88,17 @@ class HybridStorageAdapter implements StorageAdapter {
       );
     }
 
-    // 3. Default: Local Disk Storage (Local Development & Single VPS Docker)
+    // 3. Default: Local Disk Storage (Local Development & our VPS)
     const root = getUploadRoot();
     const targetDir = path.join(root, category);
     await fs.mkdir(targetDir, { recursive: true });
-    await fs.writeFile(path.join(targetDir, uniqueName), buffer);
+    await fs.writeFile(path.join(targetDir, uniqueName), buffer, { mode: 0o644 });
 
+    // On the VPS the upload folder is also served by the file server (Caddy), so the file gets
+    // a direct public address instead of going through /api/files.
+    const publicBase = uploadPublicBase();
     return {
-      relativePath: key,
+      relativePath: publicBase ? `${publicBase}/${key}` : key,
       sizeBytes: buffer.byteLength,
       mimeType,
       storageProvider: "local",
@@ -98,6 +107,12 @@ class HybridStorageAdapter implements StorageAdapter {
 
   async delete(relativePath: string): Promise<void> {
     try {
+      // A file uploaded on the VPS: remove it from the upload folder.
+      const publicBase = uploadPublicBase();
+      if (publicBase && relativePath.startsWith(publicBase + "/")) {
+        await fs.unlink(this.resolveAbsolutePath(decodeURIComponent(relativePath.slice(publicBase.length + 1))));
+        return;
+      }
       if (
         relativePath.startsWith("https://") &&
         process.env.BLOB_READ_WRITE_TOKEN

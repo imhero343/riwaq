@@ -6,6 +6,7 @@ import { bookTeachers, lessonVideos, studyTopics } from "@/db/schema";
 import { getCurrentAdmin } from "@/lib/auth";
 import { detectVideoSource } from "@/lib/video";
 import { storage } from "@/lib/storage";
+import { isHostedFileUrl } from "@/lib/hosted-files";
 
 const updateVideoSchema = z.object({
   teacherId: z.number().int().positive().optional(),
@@ -170,7 +171,7 @@ export async function DELETE(
         .filter(
           (p) =>
             p.startsWith("videos/") ||
-            p.includes(".public.blob.vercel-storage.com/")
+            isHostedFileUrl(p)
         )
     ),
   ];

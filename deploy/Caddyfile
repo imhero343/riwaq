@@ -7,7 +7,19 @@ riwaqhawza.cloud {
 	request_body {
 		max_size 512MB
 	}
-	reverse_proxy 127.0.0.1:3000
+	# Visitor statistics (Umami): only the tracker script and its endpoint are public here,
+	# from the site's own address so ad blockers leave them alone. The dashboard is not.
+	handle /u/script.js {
+		uri strip_prefix /u
+		reverse_proxy 127.0.0.1:3001
+	}
+	handle /u/api/send {
+		uri strip_prefix /u
+		reverse_proxy 127.0.0.1:3001
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
 }
 
 www.riwaqhawza.cloud {

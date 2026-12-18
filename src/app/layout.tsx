@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Amiri, Vazirmatn } from "next/font/google";
 import "./globals.css";
@@ -86,6 +87,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Visitor statistics (Umami, self-hosted, no cookies). Set on the VPS only. */
+const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "";
+
+// Private areas are never counted.
+const UMAMI_FILTER_SCRIPT = `
+window.riwaqUmamiFilter = function (type, payload) {
+  try {
+    var p = new URL(payload.url, location.origin).pathname;
+    if (/^\\/(admin|account|review|login|register)(\\/|$)/.test(p)) return false;
+  } catch (e) {}
+  return payload;
+};`;
+
 const THEME_INIT_SCRIPT = `
 (function(){
   try {
@@ -124,6 +138,19 @@ export default async function RootLayout({
           <SiteShell account={account} contact={await getContactInfo()}>{children}</SiteShell>
           <PwaManager />
         </I18nProvider>
+        {UMAMI_WEBSITE_ID && (
+          <>
+            <script dangerouslySetInnerHTML={{ __html: UMAMI_FILTER_SCRIPT }} />
+            <Script
+              src="/u/script.js"
+              data-website-id={UMAMI_WEBSITE_ID}
+              data-host-url="/u"
+              data-before-send="riwaqUmamiFilter"
+              data-do-not-track="true"
+              strategy="afterInteractive"
+            />
+          </>
+        )}
       </body>
     </html>
   );
