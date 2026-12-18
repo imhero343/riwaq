@@ -8,11 +8,12 @@ import { useI18n } from "./i18n-provider";
 
 export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
   const { isRtl, t } = useI18n();
-  const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
+  // Every branch starts closed so all the hawzas show at a glance.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const arrow = isRtl ? "←" : "→";
 
   function toggle(id: number) {
-    setCollapsed((prev) => {
+    setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -25,7 +26,7 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
       <div className="space-y-2.5">
         {nodes.map((node) => {
           const hasChildren = node.children.length > 0;
-          const isCollapsed = collapsed.has(node.id);
+          const isCollapsed = !expanded.has(node.id);
           return (
             <div key={node.id}>
               <div className="riwaq-pill rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:border-[var(--gold)] transition">
@@ -34,6 +35,7 @@ export function PublicTreeExplorer({ tree }: { tree: TreeNodeWithMeta[] }) {
                     <button
                       type="button"
                       onClick={() => toggle(node.id)}
+                      aria-expanded={!isCollapsed}
                       aria-label={
                         isCollapsed
                           ? t.tree.expandBranches
