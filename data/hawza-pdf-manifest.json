@@ -881,5 +881,29 @@
         "pageCount": 207
       }
     ]
+  },
+  "mujaz-ahkam-al-ibadat": {
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/mujaz-ahkam-al-ibadat.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mujaz-ahkam-al-ibadat-v1.pdf",
+        "pdfSizeBytes": 570650,
+        "pageCount": 144
+      }
+    ]
+  },
+  "mujaz-ahkam-al-muamalat": {
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/mujaz-ahkam-al-muamalat.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الكتاب كاملاً",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/mujaz-ahkam-al-muamalat-v1.pdf",
+        "pdfSizeBytes": 969814,
+        "pageCount": 144
+      }
+    ]
   }
 }

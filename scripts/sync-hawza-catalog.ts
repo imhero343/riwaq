@@ -806,6 +806,27 @@ const EXTRA_BOOKS: Array<{
         description: "Al-Mustafa textbook abridging Sayyid Mundhir al-Hakim's encyclopedia of Islamic history.",
       },
     },
+  },  {
+    slug: "mujaz-ahkam-al-ibadat",
+    title: "موجز أحكام العبادات",
+    author: "الشيخ أحمد عبد الرضا الصافي",
+    description: "أحكام الطهارة والصلاة والصوم والحج والزكاة والخمس والأمر بالمعروف بأسلوب دراسي مختصر، على فتاوى السيد السيستاني، للمراحل التمهيدية في الحوزة.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: { title: "موجز احکام العبادات", author: "شیخ احمد عبدالرضا صافی", description: "احکام طهارت، نماز، روزه، حج، زکات و خمس به شیوه درسی مختصر بر اساس فتاوای آیت‌الله سیستانی، برای مراحل مقدماتی حوزه." },
+      en: { title: "Mujaz Ahkam al-'Ibadat (Concise Rulings of Worship)", author: "Sheikh Ahmad Abd al-Rida al-Safi", description: "Concise study text on purity, prayer, fasting, pilgrimage, zakat and khums per Sayyid al-Sistani's rulings, for the seminary's first stages." },
+    },
+  },
+  {
+    slug: "mujaz-ahkam-al-muamalat",
+    title: "موجز أحكام المعاملات",
+    author: "الشيخ أحمد عبد الرضا الصافي",
+    description: "أحكام العقود والإيقاعات والمعاملات بأسلوب دراسي مختصر، على فتاوى السيد السيستاني، للمراحل التمهيدية في الحوزة.",
+    scienceSlug: "fiqh",
+    translations: {
+      fa: { title: "موجز احکام المعاملات", author: "شیخ احمد عبدالرضا صافی", description: "احکام عقود، ایقاعات و معاملات به شیوه درسی مختصر بر اساس فتاوای آیت‌الله سیستانی، برای مراحل مقدماتی حوزه." },
+      en: { title: "Mujaz Ahkam al-Mu'amalat (Concise Rulings of Transactions)", author: "Sheikh Ahmad Abd al-Rida al-Safi", description: "Concise study text on contracts, unilateral acts and transactions per Sayyid al-Sistani's rulings, for the seminary's first stages." },
+    },
   },
 ];
 
@@ -1071,7 +1092,8 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-manzuma-sabzawari", term: "فلسفة" },
   { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-bidaya-fi-ilm-al-diraya", term: "دراية الحديث" },
   { nodeSlug: "qom-paya-9", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },  // Al-Mustafa International University
-  { nodeSlug: "mustafa-stage-1", bookSlug: "al-wajiz-fi-tarikh-al-islam", term: "تاريخ الإسلام" },
+  { nodeSlug: "mustafa-stage-1", bookSlug: "al-wajiz-fi-tarikh-al-islam", term: "تاريخ الإسلام" },  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "mujaz-ahkam-al-ibadat", term: "فقه (العبادات)" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "mujaz-ahkam-al-muamalat", term: "فقه (المعاملات)" },
 ];
 
 async function syncCatalog() {

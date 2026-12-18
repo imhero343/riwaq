@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
-    "totalBooks": 53,
+    "totalBooks": 55,
     "completedBooks": 28,
-    "remainingBooks": 25
+    "remainingBooks": 27
   },
   "books": [
     {
@@ -808,6 +808,26 @@
       "volumes": 1,
       "pages": 207,
       "mode": "apple-ocr",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 53,
+      "slug": "mujaz-ahkam-al-ibadat",
+      "title": "موجز أحكام العبادات",
+      "volumes": 1,
+      "pages": 144,
+      "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 54,
+      "slug": "mujaz-ahkam-al-muamalat",
+      "title": "موجز أحكام المعاملات",
+      "volumes": 1,
+      "pages": 144,
+      "mode": "pymupdf-text",
       "status": "pending"
     }
   ]
