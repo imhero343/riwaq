@@ -1,0 +1,369 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمة",
+      "page_start": 3,
+      "topics": [
+        {
+          "title": "المقدمة",
+          "page_start": 3,
+          "page_end": 4
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "التقليد",
+      "page_start": 5,
+      "topics": [
+        {
+          "title": "التقليد",
+          "page_start": 5,
+          "page_end": 9
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الواجبات والمحرمات",
+      "page_start": 10,
+      "topics": [
+        {
+          "title": "الواجبات والمحرمات",
+          "page_start": 10,
+          "page_end": 14
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الطهارة",
+      "page_start": 15,
+      "topics": [
+        {
+          "title": "أحكام الطهارة",
+          "page_start": 15,
+          "page_end": 15
+        },
+        {
+          "title": "النجاسات",
+          "page_start": 16,
+          "page_end": 18
+        },
+        {
+          "title": "المطهرات",
+          "page_start": 19,
+          "page_end": 24
+        },
+        {
+          "title": "الوضوء",
+          "page_start": 25,
+          "page_end": 28
+        },
+        {
+          "title": "من أحكام التخلي",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "title": "غسل الجنابة",
+          "page_start": 30,
+          "page_end": 32
+        },
+        {
+          "title": "الحيض",
+          "page_start": 33,
+          "page_end": 38
+        },
+        {
+          "title": "النفاس",
+          "page_start": 39,
+          "page_end": 40
+        },
+        {
+          "title": "الاستحاضة",
+          "page_start": 41,
+          "page_end": 43
+        },
+        {
+          "title": "تجهيز الميت",
+          "page_start": 44,
+          "page_end": 45
+        },
+        {
+          "title": "كيفية تغسيل الميت",
+          "page_start": 46,
+          "page_end": 47
+        },
+        {
+          "title": "تكفين الميت",
+          "page_start": 48,
+          "page_end": 49
+        },
+        {
+          "title": "الصلاة على الميت",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "title": "دفن الميت",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "title": "غسل مس الميت",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "title": "الأغسال المستحبة",
+          "page_start": 55,
+          "page_end": 55
+        },
+        {
+          "title": "الجبائر",
+          "page_start": 56,
+          "page_end": 57
+        },
+        {
+          "title": "التيمم",
+          "page_start": 58,
+          "page_end": 63
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الصلاة",
+      "page_start": 64,
+      "topics": [
+        {
+          "title": "مقدمات الصلاة",
+          "page_start": 64,
+          "page_end": 68
+        },
+        {
+          "title": "شروط لباس المصلي",
+          "page_start": 69,
+          "page_end": 70
+        },
+        {
+          "title": "الأذان والإقامة",
+          "page_start": 71,
+          "page_end": 71
+        },
+        {
+          "title": "أجزاء الصلاة",
+          "page_start": 72,
+          "page_end": 82
+        },
+        {
+          "title": "الترتيب والموالاة",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "title": "القنوت",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "title": "مبطلات الصلاة",
+          "page_start": 84,
+          "page_end": 85
+        },
+        {
+          "title": "الشك في الصلاة",
+          "page_start": 86,
+          "page_end": 89
+        },
+        {
+          "title": "صلاة الاحتياط",
+          "page_start": 90,
+          "page_end": 90
+        },
+        {
+          "title": "قضاء الأجزاء المنسية",
+          "page_start": 90,
+          "page_end": 90
+        },
+        {
+          "title": "سجود السهو",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "title": "صلاة الجماعة",
+          "page_start": 92,
+          "page_end": 97
+        },
+        {
+          "title": "صلاة المسافر",
+          "page_start": 98,
+          "page_end": 101
+        },
+        {
+          "title": "قضاء الصلاة",
+          "page_start": 102,
+          "page_end": 103
+        },
+        {
+          "title": "صلاة الاستئجار",
+          "page_start": 104,
+          "page_end": 104
+        },
+        {
+          "title": "صلاة الجمعة",
+          "page_start": 104,
+          "page_end": 105
+        },
+        {
+          "title": "صلاة الآيات",
+          "page_start": 106,
+          "page_end": 106
+        },
+        {
+          "title": "النوافل اليومية",
+          "page_start": 107,
+          "page_end": 107
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الصوم",
+      "page_start": 108,
+      "topics": [
+        {
+          "title": "أحكام الصوم",
+          "page_start": 108,
+          "page_end": 108
+        },
+        {
+          "title": "الترخيص في الإفطار",
+          "page_start": 109,
+          "page_end": 109
+        },
+        {
+          "title": "طرق ثبوت الهلال",
+          "page_start": 110,
+          "page_end": 110
+        },
+        {
+          "title": "نية الصوم",
+          "page_start": 111,
+          "page_end": 111
+        },
+        {
+          "title": "المفطرات",
+          "page_start": 112,
+          "page_end": 114
+        },
+        {
+          "title": "موارد وجوب القضاء فقط",
+          "page_start": 115,
+          "page_end": 115
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الحج",
+      "page_start": 116,
+      "topics": [
+        {
+          "title": "أحكام الحج",
+          "page_start": 116,
+          "page_end": 119
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام زكاة المال",
+      "page_start": 120,
+      "topics": [
+        {
+          "title": "أحكام زكاة المال",
+          "page_start": 120,
+          "page_end": 120
+        },
+        {
+          "title": "زكاة الأنعام",
+          "page_start": 121,
+          "page_end": 122
+        },
+        {
+          "title": "زكاة النقدين",
+          "page_start": 123,
+          "page_end": 123
+        },
+        {
+          "title": "زكاة الغلات الأربع",
+          "page_start": 124,
+          "page_end": 125
+        },
+        {
+          "title": "زكاة مال التجارة",
+          "page_start": 126,
+          "page_end": 126
+        },
+        {
+          "title": "موارد صرف الزكاة",
+          "page_start": 127,
+          "page_end": 128
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام زكاة الفطرة",
+      "page_start": 129,
+      "topics": [
+        {
+          "title": "أحكام زكاة الفطرة",
+          "page_start": 129,
+          "page_end": 130
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الخمس",
+      "page_start": 131,
+      "topics": [
+        {
+          "title": "أحكام الخمس",
+          "page_start": 131,
+          "page_end": 136
+        },
+        {
+          "title": "مستحق الخمس",
+          "page_start": 137,
+          "page_end": 137
+        },
+        {
+          "title": "سهم الإمام (عليه السلام)",
+          "page_start": 138,
+          "page_end": 138
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الأمر بالمعروف والنهي عن المنكر",
+      "page_start": 139,
+      "topics": [
+        {
+          "title": "أحكام الأمر بالمعروف والنهي عن المنكر",
+          "page_start": 139,
+          "page_end": 142
+        }
+      ]
+    }
+  ]
+}

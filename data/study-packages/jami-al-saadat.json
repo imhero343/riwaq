@@ -1,0 +1,785 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "مقدمة المؤلف",
+      "page_start": 15,
+      "topics": [
+        {
+          "title": "مقدمة المؤلف",
+          "page_start": 15,
+          "page_end": 18
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الأول: في المقدمات",
+      "page_start": 19,
+      "topics": [
+        {
+          "title": "انقسام حقيقة الإنسان وتجرد النفس وبقاؤها",
+          "page_start": 19,
+          "page_end": 21
+        },
+        {
+          "title": "تلذذ النفس وتألمها",
+          "page_start": 22,
+          "page_end": 22
+        },
+        {
+          "title": "فضائل الأخلاق ورذائلها",
+          "page_start": 23,
+          "page_end": 24
+        },
+        {
+          "title": "الأخلاق الذميمة تحجب عن المعارف",
+          "page_start": 25,
+          "page_end": 27
+        },
+        {
+          "title": "أن العمل نفس الجزاء",
+          "page_start": 28,
+          "page_end": 33
+        },
+        {
+          "title": "تأثير المزاج والتربية على الأخلاق",
+          "page_start": 34,
+          "page_end": 38
+        },
+        {
+          "title": "شرف علم الأخلاق وموضوعه وغايته",
+          "page_start": 39,
+          "page_end": 40
+        },
+        {
+          "title": "النفس وأسماؤها وقواها الأربع",
+          "page_start": 41,
+          "page_end": 47
+        },
+        {
+          "title": "الأقوال في الخير والسعادة",
+          "page_start": 48,
+          "page_end": 50
+        },
+        {
+          "title": "لا تحصل السعادة إلا بإصلاح جميع الصفات",
+          "page_start": 51,
+          "page_end": 52
+        },
+        {
+          "title": "بإزاء كل واحدة من القوى الأربع لذة وألم",
+          "page_start": 53,
+          "page_end": 56
+        },
+        {
+          "title": "إيقاظ: موعظة ونصيحة",
+          "page_start": 57,
+          "page_end": 60
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الثاني: في بيان أقسام الأخلاق وتفصيل القول فيها",
+      "page_start": 61,
+      "topics": [
+        {
+          "title": "أجناس الفضائل الأربع والأقوال في حقيقة العدالة",
+          "page_start": 61,
+          "page_end": 64
+        },
+        {
+          "title": "العقل النظري والعملي وتقسيم الحكمة",
+          "page_start": 65,
+          "page_end": 69
+        },
+        {
+          "title": "تحقيق الوسط والأطراف",
+          "page_start": 70,
+          "page_end": 74
+        },
+        {
+          "title": "أجناس الرذائل وأنواعها",
+          "page_start": 75,
+          "page_end": 82
+        },
+        {
+          "title": "الفرق بين الفضيلة والرذيلة",
+          "page_start": 83,
+          "page_end": 86
+        },
+        {
+          "title": "العدالة أشرف الفضائل",
+          "page_start": 87,
+          "page_end": 93
+        },
+        {
+          "title": "إصلاح النفس قبل إصلاح الغير",
+          "page_start": 94,
+          "page_end": 96
+        },
+        {
+          "title": "التكميل الصناعي لاكتساب الفضائل",
+          "page_start": 97,
+          "page_end": 99
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الباب الثالث: في طريق حفظ اعتدال الأخلاق المحمودة واستحصالها بإزالة نقائضها المذمومة",
+      "page_start": 100,
+      "topics": [
+        {
+          "title": "الطريق لحفظ اعتدال الفضائل",
+          "page_start": 100,
+          "page_end": 101
+        },
+        {
+          "title": "قانون العلاج في الطب الروحاني",
+          "page_start": 102,
+          "page_end": 102
+        },
+        {
+          "title": "طريق معرفة الأمراض النفسانية وأسبابها",
+          "page_start": 103,
+          "page_end": 103
+        },
+        {
+          "title": "المعالجات الكلية والخاصة لمرض النفس",
+          "page_start": 104,
+          "page_end": 107
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقام الأول: في معالجة الرذائل المتعلقة بالقوة العاقلة",
+      "page_start": 108,
+      "topics": [
+        {
+          "title": "الجربزة",
+          "page_start": 108,
+          "page_end": 108
+        },
+        {
+          "title": "الجهل البسيط وشرف العلم والحكمة",
+          "page_start": 108,
+          "page_end": 112
+        },
+        {
+          "title": "آداب التعلم والتعليم",
+          "page_start": 113,
+          "page_end": 117
+        },
+        {
+          "title": "أصول العقائد المجمع عليها",
+          "page_start": 118,
+          "page_end": 121
+        },
+        {
+          "title": "أنواع الرذائل المتعلقة بالعاقلة",
+          "page_start": 122,
+          "page_end": 122
+        },
+        {
+          "title": "الجهل المركب",
+          "page_start": 123,
+          "page_end": 123
+        },
+        {
+          "title": "الشك والحيرة",
+          "page_start": 123,
+          "page_end": 124
+        },
+        {
+          "title": "اليقين وعلاماته ومراتبه",
+          "page_start": 125,
+          "page_end": 132
+        },
+        {
+          "title": "الشرك والتوحيد في الفعل",
+          "page_start": 133,
+          "page_end": 135
+        },
+        {
+          "title": "التوكل",
+          "page_start": 136,
+          "page_end": 138
+        },
+        {
+          "title": "مناجاة السر لأرباب القلوب",
+          "page_start": 139,
+          "page_end": 146
+        },
+        {
+          "title": "الخواطر النفسانية والوساوس الشيطانية",
+          "page_start": 147,
+          "page_end": 153
+        },
+        {
+          "title": "علاج الوساوس",
+          "page_start": 154,
+          "page_end": 165
+        },
+        {
+          "title": "الخاطر المحمود والتفكر",
+          "page_start": 166,
+          "page_end": 168
+        },
+        {
+          "title": "مجاري التفكر في المخلوقات",
+          "page_start": 169,
+          "page_end": 199
+        },
+        {
+          "title": "المكر والحيل",
+          "page_start": 200,
+          "page_end": 203
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقام الثاني: فيما يتعلق بالقوة الغضبية من الرذائل والفضائل وكيفية العلاج",
+      "page_start": 204,
+      "topics": [
+        {
+          "title": "التهور",
+          "page_start": 204,
+          "page_end": 204
+        },
+        {
+          "title": "الجبن",
+          "page_start": 205,
+          "page_end": 205
+        },
+        {
+          "title": "الشجاعة",
+          "page_start": 206,
+          "page_end": 206
+        },
+        {
+          "title": "الخوف",
+          "page_start": 207,
+          "page_end": 214
+        },
+        {
+          "title": "الخوف المحمود وطرق تحصيله",
+          "page_start": 215,
+          "page_end": 228
+        },
+        {
+          "title": "خوف سوء الخاتمة",
+          "page_start": 229,
+          "page_end": 238
+        },
+        {
+          "title": "الخوف والرجاء",
+          "page_start": 239,
+          "page_end": 252
+        },
+        {
+          "title": "صغر النفس وكبرها",
+          "page_start": 253,
+          "page_end": 255
+        },
+        {
+          "title": "دناءة الهمة",
+          "page_start": 256,
+          "page_end": 256
+        },
+        {
+          "title": "عدم الغيرة والحمية",
+          "page_start": 257,
+          "page_end": 265
+        },
+        {
+          "title": "العجلة والأناة",
+          "page_start": 266,
+          "page_end": 270
+        },
+        {
+          "title": "سوء الظن بالخالق والمخلوق",
+          "page_start": 271,
+          "page_end": 275
+        },
+        {
+          "title": "الغضب",
+          "page_start": 276,
+          "page_end": 284
+        },
+        {
+          "title": "الحلم وكظم الغيظ",
+          "page_start": 285,
+          "page_end": 287
+        },
+        {
+          "title": "الانتقام والعفو",
+          "page_start": 288,
+          "page_end": 290
+        },
+        {
+          "title": "العنف والرفق",
+          "page_start": 291,
+          "page_end": 293
+        },
+        {
+          "title": "سوء الخلق وحسن الخلق",
+          "page_start": 294,
+          "page_end": 297
+        },
+        {
+          "title": "الحقد",
+          "page_start": 298,
+          "page_end": 299
+        },
+        {
+          "title": "العداوة الظاهرة والضرب والفحش واللعن والطعن",
+          "page_start": 300,
+          "page_end": 306
+        },
+        {
+          "title": "العجب",
+          "page_start": 307,
+          "page_end": 327
+        },
+        {
+          "title": "الكبر",
+          "page_start": 328,
+          "page_end": 340
+        },
+        {
+          "title": "التواضع",
+          "page_start": 341,
+          "page_end": 344
+        },
+        {
+          "title": "الافتخار",
+          "page_start": 345,
+          "page_end": 345
+        },
+        {
+          "title": "البغي",
+          "page_start": 346,
+          "page_end": 346
+        },
+        {
+          "title": "تزكية النفس",
+          "page_start": 347,
+          "page_end": 347
+        },
+        {
+          "title": "العصبية",
+          "page_start": 348,
+          "page_end": 348
+        },
+        {
+          "title": "كتمان الحق والإنصاف",
+          "page_start": 349,
+          "page_end": 349
+        },
+        {
+          "title": "القساوة",
+          "page_start": 350,
+          "page_end": 352
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "المقام الثالث: فيما يتعلق بالقوة الشهوية من الرذائل والفضائل وكيفية العلاج",
+      "page_start": 353,
+      "topics": [
+        {
+          "title": "الشره وفوائد الجوع",
+          "page_start": 353,
+          "page_end": 356
+        },
+        {
+          "title": "الشهوة الجنسية",
+          "page_start": 357,
+          "page_end": 360
+        },
+        {
+          "title": "الخمود والعفة",
+          "page_start": 361,
+          "page_end": 363
+        },
+        {
+          "title": "الاعتدال في الشهوة",
+          "page_start": 364,
+          "page_end": 364
+        },
+        {
+          "title": "حب الدنيا",
+          "page_start": 365,
+          "page_end": 388
+        },
+        {
+          "title": "حب المال",
+          "page_start": 389,
+          "page_end": 398
+        },
+        {
+          "title": "الزهد",
+          "page_start": 399,
+          "page_end": 415
+        },
+        {
+          "title": "الغنى",
+          "page_start": 416,
+          "page_end": 417
+        },
+        {
+          "title": "الفقر",
+          "page_start": 418,
+          "page_end": 437
+        },
+        {
+          "title": "الحرص والقناعة",
+          "page_start": 438,
+          "page_end": 442
+        },
+        {
+          "title": "الطمع والاستغناء عن الناس",
+          "page_start": 443,
+          "page_end": 444
+        },
+        {
+          "title": "البخل والسخاء",
+          "page_start": 445,
+          "page_end": 452
+        },
+        {
+          "title": "الإيثار",
+          "page_start": 453,
+          "page_end": 456
+        },
+        {
+          "title": "الزكاة",
+          "page_start": 457,
+          "page_end": 470
+        },
+        {
+          "title": "الخمس",
+          "page_start": 471,
+          "page_end": 471
+        },
+        {
+          "title": "الإنفاق على الأهل والعيال",
+          "page_start": 472,
+          "page_end": 475
+        },
+        {
+          "title": "صدقة التطوع",
+          "page_start": 476,
+          "page_end": 480
+        },
+        {
+          "title": "الهدية والضيافة",
+          "page_start": 481,
+          "page_end": 485
+        },
+        {
+          "title": "الحق المعلوم والقرض وسائر الإنفاقات",
+          "page_start": 486,
+          "page_end": 493
+        },
+        {
+          "title": "طلب الحرام وتحصيل الحلال",
+          "page_start": 494,
+          "page_end": 497
+        },
+        {
+          "title": "الفرق بين الرشوة والهدية",
+          "page_start": 498,
+          "page_end": 500
+        },
+        {
+          "title": "الورع",
+          "page_start": 501,
+          "page_end": 506
+        },
+        {
+          "title": "الغدر والخيانة",
+          "page_start": 507,
+          "page_end": 508
+        },
+        {
+          "title": "أنواع الفجور",
+          "page_start": 509,
+          "page_end": 509
+        },
+        {
+          "title": "الخوض في الباطل والتكلم بما لا يعني",
+          "page_start": 509,
+          "page_end": 515
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "المقام الرابع: فيما يتعلق بالقوى الثلاث أو باثنتين منها",
+      "page_start": 6,
+      "topics": [
+        {
+          "title": "الحسد والمنافسة والغبطة",
+          "page_start": 6,
+          "page_end": 16
+        },
+        {
+          "title": "علاج الحسد والنصيحة",
+          "page_start": 17,
+          "page_end": 24
+        },
+        {
+          "title": "الإيذاء والإهانة والاحتقار",
+          "page_start": 25,
+          "page_end": 33
+        },
+        {
+          "title": "إخافة المؤمن وإدخال السرور في قلبه",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "title": "ترك إعانة المسلمين وقضاء حوائجهم",
+          "page_start": 36,
+          "page_end": 39
+        },
+        {
+          "title": "التهاون والمداهنة في الأمر بالمعروف والنهي عن المنكر",
+          "page_start": 40,
+          "page_end": 55
+        },
+        {
+          "title": "الهجرة والتباعد",
+          "page_start": 56,
+          "page_end": 59
+        },
+        {
+          "title": "قطع الرحم وصلة الرحم",
+          "page_start": 60,
+          "page_end": 63
+        },
+        {
+          "title": "عقوق الوالدين وبرّهما وحق الجوار",
+          "page_start": 64,
+          "page_end": 70
+        },
+        {
+          "title": "طلب العثرات وستر العيوب",
+          "page_start": 71,
+          "page_end": 72
+        },
+        {
+          "title": "إفشاء السر والنميمة والسعاية",
+          "page_start": 73,
+          "page_end": 78
+        },
+        {
+          "title": "الإفساد بين الناس والإصلاح",
+          "page_start": 79,
+          "page_end": 80
+        },
+        {
+          "title": "الشماتة",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "title": "المراء والجدال والخصومة",
+          "page_start": 82,
+          "page_end": 84
+        },
+        {
+          "title": "السخرية والاستهزاء",
+          "page_start": 85,
+          "page_end": 87
+        },
+        {
+          "title": "المزاح",
+          "page_start": 88,
+          "page_end": 90
+        },
+        {
+          "title": "الغيبة",
+          "page_start": 91,
+          "page_end": 101
+        },
+        {
+          "title": "علاج الغيبة ومسوغاتها وكفارتها",
+          "page_start": 102,
+          "page_end": 108
+        },
+        {
+          "title": "البهتان والمدح",
+          "page_start": 109,
+          "page_end": 111
+        },
+        {
+          "title": "الكذب",
+          "page_start": 112,
+          "page_end": 123
+        },
+        {
+          "title": "الصدق والصمت",
+          "page_start": 124,
+          "page_end": 136
+        },
+        {
+          "title": "حب الجاه والشهرة",
+          "page_start": 137,
+          "page_end": 152
+        },
+        {
+          "title": "حب المدح",
+          "page_start": 153,
+          "page_end": 158
+        },
+        {
+          "title": "الرياء",
+          "page_start": 159,
+          "page_end": 177
+        },
+        {
+          "title": "علاج الرياء والإخلاص",
+          "page_start": 178,
+          "page_end": 191
+        },
+        {
+          "title": "النفاق",
+          "page_start": 192,
+          "page_end": 193
+        },
+        {
+          "title": "الغرور وطوائف المغرورين",
+          "page_start": 194,
+          "page_end": 219
+        },
+        {
+          "title": "طول الأمل وذكر الموت",
+          "page_start": 220,
+          "page_end": 230
+        },
+        {
+          "title": "العصيان والوقاحة والإصرار على المعصية",
+          "page_start": 231,
+          "page_end": 233
+        },
+        {
+          "title": "التوبة",
+          "page_start": 234,
+          "page_end": 254
+        },
+        {
+          "title": "شروط التوبة ومراتبها والإنابة",
+          "page_start": 255,
+          "page_end": 268
+        },
+        {
+          "title": "المحاسبة والمراقبة",
+          "page_start": 269,
+          "page_end": 283
+        },
+        {
+          "title": "الغفلة والنية",
+          "page_start": 284,
+          "page_end": 298
+        },
+        {
+          "title": "الكراهة والحب والشوق",
+          "page_start": 299,
+          "page_end": 315
+        },
+        {
+          "title": "محبة الله وعلائمها",
+          "page_start": 316,
+          "page_end": 358
+        },
+        {
+          "title": "الأنس بالله والعزلة",
+          "page_start": 359,
+          "page_end": 366
+        },
+        {
+          "title": "السخط والرضا والتسليم",
+          "page_start": 367,
+          "page_end": 379
+        },
+        {
+          "title": "الحزن",
+          "page_start": 380,
+          "page_end": 382
+        },
+        {
+          "title": "عدم الاعتماد والتوكل",
+          "page_start": 383,
+          "page_end": 395
+        },
+        {
+          "title": "الكفران والشكر",
+          "page_start": 396,
+          "page_end": 435
+        },
+        {
+          "title": "الجزع والصبر",
+          "page_start": 436,
+          "page_end": 461
+        }
+      ]
+    },
+    {
+      "volume_number": 2,
+      "title": "الفسق وضده: الطاعة وأسرار العبادات",
+      "page_start": 462,
+      "topics": [
+        {
+          "title": "المقصد الأول: الطهارة",
+          "page_start": 462,
+          "page_end": 471
+        },
+        {
+          "title": "المقصد الثاني: الصلاة",
+          "page_start": 472,
+          "page_end": 486
+        },
+        {
+          "title": "آداب الصلاة وأسرار أفعالها",
+          "page_start": 487,
+          "page_end": 508
+        },
+        {
+          "title": "المقصد الثالث: الذكر وفضيلة الأذكار والدعاء",
+          "page_start": 509,
+          "page_end": 512
+        },
+        {
+          "title": "المقصد الرابع: تلاوة القرآن",
+          "page_start": 513,
+          "page_end": 522
+        },
+        {
+          "title": "المقصد الخامس: الصوم",
+          "page_start": 523,
+          "page_end": 526
+        },
+        {
+          "title": "المقصد السادس: الحج",
+          "page_start": 527,
+          "page_end": 539
+        },
+        {
+          "title": "خاتمة: زيارة المشاهد",
+          "page_start": 540,
+          "page_end": 545
+        }
+      ]
+    }
+  ]
+}

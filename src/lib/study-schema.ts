@@ -74,7 +74,8 @@ const topicInputSchema = z.object({
   page_end: z.number().int().positive().optional().nullable(),
   original_text: z.string().optional().nullable(),
   summary: z.string().optional().nullable(),
-  explanation: z.string().min(5, "شرح الموضوع مطلوب"),
+  // Empty for index-only books (chapters/topics to hang lectures on, no commentary yet).
+  explanation: z.string().optional().default(""),
   key_points: z.array(z.string().min(1)).optional().default([]),
   terms: z.array(termSchema).optional().default([]),
   questions: z.array(studyQuestionInputSchema).optional().default([]),

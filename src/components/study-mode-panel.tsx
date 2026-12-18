@@ -1207,7 +1207,8 @@ export function StudyModePanel({
                 </blockquote>
               )}
 
-              {/* Explanation */}
+              {/* Explanation (empty for index-only books) */}
+              {selectedTopic.explanation.trim() && (
               <section className="space-y-2">
                 <h3 className="text-xs font-bold text-[var(--gold-dark)]">
                   {t.study.explanationTitle}
@@ -1216,6 +1217,38 @@ export function StudyModePanel({
                   <MarkdownContent content={selectedTopic.explanation} dir={contentDir} />
                 </div>
               </section>
+              )}
+
+              {/* Index-only topic: no commentary yet, point to the pages */}
+              {!selectedTopic.explanation.trim() && !selectedTopic.originalText && (
+                <section
+                  className="rounded-xl px-4 py-4 space-y-3 text-start"
+                  style={{ backgroundColor: "var(--gold-soft)" }}
+                >
+                  <p className="text-sm text-[var(--text-main)] leading-relaxed">
+                    {t.study.indexOnlyNote}
+                  </p>
+                  {selectedTopic.pageStart && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onJumpToPdfPage(selectedTopic.pageStart!, selectedChapter?.volumeNumber)
+                      }
+                      className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-2 cursor-pointer hover:opacity-95"
+                      style={{ backgroundColor: "var(--gold)" }}
+                    >
+                      <FileText className="w-4 h-4" aria-hidden />
+                      <span>
+                        {t.study.readTopicInBook} ({t.common.pageAbbr} {selectedTopic.pageStart}
+                        {selectedTopic.pageEnd && selectedTopic.pageEnd !== selectedTopic.pageStart
+                          ? `–${selectedTopic.pageEnd}`
+                          : ""}
+                        )
+                      </span>
+                    </button>
+                  )}
+                </section>
+              )}
 
               {/* Key points */}
               {selectedTopic.keyPoints && selectedTopic.keyPoints.length > 0 && (
@@ -1328,6 +1361,7 @@ export function StudyModePanel({
                   </button>
                 </div>
 
+                {selectedTopic.explanation.trim() && (
                 <p className="text-center text-[11px] text-[var(--text-muted)]">
                   {t.study.reportErrorHint}{" "}
                   <button
@@ -1340,6 +1374,7 @@ export function StudyModePanel({
                     {t.study.reportError}
                   </button>
                 </p>
+                )}
               </footer>
             </article>
           ) : null}

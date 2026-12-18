@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, inArray } from "drizzle-orm";
+import { and, asc, inArray } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, GitBranch } from "lucide-react";
 import { db } from "@/db";
 import { books, curriculumNodes, nodeBooks, studyTopics } from "@/db/schema";
@@ -19,6 +19,7 @@ import {
   MESSAGES,
 } from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
+import { topicHasStudyText } from "@/lib/study-flags";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +99,7 @@ export default async function TreeNodeDetailPage({
               language: studyTopics.language,
             })
             .from(studyTopics)
-            .where(inArray(studyTopics.bookId, relevantBookIds)),
+            .where(and(inArray(studyTopics.bookId, relevantBookIds), topicHasStudyText)),
         ])
       : [[], []];
 

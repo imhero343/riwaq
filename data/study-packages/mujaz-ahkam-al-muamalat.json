@@ -1,0 +1,633 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المقدمة",
+      "page_start": 3,
+      "topics": [
+        {
+          "title": "المقدمة",
+          "page_start": 3,
+          "page_end": 4
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام التجارة",
+      "page_start": 5,
+      "topics": [
+        {
+          "title": "أحكام التجارة",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "title": "المعاملات المحرّمة",
+          "page_start": 6,
+          "page_end": 8
+        },
+        {
+          "title": "الربا المعاوضي",
+          "page_start": 9,
+          "page_end": 9
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام البيع",
+      "page_start": 10,
+      "topics": [
+        {
+          "title": "أحكام البيع",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "title": "شرائط العوضين",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "title": "بيع الثمار",
+          "page_start": 13,
+          "page_end": 13
+        },
+        {
+          "title": "النقد والنسيئة",
+          "page_start": 14,
+          "page_end": 14
+        },
+        {
+          "title": "بيع السلف",
+          "page_start": 14,
+          "page_end": 15
+        },
+        {
+          "title": "بيع الذهب والفضة",
+          "page_start": 16,
+          "page_end": 16
+        },
+        {
+          "title": "الخيارات",
+          "page_start": 16,
+          "page_end": 17
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الحَجْر",
+      "page_start": 18,
+      "topics": [
+        {
+          "title": "أحكام الحَجْر",
+          "page_start": 18,
+          "page_end": 18
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "الإقالة",
+      "page_start": 19,
+      "topics": [
+        {
+          "title": "الإقالة",
+          "page_start": 19,
+          "page_end": 19
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الشُّفعة",
+      "page_start": 20,
+      "topics": [
+        {
+          "title": "أحكام الشُّفعة",
+          "page_start": 20,
+          "page_end": 20
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الشركة",
+      "page_start": 21,
+      "topics": [
+        {
+          "title": "أحكام الشركة",
+          "page_start": 21,
+          "page_end": 21
+        },
+        {
+          "title": "الشركة العقدية",
+          "page_start": 22,
+          "page_end": 22
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الصلح",
+      "page_start": 23,
+      "topics": [
+        {
+          "title": "أحكام الصلح",
+          "page_start": 23,
+          "page_end": 23
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الإجارة",
+      "page_start": 24,
+      "topics": [
+        {
+          "title": "أحكام الإجارة",
+          "page_start": 24,
+          "page_end": 29
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الجُعالة",
+      "page_start": 30,
+      "topics": [
+        {
+          "title": "أحكام الجُعالة",
+          "page_start": 30,
+          "page_end": 31
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام المزارعة",
+      "page_start": 32,
+      "topics": [
+        {
+          "title": "أحكام المزارعة",
+          "page_start": 32,
+          "page_end": 33
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام المساقاة",
+      "page_start": 34,
+      "topics": [
+        {
+          "title": "أحكام المساقاة",
+          "page_start": 34,
+          "page_end": 35
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام المغارسة",
+      "page_start": 36,
+      "topics": [
+        {
+          "title": "أحكام المغارسة",
+          "page_start": 36,
+          "page_end": 36
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام المضاربة",
+      "page_start": 36,
+      "topics": [
+        {
+          "title": "أحكام المضاربة",
+          "page_start": 36,
+          "page_end": 37
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الوكالة",
+      "page_start": 38,
+      "topics": [
+        {
+          "title": "أحكام الوكالة",
+          "page_start": 38,
+          "page_end": 39
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام القرض والدَّين",
+      "page_start": 40,
+      "topics": [
+        {
+          "title": "أحكام القرض والدَّين",
+          "page_start": 40,
+          "page_end": 41
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الرهن",
+      "page_start": 42,
+      "topics": [
+        {
+          "title": "أحكام الرهن",
+          "page_start": 42,
+          "page_end": 43
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الحوالة",
+      "page_start": 44,
+      "topics": [
+        {
+          "title": "أحكام الحوالة",
+          "page_start": 44,
+          "page_end": 44
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الضمان",
+      "page_start": 45,
+      "topics": [
+        {
+          "title": "أحكام الضمان",
+          "page_start": 45,
+          "page_end": 45
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الكفالة",
+      "page_start": 46,
+      "topics": [
+        {
+          "title": "أحكام الكفالة",
+          "page_start": 46,
+          "page_end": 46
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الوديعة",
+      "page_start": 47,
+      "topics": [
+        {
+          "title": "أحكام الوديعة",
+          "page_start": 47,
+          "page_end": 49
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام العارية",
+      "page_start": 50,
+      "topics": [
+        {
+          "title": "أحكام العارية",
+          "page_start": 50,
+          "page_end": 50
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الهبة",
+      "page_start": 51,
+      "topics": [
+        {
+          "title": "أحكام الهبة",
+          "page_start": 51,
+          "page_end": 52
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الإقرار",
+      "page_start": 53,
+      "topics": [
+        {
+          "title": "أحكام الإقرار",
+          "page_start": 53,
+          "page_end": 54
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الغصب",
+      "page_start": 55,
+      "topics": [
+        {
+          "title": "أحكام الغصب",
+          "page_start": 55,
+          "page_end": 57
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام اللُّقَطة",
+      "page_start": 58,
+      "topics": [
+        {
+          "title": "أحكام اللُّقَطة",
+          "page_start": 58,
+          "page_end": 61
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام النكاح",
+      "page_start": 62,
+      "topics": [
+        {
+          "title": "أحكام النكاح",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "title": "صيغة العقد الدائم",
+          "page_start": 63,
+          "page_end": 63
+        },
+        {
+          "title": "صيغة العقد غير الدائم",
+          "page_start": 63,
+          "page_end": 63
+        },
+        {
+          "title": "شروط العقد",
+          "page_start": 64,
+          "page_end": 65
+        },
+        {
+          "title": "موجبات خيار الفسخ",
+          "page_start": 66,
+          "page_end": 67
+        },
+        {
+          "title": "أسباب التحريم",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "title": "من أحكام العقد الدائم والإنفاق الواجب",
+          "page_start": 70,
+          "page_end": 71
+        },
+        {
+          "title": "نفقة الأقارب",
+          "page_start": 72,
+          "page_end": 72
+        },
+        {
+          "title": "النكاح المنقطع",
+          "page_start": 72,
+          "page_end": 72
+        },
+        {
+          "title": "مسائل متفرقة",
+          "page_start": 73,
+          "page_end": 74
+        },
+        {
+          "title": "آداب وأحكام الحضانة والرضاع",
+          "page_start": 75,
+          "page_end": 81
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الطلاق",
+      "page_start": 82,
+      "topics": [
+        {
+          "title": "أحكام الطلاق",
+          "page_start": 82,
+          "page_end": 84
+        },
+        {
+          "title": "عدة الطلاق",
+          "page_start": 85,
+          "page_end": 86
+        },
+        {
+          "title": "الطلاق البائن والرجعي",
+          "page_start": 87,
+          "page_end": 88
+        },
+        {
+          "title": "أحكام الرجعة",
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "title": "أحكام زوجة المفقود",
+          "page_start": 90,
+          "page_end": 90
+        },
+        {
+          "title": "طلاق الخلع",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "title": "طلاق المباراة",
+          "page_start": 91,
+          "page_end": 91
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الذباحة",
+      "page_start": 92,
+      "topics": [
+        {
+          "title": "أحكام الذباحة",
+          "page_start": 92,
+          "page_end": 93
+        },
+        {
+          "title": "كيفية الذبح",
+          "page_start": 94,
+          "page_end": 94
+        },
+        {
+          "title": "شروط الذبح",
+          "page_start": 95,
+          "page_end": 95
+        },
+        {
+          "title": "نحر الإبل",
+          "page_start": 96,
+          "page_end": 97
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الصيد",
+      "page_start": 98,
+      "topics": [
+        {
+          "title": "أحكام الصيد",
+          "page_start": 98,
+          "page_end": 99
+        },
+        {
+          "title": "الصيد بالكلب",
+          "page_start": 100,
+          "page_end": 100
+        },
+        {
+          "title": "صيد السمك والجراد",
+          "page_start": 101,
+          "page_end": 101
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الأطعمة والأشربة",
+      "page_start": 102,
+      "topics": [
+        {
+          "title": "أحكام الأطعمة والأشربة",
+          "page_start": 102,
+          "page_end": 106
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام النذر",
+      "page_start": 107,
+      "topics": [
+        {
+          "title": "أحكام النذر",
+          "page_start": 107,
+          "page_end": 108
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام اليمين",
+      "page_start": 109,
+      "topics": [
+        {
+          "title": "أحكام اليمين",
+          "page_start": 109,
+          "page_end": 111
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام العهد",
+      "page_start": 112,
+      "topics": [
+        {
+          "title": "أحكام العهد",
+          "page_start": 112,
+          "page_end": 112
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الوقف",
+      "page_start": 113,
+      "topics": [
+        {
+          "title": "أحكام الوقف",
+          "page_start": 113,
+          "page_end": 116
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الوصية",
+      "page_start": 117,
+      "topics": [
+        {
+          "title": "أحكام الوصية",
+          "page_start": 117,
+          "page_end": 119
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الكفارات",
+      "page_start": 120,
+      "topics": [
+        {
+          "title": "أحكام الكفارات",
+          "page_start": 120,
+          "page_end": 125
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أحكام الإرث",
+      "page_start": 126,
+      "topics": [
+        {
+          "title": "أحكام الإرث",
+          "page_start": 126,
+          "page_end": 126
+        },
+        {
+          "title": "إرث الطبقة الأولى",
+          "page_start": 127,
+          "page_end": 128
+        },
+        {
+          "title": "إرث الطبقة الثانية",
+          "page_start": 129,
+          "page_end": 132
+        },
+        {
+          "title": "إرث الطبقة الثالثة",
+          "page_start": 133,
+          "page_end": 133
+        },
+        {
+          "title": "إرث الزوج والزوجة",
+          "page_start": 134,
+          "page_end": 136
+        }
+      ]
+    }
+  ]
+}

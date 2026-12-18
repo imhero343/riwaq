@@ -25,6 +25,7 @@ import {
 import { SectionHeader } from "@/components/section-header";
 import { BookCard } from "@/components/book-card";
 import { ContinueStudyingStrip } from "@/components/continue-studying-strip";
+import { topicHasStudyText } from "@/lib/study-flags";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +57,8 @@ const getHomeCatalog = unstable_cache(
       }),
       db
         .select({ bookId: studyTopics.bookId, language: studyTopics.language })
-        .from(studyTopics),
+        .from(studyTopics)
+        .where(topicHasStudyText),
       db
         .select()
         .from(scholars)

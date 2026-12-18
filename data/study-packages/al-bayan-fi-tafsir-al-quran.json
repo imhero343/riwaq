@@ -1,0 +1,504 @@
+{
+  "schema_version": "riwaq-study-v1",
+  "language": "ar",
+  "index_only": true,
+  "chapters": [
+    {
+      "volume_number": 1,
+      "title": "المدخل",
+      "page_start": 9,
+      "topics": [
+        {
+          "title": "خطبة الكتاب ومقدمة الطبعة الأولى",
+          "page_start": 9,
+          "page_end": 10
+        },
+        {
+          "title": "لماذا وضعت هذا التفسير",
+          "page_start": 11,
+          "page_end": 12
+        },
+        {
+          "title": "مدخل التفسير",
+          "page_start": 13,
+          "page_end": 16
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "فضل القرآن",
+      "page_start": 17,
+      "topics": [
+        {
+          "title": "عجز الإنسان عن وصف القرآن",
+          "page_start": 17,
+          "page_end": 17
+        },
+        {
+          "title": "من هم أعرف الناس بمنزلته",
+          "page_start": 18,
+          "page_end": 18
+        },
+        {
+          "title": "حديث الرسول في فضل القرآن",
+          "page_start": 19,
+          "page_end": 23
+        },
+        {
+          "title": "فضل قراءة القرآن",
+          "page_start": 24,
+          "page_end": 28
+        },
+        {
+          "title": "التدبر في القرآن ومعرفة تفسيره",
+          "page_start": 29,
+          "page_end": 32
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "إعجاز القرآن",
+      "page_start": 33,
+      "topics": [
+        {
+          "title": "معنى الإعجاز",
+          "page_start": 33,
+          "page_end": 33
+        },
+        {
+          "title": "لا بد للنبي من إقامة المعجز",
+          "page_start": 34,
+          "page_end": 36
+        },
+        {
+          "title": "خير المعجزات ما شابه أرقى فنون العصر",
+          "page_start": 37,
+          "page_end": 39
+        },
+        {
+          "title": "القرآن معجزة إلهية خالدة",
+          "page_start": 40,
+          "page_end": 44
+        },
+        {
+          "title": "القرآن والمعارف",
+          "page_start": 45,
+          "page_end": 54
+        },
+        {
+          "title": "القرآن والاستقامة في البيان",
+          "page_start": 55,
+          "page_end": 57
+        },
+        {
+          "title": "القرآن في نظامه وتشريعه",
+          "page_start": 58,
+          "page_end": 66
+        },
+        {
+          "title": "القرآن والإتقان في المعاني",
+          "page_start": 67,
+          "page_end": 67
+        },
+        {
+          "title": "القرآن والإخبار بالغيب",
+          "page_start": 67,
+          "page_end": 69
+        },
+        {
+          "title": "القرآن وأسرار الخليقة",
+          "page_start": 70,
+          "page_end": 80
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أوهام حول إعجاز القرآن",
+      "page_start": 81,
+      "topics": [
+        {
+          "title": "القرآن والقواعد العربية",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "title": "كيف يثبت الإعجاز لجميع البشر",
+          "page_start": 82,
+          "page_end": 83
+        },
+        {
+          "title": "مخالفة قصص القرآن للعهدين",
+          "page_start": 84,
+          "page_end": 85
+        },
+        {
+          "title": "وجود التناقض في الإنجيل",
+          "page_start": 86,
+          "page_end": 86
+        },
+        {
+          "title": "إبطال الجبر والتفويض",
+          "page_start": 87,
+          "page_end": 87
+        },
+        {
+          "title": "إثبات الأمر بين الأمرين في القرآن",
+          "page_start": 88,
+          "page_end": 89
+        },
+        {
+          "title": "القرآن كان مجموعاً على عهد النبي (ص)",
+          "page_start": 90,
+          "page_end": 92
+        },
+        {
+          "title": "سخافات وخرافات في معارضة القرآن",
+          "page_start": 93,
+          "page_end": 103
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "حول سائر المعجزات",
+      "page_start": 104,
+      "topics": [
+        {
+          "title": "إثبات المعجزات بالبراهين المنطقية",
+          "page_start": 104,
+          "page_end": 117
+        },
+        {
+          "title": "بشارة التوراة والإنجيل بنبوة محمد (ص)",
+          "page_start": 118,
+          "page_end": 122
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أضواء على القرّاء",
+      "page_start": 123,
+      "topics": [
+        {
+          "title": "تمهيد",
+          "page_start": 123,
+          "page_end": 124
+        },
+        {
+          "title": "القرّاء السبعة وأصحابهم",
+          "page_start": 125,
+          "page_end": 150
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "نظرة في القراءات",
+      "page_start": 151,
+      "topics": [
+        {
+          "title": "تواتر القراءات وأدلته",
+          "page_start": 151,
+          "page_end": 159
+        },
+        {
+          "title": "القراءات والأحرف السبعة وحجية القراءات",
+          "page_start": 160,
+          "page_end": 166
+        },
+        {
+          "title": "جواز القراءة بها في الصلاة",
+          "page_start": 167,
+          "page_end": 170
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "هل نزل القرآن على سبعة أحرف",
+      "page_start": 171,
+      "topics": [
+        {
+          "title": "عرض الروايات حول نزول القرآن على سبعة أحرف",
+          "page_start": 171,
+          "page_end": 176
+        },
+        {
+          "title": "تهافت الروايات",
+          "page_start": 177,
+          "page_end": 177
+        },
+        {
+          "title": "وجوه الأحرف السبعة",
+          "page_start": 178,
+          "page_end": 186
+        },
+        {
+          "title": "الاختلاف في القراءات واللهجات المختلفة",
+          "page_start": 187,
+          "page_end": 196
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "صيانة القرآن من التحريف",
+      "page_start": 197,
+      "topics": [
+        {
+          "title": "معنى التحريف",
+          "page_start": 197,
+          "page_end": 199
+        },
+        {
+          "title": "رأي المسلمين في التحريف",
+          "page_start": 200,
+          "page_end": 200
+        },
+        {
+          "title": "نسخ التلاوة",
+          "page_start": 201,
+          "page_end": 206
+        },
+        {
+          "title": "التحريف والكتاب",
+          "page_start": 207,
+          "page_end": 210
+        },
+        {
+          "title": "التحريف والسنة",
+          "page_start": 211,
+          "page_end": 213
+        },
+        {
+          "title": "ترخيص قراءة السور في الصلاة ودعوى التحريف من الخلفاء",
+          "page_start": 214,
+          "page_end": 219
+        },
+        {
+          "title": "شبهات القائلين بالتحريف",
+          "page_start": 220,
+          "page_end": 225
+        },
+        {
+          "title": "عرض روايات التحريف ومفهومها الحقيقي",
+          "page_start": 226,
+          "page_end": 239
+        },
+        {
+          "title": "فكرة عن جمع القرآن",
+          "page_start": 240,
+          "page_end": 246
+        },
+        {
+          "title": "أحاديث الجمع: تناقضها وتعارضها ومخالفتها",
+          "page_start": 247,
+          "page_end": 258
+        },
+        {
+          "title": "النتيجة",
+          "page_start": 259,
+          "page_end": 262
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "حجية ظواهر القرآن",
+      "page_start": 263,
+      "topics": [
+        {
+          "title": "إثبات حجية ظواهر القرآن",
+          "page_start": 263,
+          "page_end": 266
+        },
+        {
+          "title": "أدلة إسقاط حجية ظواهر القرآن",
+          "page_start": 267,
+          "page_end": 267
+        },
+        {
+          "title": "اختصاص فهم القرآن والنهي عن التفسير بالرأي",
+          "page_start": 267,
+          "page_end": 269
+        },
+        {
+          "title": "غموض معاني القرآن والمنع عن اتباع المتشابه",
+          "page_start": 270,
+          "page_end": 271
+        },
+        {
+          "title": "وقوع التحريف في القرآن",
+          "page_start": 272,
+          "page_end": 276
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "النسخ في القرآن",
+      "page_start": 277,
+      "topics": [
+        {
+          "title": "النسخ في اللغة والاصطلاح وإمكانه",
+          "page_start": 277,
+          "page_end": 280
+        },
+        {
+          "title": "النسخ في التوراة وفي الشريعة الإسلامية",
+          "page_start": 281,
+          "page_end": 284
+        },
+        {
+          "title": "أقسام النسخ",
+          "page_start": 285,
+          "page_end": 286
+        },
+        {
+          "title": "مناقشات الآيات المدعى نسخها",
+          "page_start": 287,
+          "page_end": 373
+        },
+        {
+          "title": "آية النجوى وحكمة تشريع صدقتها",
+          "page_start": 374,
+          "page_end": 385
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "البداء في التكوين",
+      "page_start": 386,
+      "topics": [
+        {
+          "title": "موقف اليهود من قدرة الله",
+          "page_start": 386,
+          "page_end": 386
+        },
+        {
+          "title": "موقف البداء عند الشيعة وأقسام القضاء الإلهي",
+          "page_start": 386,
+          "page_end": 390
+        },
+        {
+          "title": "ثمرة الاعتقاد بالبداء وحقيقته",
+          "page_start": 391,
+          "page_end": 396
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "أصول التفسير",
+      "page_start": 397,
+      "topics": [
+        {
+          "title": "مدارك التفسير",
+          "page_start": 397,
+          "page_end": 398
+        },
+        {
+          "title": "تخصيص القرآن بخبر الواحد",
+          "page_start": 399,
+          "page_end": 404
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "حدوث القرآن وقدمه",
+      "page_start": 405,
+      "topics": [
+        {
+          "title": "أثر الفلسفة اليونانية في حياة المسلمين",
+          "page_start": 405,
+          "page_end": 405
+        },
+        {
+          "title": "صفات الله الذاتية والفعلية",
+          "page_start": 406,
+          "page_end": 406
+        },
+        {
+          "title": "الكلام النفسي",
+          "page_start": 406,
+          "page_end": 417
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "تفسير فاتحة الكتاب",
+      "page_start": 418,
+      "topics": [
+        {
+          "title": "محل نزولها وفضلها وغاياتها",
+          "page_start": 418,
+          "page_end": 423
+        },
+        {
+          "title": "تحليل آية: بسم الله الرحمن الرحيم",
+          "page_start": 424,
+          "page_end": 437
+        },
+        {
+          "title": "هل البسملة من القرآن",
+          "page_start": 438,
+          "page_end": 448
+        },
+        {
+          "title": "تحليل آية: الحمد لله",
+          "page_start": 449,
+          "page_end": 456
+        },
+        {
+          "title": "تحليل آية: إياك نعبد وإياك نستعين",
+          "page_start": 457,
+          "page_end": 462
+        },
+        {
+          "title": "العبادة والتأله والطاعة والخضوع",
+          "page_start": 463,
+          "page_end": 470
+        },
+        {
+          "title": "السجود لغير الله",
+          "page_start": 471,
+          "page_end": 477
+        },
+        {
+          "title": "حصر الاستعانة بالله",
+          "page_start": 478,
+          "page_end": 479
+        },
+        {
+          "title": "الشفاعة",
+          "page_start": 480,
+          "page_end": 483
+        },
+        {
+          "title": "تحليل آية: اهدنا الصراط المستقيم",
+          "page_start": 484,
+          "page_end": 498
+        }
+      ]
+    },
+    {
+      "volume_number": 1,
+      "title": "قسم التعليقات",
+      "page_start": 499,
+      "topics": [
+        {
+          "title": "قسم التعليقات",
+          "page_start": 499,
+          "page_end": 551
+        }
+      ]
+    }
+  ]
+}

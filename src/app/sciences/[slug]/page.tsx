@@ -14,6 +14,7 @@ import {
   MESSAGES,
 } from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
+import { topicHasStudyText } from "@/lib/study-flags";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,8 @@ export default async function ScienceDetailPage({
       .orderBy(asc(curriculumNodes.sortOrder), asc(curriculumNodes.id)),
     db
       .select({ bookId: studyTopics.bookId, language: studyTopics.language })
-      .from(studyTopics),
+      .from(studyTopics)
+      .where(topicHasStudyText),
   ]);
 
   if (!rawScience) notFound();

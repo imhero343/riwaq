@@ -14,7 +14,7 @@ export default async function ReviewHomePage() {
         await db
           .select({ id: books.id })
           .from(books)
-          .where(sql`exists (select 1 from ${studyTopics} where ${studyTopics.bookId} = ${books.id})`)
+          .where(sql`exists (select 1 from ${studyTopics} where ${studyTopics.bookId} = ${books.id} and ${studyTopics.explanation} <> '')`)
           .orderBy(asc(books.title))
       ).map((b) => b.id)
     : await getAssignedBookIds(user.id);

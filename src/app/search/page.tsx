@@ -24,6 +24,7 @@ import {
 } from "@/lib/i18n";
 import { BookCard } from "@/components/book-card";
 import { SearchControls } from "@/components/search-controls";
+import { topicHasStudyText } from "@/lib/study-flags";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,8 @@ export default async function SearchPage({
           bookId: studyTopics.bookId,
           language: studyTopics.language,
         })
-        .from(studyTopics),
+        .from(studyTopics)
+        .where(topicHasStudyText),
     ]);
 
   const t = MESSAGES[locale];

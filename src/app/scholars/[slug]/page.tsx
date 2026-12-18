@@ -34,6 +34,7 @@ import {
   ScholarLecturesSection,
   type ScholarTaughtCourseView,
 } from "@/components/scholar-lectures-section";
+import { topicHasStudyText } from "@/lib/study-flags";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +111,7 @@ export default async function ScholarProfilePage({
       ? await db
           .select({ bookId: studyTopics.bookId })
           .from(studyTopics)
-          .where(inArray(studyTopics.bookId, authoredBookIds))
+          .where(and(inArray(studyTopics.bookId, authoredBookIds), topicHasStudyText))
       : [];
   const topicsCountMap = new Map<number, number>();
   for (const r of authoredTopicsRows) {
