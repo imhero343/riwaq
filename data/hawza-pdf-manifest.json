@@ -869,5 +869,17 @@
         "pageCount": 857
       }
     ]
+  },
+  "al-wajiz-fi-tarikh-al-islam": {
+    "coverUrl": "https://files.riwaqhawza.cloud/covers/al-wajiz-fi-tarikh-al-islam.jpg",
+    "volumes": [
+      {
+        "volumeNumber": 1,
+        "title": "الجزء الأول",
+        "pdfUrl": "https://files.riwaqhawza.cloud/books/al-wajiz-fi-tarikh-al-islam-v1.pdf",
+        "pdfSizeBytes": 33302182,
+        "pageCount": 207
+      }
+    ]
   }
 }

@@ -49,6 +49,21 @@ const EXTRA_SCIENCES: Array<{
           "Self-purification, spiritual refinement, and classical etiquette of seeking knowledge.",
       },
     },
+  },  {
+    slug: "tarikh",
+    name: "التاريخ والسيرة",
+    description: "تاريخ الإسلام وسيرة النبي ﷺ وأهل البيت عليهم السلام.",
+    sortOrder: 12,
+    translations: {
+      fa: {
+        name: "تاریخ و سیره",
+        description: "تاریخ اسلام و سیره پیامبر و اهل بیت علیهم السلام.",
+      },
+      en: {
+        name: "History & Sira",
+        description: "Islamic history and the lives of the Prophet and his Household.",
+      },
+    },
   },
 ];
 
@@ -772,12 +787,32 @@ const EXTRA_BOOKS: Array<{
         description: "The long commentary on Talkhis al-Miftah in rhetoric, studied after Mukhtasar al-Ma'ani.",
       },
     },
+  },  {
+    slug: "al-wajiz-fi-tarikh-al-islam",
+    title: "الوجيز في تاريخ الإسلام",
+    author: "الشيخ محمود السيف (تلخيص موسوعة السيد منذر الحكيم)",
+    description:
+      "كتاب دراسي من مركز المصطفى العالمي يلخّص موسوعة «تاريخ الإسلام» للسيد منذر الحكيم: من الجاهلية والبعثة إلى سيرة النبي ﷺ وأهل البيت عليهم السلام.",
+    scienceSlug: "tarikh",
+    translations: {
+      fa: {
+        title: "الوجیز فی تاریخ الاسلام",
+        author: "شیخ محمود السیف (خلاصه دانشنامه سید منذر حکیم)",
+        description: "کتاب درسی مرکز المصطفی که دانشنامه «تاریخ اسلام» سید منذر حکیم را خلاصه می‌کند.",
+      },
+      en: {
+        title: "Al-Wajiz fi Tarikh al-Islam (Concise Islamic History)",
+        author: "Sheikh Mahmud al-Sayf (abridging Sayyid Mundhir al-Hakim)",
+        description: "Al-Mustafa textbook abridging Sayyid Mundhir al-Hakim's encyclopedia of Islamic history.",
+      },
+    },
   },
 ];
 
 // Additional Qom Payah nodes (Payah 4–10 + Bahth Kharij) to complete Qom's full 10-year system
 const QOM_EXTRA_NODES: Array<{
-  parentSlug: string;
+  /** null: a new top-level branch (e.g. another seminary or university). */
+  parentSlug: string | null;
   slug: string;
   name: string;
   nodeType: string;
@@ -881,6 +916,79 @@ const QOM_EXTRA_NODES: Array<{
       en: { name: "Bahth al-Kharij", nodeType: "Level", description: "Independent scholarly research in Fiqh (al-Urwah al-Wuthqa), Usul, and Tafsir." },
     },
   },
+  // Al-Mustafa International University (Qom): its own track with five stages.
+  {
+    parentSlug: null,
+    slug: "jamiat-al-mustafa",
+    name: "جامعة المصطفى العالمية",
+    nodeType: "حوزة / منهج",
+    description: "منهج جامعة المصطفى ﷺ العالمية للدراسات الإسلامية، في خمس مراحل دراسية.",
+    sortOrder: 3,
+    translations: {
+      fa: { name: "جامعة المصطفی العالمیة", nodeType: "حوزه / برنامه درسی", description: "برنامه درسی جامعة المصطفی العالمیة برای علوم اسلامی، در پنج مرحله." },
+      en: { name: "Al-Mustafa International University", nodeType: "Seminary Track", description: "Al-Mustafa International University's Islamic studies curriculum in five stages." },
+    },
+  },
+  {
+    parentSlug: "jamiat-al-mustafa",
+    slug: "mustafa-stage-1",
+    name: "المرحلة الأولى",
+    nodeType: "مرحلة",
+    description: "",
+    sortOrder: 1,
+    translations: {
+      fa: { name: "مرحله اول", nodeType: "مرحله", description: "" },
+      en: { name: "Stage 1", nodeType: "Stage", description: "" },
+    },
+  },
+  {
+    parentSlug: "jamiat-al-mustafa",
+    slug: "mustafa-stage-2",
+    name: "المرحلة الثانية",
+    nodeType: "مرحلة",
+    description: "",
+    sortOrder: 2,
+    translations: {
+      fa: { name: "مرحله دوم", nodeType: "مرحله", description: "" },
+      en: { name: "Stage 2", nodeType: "Stage", description: "" },
+    },
+  },
+  {
+    parentSlug: "jamiat-al-mustafa",
+    slug: "mustafa-stage-3",
+    name: "المرحلة الثالثة",
+    nodeType: "مرحلة",
+    description: "",
+    sortOrder: 3,
+    translations: {
+      fa: { name: "مرحله سوم", nodeType: "مرحله", description: "" },
+      en: { name: "Stage 3", nodeType: "Stage", description: "" },
+    },
+  },
+  {
+    parentSlug: "jamiat-al-mustafa",
+    slug: "mustafa-stage-4",
+    name: "المرحلة الرابعة",
+    nodeType: "مرحلة",
+    description: "",
+    sortOrder: 4,
+    translations: {
+      fa: { name: "مرحله چهارم", nodeType: "مرحله", description: "" },
+      en: { name: "Stage 4", nodeType: "Stage", description: "" },
+    },
+  },
+  {
+    parentSlug: "jamiat-al-mustafa",
+    slug: "mustafa-stage-5",
+    name: "المرحلة الخامسة",
+    nodeType: "مرحلة",
+    description: "",
+    sortOrder: 5,
+    translations: {
+      fa: { name: "مرحله پنجم", nodeType: "مرحله", description: "" },
+      en: { name: "Stage 5", nodeType: "Stage", description: "" },
+    },
+  },
 ];
 
 // Additional book-to-node links across Najaf and Qom trees
@@ -962,7 +1070,8 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   { nodeSlug: "qom-paya-6", bookSlug: "al-mutawwal-taftazani", term: "بلاغة" },
   { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-manzuma-sabzawari", term: "فلسفة" },
   { nodeSlug: "qom-paya-8", bookSlug: "sharh-al-bidaya-fi-ilm-al-diraya", term: "دراية الحديث" },
-  { nodeSlug: "qom-paya-9", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },
+  { nodeSlug: "qom-paya-9", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },  // Al-Mustafa International University
+  { nodeSlug: "mustafa-stage-1", bookSlug: "al-wajiz-fi-tarikh-al-islam", term: "تاريخ الإسلام" },
 ];
 
 async function syncCatalog() {
@@ -1008,8 +1117,8 @@ async function syncCatalog() {
   let nodesInserted = 0;
   for (const n of QOM_EXTRA_NODES) {
     if (nodeIdBySlug.has(n.slug)) continue;
-    const parentId = nodeIdBySlug.get(n.parentSlug);
-    if (!parentId) continue;
+    const parentId = n.parentSlug === null ? null : nodeIdBySlug.get(n.parentSlug);
+    if (parentId === undefined) continue;
     const [inserted] = await db
       .insert(curriculumNodes)
       .values({

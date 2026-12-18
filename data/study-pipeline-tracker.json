@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
-    "totalBooks": 52,
+    "totalBooks": 53,
     "completedBooks": 28,
-    "remainingBooks": 24
+    "remainingBooks": 25
   },
   "books": [
     {
@@ -798,6 +798,16 @@
       "volumes": 1,
       "pages": 857,
       "mode": "pymupdf-text",
+      "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 52,
+      "slug": "al-wajiz-fi-tarikh-al-islam",
+      "title": "الوجيز في تاريخ الإسلام",
+      "volumes": 1,
+      "pages": 207,
+      "mode": "apple-ocr",
       "status": "pending"
     }
   ]
