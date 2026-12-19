@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Download, Share, WifiOff, X } from "lucide-react";
+import { Download, MoreVertical, Share, WifiOff, X } from "lucide-react";
 import { RiwaqLogo } from "./riwaq-logo";
 import { useI18n } from "./i18n-provider";
 
@@ -13,13 +13,31 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = "riwaq-pwa-install-dismissed";
 
+/** Open the install sheet from anywhere (e.g. the menu's "install" item). */
+export const OPEN_INSTALL_EVENT = "riwaq:open-install";
+
+type InstallMode = "native" | "ios" | "other";
+
+function detectPlatform() {
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  const ua = nav.userAgent;
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+  // iPadOS reports itself as a Mac; touch support gives it away.
+  const isIos =
+    /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isMobile = isIos || /Android|Mobile/i.test(ua);
+  return { standalone, isIos, isMobile };
+}
+
 export function PwaManager() {
   const { t } = useI18n();
   const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [mode, setMode] = useState<InstallMode | null>(null);
   const [dismissed, setDismissed] = useState(true);
+  const [forced, setForced] = useState(false);
   const [delayElapsed, setDelayElapsed] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
 
@@ -37,10 +55,7 @@ export function PwaManager() {
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
 
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone ===
-        true;
+    const { standalone, isIos, isMobile } = detectPlatform();
 
     let wasDismissed = false;
     try {
@@ -49,33 +64,41 @@ export function PwaManager() {
       // ignore
     }
 
-    if (!isStandalone && !wasDismissed) {
-      setDismissed(false);
-      const ua = window.navigator.userAgent;
-      const isIos = /iPad|iPhone|iPod/.test(ua);
-      const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-      if (isIos && isSafari) {
-        setShowIosHint(true);
-      }
+    if (!standalone) {
+      // Every browser on iPhone/iPad installs through its Share sheet; other
+      // phones without the native prompt get the browser-menu instructions.
+      if (isIos) setMode("ios");
+      else if (isMobile) setMode("other");
+      if (!wasDismissed && isMobile) setDismissed(false);
     }
 
-    // Wait 10 seconds before showing install banner so first impression stays uncluttered
-    const timer = window.setTimeout(() => setDelayElapsed(true), 10000);
+    // A short pause so the first impression stays uncluttered
+    const timer = window.setTimeout(() => setDelayElapsed(true), 4000);
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
+      setMode("native");
       if (!wasDismissed) setDismissed(false);
     };
 
     const onInstalled = () => {
       setDeferredPrompt(null);
-      setShowIosHint(false);
+      setMode(null);
       setDismissed(true);
+      setForced(false);
+    };
+
+    const onOpen = () => {
+      if (detectPlatform().standalone) return;
+      setMode((m) => m ?? (detectPlatform().isIos ? "ios" : "other"));
+      setForced(true);
+      setDismissed(false);
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
+    window.addEventListener(OPEN_INSTALL_EVENT, onOpen);
 
     return () => {
       window.clearTimeout(timer);
@@ -83,11 +106,13 @@ export function PwaManager() {
       window.removeEventListener("offline", updateOnline);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener(OPEN_INSTALL_EVENT, onOpen);
     };
   }, []);
 
   function dismissBanner() {
     setDismissed(true);
+    setForced(false);
     try {
       sessionStorage.setItem(DISMISS_KEY, "1");
     } catch {
@@ -102,12 +127,14 @@ export function PwaManager() {
     if (choice.outcome === "accepted") {
       setDeferredPrompt(null);
       setDismissed(true);
+      setForced(false);
     }
   }
 
-  // Never interrupt active study reading or admin management
+  // Never interrupt active study reading or admin management (unless asked for)
   const suppressBanner =
-    pathname.startsWith("/books/") || pathname.startsWith("/admin");
+    !forced && (pathname.startsWith("/books/") || pathname.startsWith("/admin"));
+  const visible = !dismissed && mode !== null && (forced || delayElapsed) && !suppressBanner;
 
   return (
     <>
@@ -118,10 +145,7 @@ export function PwaManager() {
         </div>
       )}
 
-      {!dismissed &&
-        delayElapsed &&
-        !suppressBanner &&
-        (deferredPrompt || showIosHint) && (
+      {visible && (
           <div className="fixed bottom-22 md:bottom-5 inset-x-4 md:end-6 md:start-auto md:max-w-sm z-40">
             <div className="riwaq-card p-4 shadow-xl border-[var(--gold)]/60 flex items-start gap-3">
               <RiwaqLogo size="sm" showText={false} />
@@ -132,9 +156,11 @@ export function PwaManager() {
                       {t.pwa.installTitle}
                     </div>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                      {deferredPrompt
+                      {mode === "native"
                         ? t.pwa.installDescNative
-                        : t.pwa.installDescIos}
+                        : mode === "ios"
+                          ? t.pwa.installDescIos
+                          : t.pwa.installDescOther}
                     </p>
                   </div>
                   <button
@@ -147,7 +173,7 @@ export function PwaManager() {
                   </button>
                 </div>
 
-                {deferredPrompt ? (
+                {mode === "native" && deferredPrompt ? (
                   <button
                     type="button"
                     onClick={triggerInstall}
@@ -159,8 +185,12 @@ export function PwaManager() {
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--gold-dark)]">
-                    <Share className="w-3.5 h-3.5" />
-                    <span>{t.pwa.iosStep}</span>
+                    {mode === "ios" ? (
+                      <Share className="w-3.5 h-3.5" />
+                    ) : (
+                      <MoreVertical className="w-3.5 h-3.5" />
+                    )}
+                    <span>{mode === "ios" ? t.pwa.iosStep : t.pwa.otherStep}</span>
                   </div>
                 )}
               </div>

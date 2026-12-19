@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Download,
   FolderDown,
   GitBranch,
   Home,
@@ -22,6 +23,7 @@ import { RiwaqLogo } from "./riwaq-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { useI18n } from "./i18n-provider";
+import { OPEN_INSTALL_EVENT } from "./pwa-manager";
 import { ACCOUNT_MESSAGES } from "@/lib/account-i18n";
 import { ABOUT_MESSAGES } from "@/lib/about-i18n";
 import { telHref, whatsappHref, type ContactInfo } from "@/lib/contact";
@@ -50,6 +52,14 @@ export function SiteShell({
   const accountLabel = account ? accountT.account : accountT.login;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [downloadsCount, setDownloadsCount] = useState(0);
+  const [installed, setInstalled] = useState(true);
+
+  useEffect(() => {
+    const nav = window.navigator as Navigator & { standalone?: boolean };
+    setInstalled(
+      window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true
+    );
+  }, []);
 
   useEffect(() => {
     const sync = () => setDownloadsCount(listOfflineMedia().length);
@@ -352,6 +362,20 @@ export function SiteShell({
             </div>
 
             <div className="pt-5 border-t border-[var(--border-soft)] space-y-3.5">
+              {!installed && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    window.dispatchEvent(new Event(OPEN_INSTALL_EVENT));
+                  }}
+                  className="w-full rounded-2xl px-4 py-3 text-sm font-semibold text-white flex items-center justify-between gap-2 cursor-pointer hover:opacity-95"
+                  style={{ backgroundColor: "var(--gold)" }}
+                >
+                  <span>{t.pwa.installMenu}</span>
+                  <Download className="w-4 h-4" aria-hidden />
+                </button>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-[var(--text-muted)]">{t.nav.language}</span>
                 <LanguageSwitcher />

@@ -476,9 +476,13 @@ export const MESSAGES = {
       installDescNative:
         "تصفّح أسرع كتطبيق مستقل مع إمكانية حفظ الكتب للدراسة بدون إنترنت.",
       installDescIos:
-        "لتثبيت التطبيق على آيفون: اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية».",
+        "لتثبيت التطبيق على آيفون: اضغط زر المشاركة (المربّع والسهم ↑) ثم اختر «إضافة إلى الشاشة الرئيسية».",
       installBtn: "تثبيت التطبيق الآن",
       iosStep: "مشاركة ← إضافة إلى الشاشة الرئيسية",
+      installDescOther:
+        "لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+      otherStep: "قائمة المتصفح ⋮ ← تثبيت التطبيق",
+      installMenu: "ثبّت التطبيق على جهازك",
       offlinePageTitle: "لا يوجد اتصال بالإنترنت",
       offlinePageDesc:
         "هذه الصفحة غير محفوظة محلياً بعد. يمكنك تصفح الكتب التي فتحتها سابقاً أو حفظتها للدراسة بدون إنترنت، أو إعادة المحاولة عند عودة الاتصال.",
@@ -871,6 +875,10 @@ export const MESSAGES = {
         "برای نصب روی آیفون: دکمه اشتراک‌گذاری را بزنید و «Add to Home Screen» را انتخاب کنید.",
       installBtn: "نصب اپلیکیشن",
       iosStep: "اشتراک‌گذاری ← افزودن به صفحه اصلی",
+      installDescOther:
+        "برای نصب: منوی مرورگر (⋮) را باز کنید و «نصب برنامه» یا «افزودن به صفحه اصلی» را بزنید.",
+      otherStep: "منوی مرورگر ⋮ ← نصب برنامه",
+      installMenu: "نصب اپلیکیشن روی دستگاه",
       offlinePageTitle: "اتصال اینترنت برقرار نیست",
       offlinePageDesc:
         "این صفحه هنوز به صورت آفلاین ذخیره نشده است. می‌توانید کتاب‌هایی را که پیش‌تر ذخیره کرده‌اید مرور کنید یا پس از اتصال مجدد تلاش نمایید.",
@@ -1263,6 +1271,10 @@ export const MESSAGES = {
         "To install on iPhone: tap Share and choose 'Add to Home Screen'.",
       installBtn: "Install App Now",
       iosStep: "Share → Add to Home Screen",
+      installDescOther:
+        "To install: open the browser menu (⋮) and choose 'Install app' or 'Add to Home screen'.",
+      otherStep: "Browser menu ⋮ → Install app",
+      installMenu: "Install the app on this device",
       offlinePageTitle: "You are currently offline",
       offlinePageDesc:
         "This page hasn't been cached offline yet. You can browse previously saved books or retry once reconnected.",
