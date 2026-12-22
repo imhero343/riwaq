@@ -89,16 +89,16 @@
       "pages": 255,
       "mode": "apple-ocr",
       "status": "deployed_live",
-      "chapters": 7,
-      "topics": 24,
-      "questions": 140,
+      "chapters": 9,
+      "topics": 51,
+      "questions": 269,
       "byType": {
-        "mcq": 37,
-        "true_false": 35,
-        "fill_blank": 34,
-        "short_answer": 34
+        "mcq": 79,
+        "true_false": 64,
+        "fill_blank": 63,
+        "short_answer": 63
       },
-      "sha256": "fa25e1a0a58d543a"
+      "sha256": "3e91d4eaa3662e92"
     },
     {
       "wave": 1,
