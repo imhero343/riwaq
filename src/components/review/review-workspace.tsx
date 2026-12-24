@@ -872,9 +872,9 @@ function ContentReview({
         return (
           <section key={n} className="space-y-2 pt-4 border-t border-dashed border-[var(--border-soft)]">
             <h3 className="text-xs font-bold text-[var(--gold-dark)]">{where}</h3>
-            <Commentable text={seg.text} notes={notes} where={`${where} — نص الكتاب`} onComment={onComment}>
+            <Commentable text={seg.text} notes={notes} where={`${where} — ${seg.kind === "idea" ? "الفكرة" : "نص الكتاب"}`} onComment={onComment}>
               <p className="font-classical text-[17px] leading-loose border-s-2 border-[var(--gold)] ps-3">
-                <span className="block text-[10px] font-sans font-bold text-[var(--gold-dark)]">نص الكتاب</span>
+                <span className="block text-[10px] font-sans font-bold text-[var(--gold-dark)]">{seg.kind === "idea" ? "الفكرة" : "نص الكتاب"}</span>
                 {seg.text}
               </p>
             </Commentable>

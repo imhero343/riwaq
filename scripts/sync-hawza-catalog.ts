@@ -828,6 +828,27 @@ const EXTRA_BOOKS: Array<{
       en: { title: "Mujaz Ahkam al-Mu'amalat (Concise Rulings of Transactions)", author: "Sheikh Ahmad Abd al-Rida al-Safi", description: "Concise study text on contracts, unilateral acts and transactions per Sayyid al-Sistani's rulings, for the seminary's first stages." },
     },
   },
+  {
+    slug: "durus-fi-ilm-al-mantiq",
+    title: "دروس في علم المنطق",
+    author: "الدكتور جعفر الباقري",
+    description:
+      "أربعون درساً مختصرة في علم المنطق لطلبة المقدمات: التصورات ثم التصديقات، من مباحث الألفاظ إلى القياس والاستقراء والتمثيل.",
+    scienceSlug: "mantiq",
+    translations: {
+      fa: {
+        title: "دروس في علم المنطق",
+        author: "دکتر جعفر الباقری",
+        description: "چهل درس کوتاه در علم منطق برای دوره مقدمات: از مباحث الفاظ و تعریف تا قیاس، استقرا و تمثیل.",
+      },
+      en: {
+        title: "Durus fi Ilm al-Mantiq (Lessons in Logic)",
+        author: "Dr. Jaafar al-Baqiri",
+        description:
+          "Forty short lessons in logic for introductory seminary students, from terms and definition to syllogism, induction and analogy.",
+      },
+    },
+  },
 ];
 
 // Additional Qom Payah nodes (Payah 4–10 + Bahth Kharij) to complete Qom's full 10-year system
@@ -1017,6 +1038,7 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   // Najaf Muqaddimat
   { nodeSlug: "najaf-muqaddimat-1", bookSlug: "al-hidaya-fi-al-nahw", term: "نحو" },
   { nodeSlug: "najaf-muqaddimat-1", bookSlug: "khulasat-al-mantiq", term: "منطق تمهيدي" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "durus-fi-ilm-al-mantiq", term: "منطق تمهيدي" },
   { nodeSlug: "najaf-muqaddimat-1", bookSlug: "tabsirat-al-mutaallimin", term: "فقه" },
   { nodeSlug: "najaf-muqaddimat-1", bookSlug: "munyat-al-murid", term: "أخلاق وآداب" },
   { nodeSlug: "najaf-muqaddimat-2", bookSlug: "al-balagha-al-wadiha", term: "بلاغة" },

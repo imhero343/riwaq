@@ -51,7 +51,9 @@ export function StudyContentView({
               className="border-s-2 ps-3.5 font-classical text-[1.05rem] sm:text-lg leading-loose text-[var(--text-main)] text-start"
               style={{ borderColor: "var(--gold)" }}
             >
-              <span className="block text-[10px] font-sans font-bold text-[var(--gold-dark)] mb-0.5">{s.bookTextLabel}</span>
+              <span className="block text-[10px] font-sans font-bold text-[var(--gold-dark)] mb-0.5">
+                {seg.kind === "idea" ? s.ideaLabel : s.bookTextLabel}
+              </span>
               {seg.text}
             </blockquote>
             <div className={fontScaleClass}>

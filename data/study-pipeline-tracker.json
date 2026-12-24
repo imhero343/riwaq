@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "updatedAt": "2026-12-12T07:11:21+03:00",
   "summary": {
-    "totalBooks": 55,
-    "completedBooks": 28,
+    "totalBooks": 56,
+    "completedBooks": 29,
     "remainingBooks": 27
   },
   "books": [
@@ -829,6 +829,26 @@
       "pages": 144,
       "mode": "pymupdf-text",
       "status": "pending"
+    },
+    {
+      "wave": 9,
+      "order": 55,
+      "slug": "durus-fi-ilm-al-mantiq",
+      "title": "دروس في علم المنطق",
+      "volumes": 1,
+      "pages": 128,
+      "mode": "apple-ocr",
+      "status": "deployed_live",
+      "chapters": 7,
+      "topics": 40,
+      "questions": 248,
+      "byType": {
+        "mcq": 116,
+        "true_false": 51,
+        "fill_blank": 48,
+        "short_answer": 33
+      },
+      "sha256": "cf3a99f3d2d76ab2"
     }
   ]
 }

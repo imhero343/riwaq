@@ -15,6 +15,8 @@ export const studyContentSchema = z.object({
     .array(
       z.object({
         text: z.string().min(1),
+        // "idea": `text` is our own statement of the point, not a quotation from the book.
+        kind: z.enum(["quote", "idea"]).optional(),
         explanation: z.string().min(1),
         examples: z.array(example).optional().default([]),
         i3rab: z.array(i3rab).optional().default([]),

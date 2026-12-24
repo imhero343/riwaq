@@ -168,7 +168,7 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
             return (
               <div key={i} className="rounded-xl border border-[var(--border-soft)] p-3 space-y-2">
                 <div className="text-[11px] font-bold text-[var(--gold-dark)]">الفقرة {i + 1}</div>
-                <textarea value={seg.text} onChange={(e) => set({ text: e.target.value })} rows={4} className={`${field} font-classical text-base`} aria-label={`نص الكتاب — الفقرة ${i + 1}`} />
+                <textarea value={seg.text} onChange={(e) => set({ text: e.target.value })} rows={4} className={`${field} font-classical text-base`} aria-label={`${seg.kind === "idea" ? "الفكرة" : "نص الكتاب"} — الفقرة ${i + 1}`} />
                 <textarea value={seg.explanation} onChange={(e) => set({ explanation: e.target.value })} rows={8} className={`${field} leading-7`} aria-label={`شرح الفقرة ${i + 1}`} />
                 <input value={seg.note ?? ""} onChange={(e) => set({ note: e.target.value || null })} placeholder="تنبيه (اختياري)" className={field} />
               </div>
