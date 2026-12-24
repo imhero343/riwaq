@@ -14,7 +14,7 @@
   "terms": [{ "term": "المنصوبات", "definition": "المواقع التي يكون فيها الاسم منصوباً، وهي خمسة عشر.", "example": "المفعول به، الحال" }],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«تبسّم ضاحكاً»: «ضاحكاً»:", "options": ["مفعول به", "حال", "تمييز", "مفعول لأجله"], "correctIndex": 1, "explanation": "تبيّن هيئة صاحبها." },
-    { "type": "mcq", "question": "أيّ هذه ليس من المنصوبات؟", "options": ["المنادى", "اسم لا", "خبر إنّ", "المستثنى"], "correctIndex": 2, "explanation": "خبر إنّ مرفوع." }
+    { "type": "mcq", "question": "«تبسّم ضاحكاً»: «ضاحكاً»:", "options": ["مفعول به", "تمييز", "مفعول لأجله", "حال"], "correctIndex": 3, "explanation": "تبيّن هيئة صاحبها." },
+    { "type": "mcq", "question": "أيّ هذه ليس من المنصوبات؟", "options": ["خبر إنّ", "المنادى", "اسم لا", "المستثنى"], "correctIndex": 0, "explanation": "خبر إنّ مرفوع." }
   ]
 }

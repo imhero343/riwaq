@@ -15,6 +15,6 @@
   "terms": [{ "term": "علامات الخفض", "definition": "الكسرة، والياء، والفتحة.", "example": "بزيدٍ / بأبيك / بأحمدَ" }],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "أيّ هذه ليست من علامات الخفض؟", "options": ["الكسرة", "الياء", "الفتحة", "الألف"], "correctIndex": 3, "explanation": "الألف من علامات الرفع والنصب." }
+    { "type": "mcq", "question": "أيّ هذه ليست من علامات الخفض؟", "options": ["الكسرة", "الألف", "الياء", "الفتحة"], "correctIndex": 1, "explanation": "الألف من علامات الرفع والنصب." }
   ]
 }

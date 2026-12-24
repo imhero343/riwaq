@@ -13,6 +13,6 @@
   "terms": [],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«إنّ الصدقَ منجاةٌ»: المنصوب:", "options": ["منجاة", "الصدق", "كلاهما", "لا شيء"], "correctIndex": 1, "explanation": "اسم إنّ منصوب." }
+    { "type": "mcq", "question": "«إنّ الصدقَ منجاةٌ»: المنصوب:", "options": ["الصدق", "منجاة", "كلاهما", "لا شيء"], "correctIndex": 0, "explanation": "اسم إنّ منصوب." }
   ]
 }

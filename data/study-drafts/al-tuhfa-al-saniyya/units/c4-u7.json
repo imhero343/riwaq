@@ -14,6 +14,6 @@
   "terms": [{ "term": "إعراب الأسماء الخمسة", "definition": "الواو رفعاً، والألف نصباً، والياء جراً.", "example": "أبوك، أباك، أبيك" }],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«استمع إلى أبيك»: علامة جر «أبي»:", "options": ["الكسرة", "الياء", "الألف", "الفتحة"], "correctIndex": 1, "explanation": "من الأسماء الخمسة." }
+    { "type": "mcq", "question": "«استمع إلى أبيك»: علامة جر «أبي»:", "options": ["الياء", "الكسرة", "الألف", "الفتحة"], "correctIndex": 0, "explanation": "من الأسماء الخمسة." }
   ]
 }

@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { MarkdownContent } from "./markdown-content";
 import { ReportErrorDialog } from "./report-error-dialog";
-import { StudyContentView } from "./study-content-view";
+import { BookQuestions, StudyContentView } from "./study-content-view";
 import type { StudyContent } from "@/lib/study-content";
 import { QuizRunner, type StudyQuizQuestion } from "./quiz-runner";
 import {
@@ -1187,7 +1187,7 @@ export function StudyModePanel({
                 );
               })()}
 
-              {selectedTopic.content ? (
+              {selectedTopic.content && selectedTopic.content.segments.length > 0 ? (
                 <StudyContentView content={selectedTopic.content} dir={contentDir} fontScaleClass={fontScaleClass} />
               ) : (
               <>
@@ -1304,6 +1304,7 @@ export function StudyModePanel({
                   </dl>
                 </details>
               )}
+              {selectedTopic.content && <BookQuestions items={selectedTopic.content.book_questions} dir={contentDir} />}
               </>
               )}
 

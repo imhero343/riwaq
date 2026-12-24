@@ -131,7 +131,8 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
       keyPoints: keyPoints.map((k) => k.trim()).filter(Boolean),
       terms: terms.map((t) => ({ term: t.term.trim(), definition: t.definition.trim() })).filter((t) => t.term && t.definition),
       resolveNoteIds: [...checked],
-      ...(content ? { content: { ...content, matn: originalText.trim() || null, matn_explanation: explanation } } : {}),
+      // Lessons without segments keep their commentary in `explanation`; `content` only holds the book's questions.
+      ...(content?.segments.length ? { content: { ...content, matn: originalText.trim() || null, matn_explanation: explanation } } : {}),
     });
     setSaving(false);
     if (err) return setError(err);
@@ -156,10 +157,10 @@ export function TopicEditor({ topic, notes, onClose }: { topic: ReviewTopic; not
       </label>
       <label className="block">
         <Label>الشرح (يدعم Markdown: **غامق**، - قائمة، سطر فارغ بين الفقرات)</Label>
-        <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={content ? 6 : 16} className={`${field} leading-7`} />
+        <textarea value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={content?.segments.length ? 6 : 16} className={`${field} leading-7`} />
       </label>
 
-      {content && (
+      {content && content.segments.length > 0 && (
         <div className="space-y-3">
           <Label>الفقرات (نص الكتاب ثم شرحه)</Label>
           {content.segments.map((seg, i) => {

@@ -25,7 +25,7 @@
   "exercise": null, "bookQuestions": [],
   "quiz": [
     { "type": "mcq", "question": "أيّ الحروف لا يجر الضمير؟", "options": ["من", "على", "الكاف", "اللام"], "correctIndex": 2, "explanation": "الكاف لا تجر إلا الظاهر." },
-    { "type": "mcq", "question": "«ما رأيته منذُ يومانِ»: «منذ»:", "options": ["حرف جر", "اسم", "فعل", "حرف عطف"], "correctIndex": 1, "explanation": "ما بعدها مرفوع، فهي اسم." },
-    { "type": "mcq", "question": "«رُبّ» تجر:", "options": ["المعرفة", "النكرة الظاهرة", "الضمير", "كل اسم"], "correctIndex": 1, "explanation": "رُبَّ رجلٍ كريمٍ لقيته." }
+    { "type": "mcq", "question": "«ما رأيته منذُ يومانِ»: «منذ»:", "options": ["حرف جر", "فعل", "حرف عطف", "اسم"], "correctIndex": 3, "explanation": "ما بعدها مرفوع، فهي اسم." },
+    { "type": "mcq", "question": "«رُبّ» تجر:", "options": ["النكرة الظاهرة", "المعرفة", "الضمير", "كل اسم"], "correctIndex": 0, "explanation": "رُبَّ رجلٍ كريمٍ لقيته." }
   ]
 }

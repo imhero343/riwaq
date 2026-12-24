@@ -23,7 +23,7 @@
   ],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«نعم نعم» من التوكيد:", "options": ["المعنوي", "اللفظي", "ليس توكيداً", "البدل"], "correctIndex": 1, "explanation": "تكرار اللفظ بعينه." },
+    { "type": "mcq", "question": "«نعم نعم» من التوكيد:", "options": ["المعنوي", "ليس توكيداً", "البدل", "اللفظي"], "correctIndex": 3, "explanation": "تكرار اللفظ بعينه." },
     { "type": "mcq", "question": "التوكيد المعنوي يرفع احتمال:", "options": ["السهو أو التوسع", "الإعراب", "التنكير", "التأنيث"], "correctIndex": 0, "explanation": "جاء الأمير نفسه: لا رسولُه." }
   ]
 }

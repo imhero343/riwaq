@@ -13,6 +13,6 @@
   "terms": [{ "term": "أبواب الفعل الثلاثي", "definition": "الأوزان الستة لماضي الثلاثي مع مضارعه.", "example": "نصر ينصر، ضرب يضرب" }],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«احسبْ» فعل:", "options": ["ماضٍ", "مضارع", "أمر", "ليس فعلاً"], "correctIndex": 2, "explanation": "يُطلب به حصول شيء بعد زمن التكلم." }
+    { "type": "mcq", "question": "«احسبْ» فعل:", "options": ["ماضٍ", "مضارع", "ليس فعلاً", "أمر"], "correctIndex": 3, "explanation": "يُطلب به حصول شيء بعد زمن التكلم." }
   ]
 }

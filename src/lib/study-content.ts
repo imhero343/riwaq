@@ -23,7 +23,9 @@ export const studyContentSchema = z.object({
         note: z.string().nullable().optional(),
       })
     )
-    .min(1),
+    // Empty when the lesson keeps its flat commentary and only adds the book's questions.
+    .optional()
+    .default([]),
   summary: z.string().nullable().optional(),
   pitfalls: z.array(z.string().min(1)).optional().default([]),
   terms: z

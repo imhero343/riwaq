@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, BookOpenText, ChevronDown, ClipboardList, Lightbulb, Sparkles } from "lucide-react";
-import { MarkdownContent } from "./markdown-content";
+import { MarkdownContent, renderInlineBold } from "./markdown-content";
 import { useI18n } from "./i18n-provider";
 import type { StudyContent } from "@/lib/study-content";
 
@@ -94,7 +94,7 @@ export function StudyContentView({
             {seg.note && (
               <p dir={dir} className="rounded-xl px-4 py-2.5 text-[13px] leading-relaxed text-start bg-amber-500/10 text-[var(--text-main)]">
                 <AlertTriangle className="inline w-3.5 h-3.5 -mt-0.5 me-1 text-amber-600" aria-hidden />
-                {seg.note}
+                {renderInlineBold(seg.note)}
               </p>
             )}
           </section>
@@ -121,7 +121,7 @@ export function StudyContentView({
                 {content.pitfalls.map((p, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-main)]">
                     <span className="w-1.5 h-1.5 rounded-full mt-2.5 shrink-0 bg-amber-500" />
-                    <span>{p}</span>
+                    <span>{renderInlineBold(p)}</span>
                   </li>
                 ))}
               </ul>
@@ -146,7 +146,7 @@ export function StudyContentView({
                 <dd className="text-xs text-[var(--text-muted)] leading-relaxed">{term.definition}</dd>
                 {term.example && (
                   <dd className="text-xs text-[var(--text-muted)]">
-                    {s.exampleLabel}: <span className="font-classical text-sm text-[var(--text-main)]">{term.example}</span>
+                    {s.exampleLabel}: <span className="font-classical text-sm text-[var(--text-main)]">{renderInlineBold(term.example)}</span>
                   </dd>
                 )}
               </div>
@@ -181,27 +181,36 @@ export function StudyContentView({
         </section>
       )}
 
-      {content.book_questions.length > 0 && (
-        <section className="space-y-2.5">
-          <h3 className="text-xs font-bold text-[var(--gold-dark)] inline-flex items-center gap-1.5">
-            <BookOpenText className="w-4 h-4" aria-hidden />
-            {s.bookQuestionsTitle}
-          </h3>
-          <ol dir={dir} className="space-y-2 text-start">
-            {content.book_questions.map((bq, i) => (
-              <li key={i} className="rounded-xl border border-[var(--border-soft)] px-4 py-2.5">
-                <p className="text-sm font-semibold leading-relaxed text-[var(--text-main)]">{bq.q}</p>
-                <details className="mt-1">
-                  <summary className="cursor-pointer text-xs font-bold text-[var(--gold-dark)]">{s.showAnswer}</summary>
-                  <div className="pt-1.5 text-sm">
-                    <MarkdownContent content={bq.a} dir={dir} />
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <BookQuestions items={content.book_questions} dir={dir} />
     </div>
+  );
+}
+
+/** The questions printed in the book itself, each with its answer folded away. */
+export function BookQuestions({ items, dir }: { items: StudyContent["book_questions"]; dir: "rtl" | "ltr" }) {
+  const { t } = useI18n();
+  const s = t.study;
+  if (items.length === 0) return null;
+
+  return (
+    <section className="space-y-2.5">
+      <h3 className="text-xs font-bold text-[var(--gold-dark)] inline-flex items-center gap-1.5">
+        <BookOpenText className="w-4 h-4" aria-hidden />
+        {s.bookQuestionsTitle}
+      </h3>
+      <ol dir={dir} className="space-y-2 text-start">
+        {items.map((bq, i) => (
+          <li key={i} className="rounded-xl border border-[var(--border-soft)] px-4 py-2.5">
+            <p className="text-sm font-semibold leading-relaxed text-[var(--text-main)]">{bq.q}</p>
+            <details className="mt-1">
+              <summary className="cursor-pointer text-xs font-bold text-[var(--gold-dark)]">{s.showAnswer}</summary>
+              <div className="pt-1.5 text-sm">
+                <MarkdownContent content={bq.a} dir={dir} />
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

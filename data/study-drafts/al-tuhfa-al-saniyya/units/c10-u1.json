@@ -14,6 +14,6 @@
   "exercise": null, "bookQuestions": [],
   "quiz": [
     { "type": "mcq", "question": "أيّ النواسخ حروف؟", "options": ["كان وأخواتها", "إنّ وأخواتها", "ظنّ وأخواتها", "كلها أفعال"], "correctIndex": 1, "explanation": "إنّ وأخواتها حروف، والباقي أفعال." },
-    { "type": "mcq", "question": "«ظننتُ الامتحانَ سهلاً»: «سهلاً»:", "options": ["خبر ظن", "مفعول به ثانٍ", "حال", "نعت"], "correctIndex": 1, "explanation": "ظن تنصب مفعولين." }
+    { "type": "mcq", "question": "«ظننتُ الامتحانَ سهلاً»: «سهلاً»:", "options": ["خبر ظن", "حال", "مفعول به ثانٍ", "نعت"], "correctIndex": 2, "explanation": "ظن تنصب مفعولين." }
   ]
 }

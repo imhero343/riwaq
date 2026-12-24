@@ -15,7 +15,7 @@
       "volumes": 1,
       "pages": 183,
       "mode": "bundled",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 9,
       "topics": 42,
       "questions": 188
@@ -148,7 +148,7 @@
       "volumes": 1,
       "pages": 283,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 6,
       "topics": 21,
       "questions": 124,
@@ -158,7 +158,7 @@
         "fill_blank": 31,
         "short_answer": 31
       },
-      "sha256": "a8b190335e8e4158"
+      "sha256": "313102b6bd21a714"
     },
     {
       "wave": 2,
@@ -168,7 +168,7 @@
       "volumes": 1,
       "pages": 289,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 6,
       "topics": 18,
       "questions": 112,
@@ -178,7 +178,7 @@
         "fill_blank": 28,
         "short_answer": 28
       },
-      "sha256": "1d2753c1e909f672"
+      "sha256": "b78ba29b255eaed0"
     },
     {
       "wave": 2,
@@ -188,7 +188,7 @@
       "volumes": 1,
       "pages": 301,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 6,
       "topics": 20,
       "questions": 120,
@@ -198,7 +198,7 @@
         "fill_blank": 30,
         "short_answer": 30
       },
-      "sha256": "4d11226eee9b8ba1"
+      "sha256": "e50b2f83c817b1f6"
     },
     {
       "wave": 2,
@@ -208,17 +208,17 @@
       "volumes": 1,
       "pages": 309,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
-      "topics": 19,
-      "questions": 120,
+      "topics": 20,
+      "questions": 124,
       "byType": {
-        "mcq": 30,
-        "true_false": 30,
-        "fill_blank": 30,
-        "short_answer": 30
+        "mcq": 31,
+        "true_false": 31,
+        "fill_blank": 31,
+        "short_answer": 31
       },
-      "sha256": "519ccee9760aa5ef"
+      "sha256": "1ca1030689f0be9f"
     },
     {
       "wave": 3,
@@ -228,17 +228,17 @@
       "volumes": 1,
       "pages": 688,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 8,
-      "topics": 27,
-      "questions": 152,
+      "topics": 28,
+      "questions": 156,
       "byType": {
-        "mcq": 39,
-        "true_false": 38,
-        "fill_blank": 38,
-        "short_answer": 37
+        "mcq": 40,
+        "true_false": 39,
+        "fill_blank": 39,
+        "short_answer": 38
       },
-      "sha256": "01957cdce575db08"
+      "sha256": "30aa11c843e989bf"
     },
     {
       "wave": 3,
@@ -268,17 +268,17 @@
       "volumes": 1,
       "pages": 249,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
-      "topics": 22,
-      "questions": 128,
+      "topics": 23,
+      "questions": 132,
       "byType": {
-        "mcq": 33,
-        "true_false": 32,
-        "fill_blank": 32,
-        "short_answer": 31
+        "mcq": 34,
+        "true_false": 33,
+        "fill_blank": 33,
+        "short_answer": 32
       },
-      "sha256": "87b6ff807d7d355d"
+      "sha256": "6b38a475bc5c349b"
     },
     {
       "wave": 3,
@@ -288,17 +288,17 @@
       "volumes": 1,
       "pages": 354,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
-      "topics": 20,
-      "questions": 120,
+      "topics": 21,
+      "questions": 124,
       "byType": {
-        "mcq": 31,
-        "true_false": 30,
-        "fill_blank": 30,
-        "short_answer": 29
+        "mcq": 32,
+        "true_false": 31,
+        "fill_blank": 31,
+        "short_answer": 30
       },
-      "sha256": "6dc0f68a566850ec"
+      "sha256": "f48aa4440756563e"
     },
     {
       "wave": 3,
@@ -308,17 +308,17 @@
       "volumes": 1,
       "pages": 301,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
-      "topics": 22,
-      "questions": 128,
+      "topics": 24,
+      "questions": 136,
       "byType": {
-        "mcq": 33,
-        "true_false": 32,
-        "fill_blank": 32,
-        "short_answer": 31
+        "mcq": 35,
+        "true_false": 34,
+        "fill_blank": 34,
+        "short_answer": 33
       },
-      "sha256": "fa52528f37f0ff42"
+      "sha256": "417207064bd030db"
     },
     {
       "wave": 4,
@@ -328,7 +328,7 @@
       "volumes": 1,
       "pages": 212,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
       "topics": 19,
       "questions": 116,
@@ -338,7 +338,7 @@
         "fill_blank": 29,
         "short_answer": 28
       },
-      "sha256": "587c41ab5b583dde"
+      "sha256": "eecc1d8b42983415"
     },
     {
       "wave": 4,
@@ -368,7 +368,7 @@
       "volumes": 1,
       "pages": 347,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 7,
       "topics": 22,
       "questions": 128,
@@ -378,7 +378,7 @@
         "fill_blank": 32,
         "short_answer": 32
       },
-      "sha256": "748610b083812429"
+      "sha256": "d017e8fdf0fbb706"
     },
     {
       "wave": 4,
@@ -508,17 +508,17 @@
       "volumes": 2,
       "pages": 831,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 8,
-      "topics": 17,
-      "questions": 112,
+      "topics": 32,
+      "questions": 172,
       "byType": {
-        "mcq": 28,
-        "true_false": 28,
-        "fill_blank": 28,
-        "short_answer": 28
+        "mcq": 43,
+        "true_false": 43,
+        "fill_blank": 43,
+        "short_answer": 43
       },
-      "sha256": "ee52427325d2fcf1"
+      "sha256": "112017801844e581"
     },
     {
       "wave": 5,
@@ -528,17 +528,17 @@
       "volumes": 1,
       "pages": 874,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 8,
-      "topics": 16,
-      "questions": 108,
+      "topics": 28,
+      "questions": 156,
       "byType": {
-        "mcq": 27,
-        "true_false": 27,
-        "fill_blank": 27,
-        "short_answer": 27
+        "mcq": 39,
+        "true_false": 39,
+        "fill_blank": 39,
+        "short_answer": 39
       },
-      "sha256": "a92623c9e6bb6041"
+      "sha256": "de0943dce899ad50"
     },
     {
       "wave": 5,
@@ -548,17 +548,17 @@
       "volumes": 2,
       "pages": 916,
       "mode": "apple-ocr",
-      "status": "deployed_live",
+      "status": "updated_local",
       "chapters": 8,
-      "topics": 16,
-      "questions": 108,
+      "topics": 26,
+      "questions": 148,
       "byType": {
-        "mcq": 27,
-        "true_false": 27,
-        "fill_blank": 27,
-        "short_answer": 27
+        "mcq": 37,
+        "true_false": 37,
+        "fill_blank": 37,
+        "short_answer": 37
       },
-      "sha256": "379dd45973d05496"
+      "sha256": "085723a4617fd759"
     },
     {
       "wave": 6,

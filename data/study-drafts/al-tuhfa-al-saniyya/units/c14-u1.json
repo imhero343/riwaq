@@ -17,7 +17,7 @@
   ],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "قيد «بلا واسطة» في تعريف البدل يُخرج:", "options": ["النعت", "التوكيد", "عطف النسق", "عطف البيان"], "correctIndex": 2, "explanation": "عطف النسق بواسطة حرف." },
+    { "type": "mcq", "question": "قيد «بلا واسطة» في تعريف البدل يُخرج:", "options": ["النعت", "التوكيد", "عطف البيان", "عطف النسق"], "correctIndex": 3, "explanation": "عطف النسق بواسطة حرف." },
     { "type": "true_false", "question": "البدل يكون في الأفعال أيضاً.", "correctAnswer": true, "explanation": "من يشكرْ ربَّه يسجدْ له يفزْ." }
   ]
 }

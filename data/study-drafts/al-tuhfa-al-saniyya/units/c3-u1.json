@@ -24,7 +24,7 @@
   "exercise": null,
   "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "العلامة الأصلية للرفع:", "options": ["الواو", "الضمة", "الألف", "النون"], "correctIndex": 1, "explanation": "والبقية فروع تنوب عنها." },
+    { "type": "mcq", "question": "العلامة الأصلية للرفع:", "options": ["الضمة", "الواو", "الألف", "النون"], "correctIndex": 0, "explanation": "والبقية فروع تنوب عنها." },
     { "type": "mcq", "question": "كم علامة للرفع؟", "options": ["ثلاث", "أربع", "خمس", "اثنتان"], "correctIndex": 1, "explanation": "الضمة والواو والألف والنون." }
   ]
 }

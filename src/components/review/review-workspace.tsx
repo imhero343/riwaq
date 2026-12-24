@@ -17,7 +17,7 @@ import {
   Quote,
   X,
 } from "lucide-react";
-import { MarkdownContent } from "@/components/markdown-content";
+import { MarkdownContent, renderInlineBold } from "@/components/markdown-content";
 import { QuestionEditor, TopicEditor } from "@/components/review/content-editors";
 import type { BookReviewData, ReviewNoteView, ReviewQuestion, ReviewTopic } from "@/lib/review-data";
 import type { ReviewStatus } from "@/lib/review";
@@ -351,7 +351,7 @@ export function ReviewWorkspace({
                   </div>
                 </header>
 
-                {topic.content ? (
+                {topic.content && topic.content.segments.length > 0 ? (
                   <ContentReview content={topic.content} notes={topicNotes} onComment={openComposer} />
                 ) : (
                   <>
@@ -412,6 +412,7 @@ export function ReviewWorkspace({
                     </div>
                   </Section>
                 )}
+                {topic.content && <BookQuestionsReview items={topic.content.book_questions} notes={topicNotes} onComment={openComposer} />}
                   </>
                 )}
               </article>
@@ -896,7 +897,7 @@ function ContentReview({
             ))}
             {seg.note && (
               <Commentable text={seg.note} notes={notes} where={`${where} — تنبيه`} onComment={onComment}>
-                <p className="text-sm leading-relaxed bg-amber-500/10 rounded-lg px-2 py-1">⚠️ {seg.note}</p>
+                <p className="text-sm leading-relaxed bg-amber-500/10 rounded-lg px-2 py-1">⚠️ {renderInlineBold(seg.note)}</p>
               </Commentable>
             )}
           </section>
@@ -911,7 +912,7 @@ function ContentReview({
         <Section title="أخطاء شائعة">
           {content.pitfalls.map((p, i) => (
             <Commentable key={i} text={p} notes={notes} where={`أخطاء شائعة — ${i + 1}`} onComment={onComment}>
-              <p className="text-sm leading-relaxed">• {p}</p>
+              <p className="text-sm leading-relaxed">• {renderInlineBold(p)}</p>
             </Commentable>
           ))}
         </Section>
@@ -922,7 +923,7 @@ function ContentReview({
             <Commentable key={i} text={`${t.term}: ${t.definition}`} notes={notes} where={`المصطلح «${t.term}»`} onComment={onComment}>
               <p className="text-sm leading-relaxed">
                 <strong>{t.term}:</strong> <span className="text-[var(--text-muted)]">{t.definition}</span>
-                {t.example && <span className="text-[var(--text-muted)]"> (مثال: {t.example})</span>}
+                {t.example && <span className="text-[var(--text-muted)]"> (مثال: {renderInlineBold(t.example)})</span>}
               </p>
             </Commentable>
           ))}
@@ -935,25 +936,13 @@ function ContentReview({
               <p className="text-sm leading-relaxed">
                 <span className="font-classical font-bold">{it.sentence}</span>
                 <br />
-                <span className="text-[var(--text-muted)]">الحل: {it.answer.replace(/\*\*/g, "")}</span>
+                <span className="text-[var(--text-muted)]">الحل: {renderInlineBold(it.answer)}</span>
               </p>
             </Commentable>
           ))}
         </Section>
       )}
-      {content.book_questions.length > 0 && (
-        <Section title="أسئلة الكتاب وأجوبتها">
-          {content.book_questions.map((bq, i) => (
-            <Commentable key={i} text={`${bq.q} ${bq.a}`} notes={notes} where={`أسئلة الكتاب — ${i + 1}`} onComment={onComment}>
-              <p className="text-sm leading-relaxed">
-                <strong>{bq.q}</strong>
-                <br />
-                <span className="text-[var(--text-muted)]">{bq.a.replace(/\*\*/g, "")}</span>
-              </p>
-            </Commentable>
-          ))}
-        </Section>
-      )}
+      <BookQuestionsReview items={content.book_questions} notes={notes} onComment={onComment} />
       {content.source_note && <p className="text-[11px] text-[var(--text-muted)]">مصدر النص: {content.source_note}</p>}
     </>
   );
@@ -1142,5 +1131,30 @@ function NoteItem({ note, canDelete, onEdit }: { note: ReviewNoteView; canDelete
       {note.quote && <p className="text-xs border-s-2 border-amber-500 ps-2 text-[var(--text-muted)] line-clamp-3">«{note.quote}»</p>}
       <p className="leading-relaxed whitespace-pre-wrap">{note.body}</p>
     </div>
+  );
+}
+
+/** The book's own questions with our answers; used by both lesson layouts. */
+function BookQuestionsReview({
+  items,
+  notes,
+  onComment,
+}: {
+  items: StudyContent["book_questions"];
+  notes: ReviewNoteView[];
+  onComment: (t: { questionId: number | null; quote: string; where: string }) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <Section title="أسئلة الكتاب وأجوبتها">
+      {items.map((bq, i) => (
+        <Commentable key={i} text={`${bq.q} ${bq.a}`} notes={notes} where={`أسئلة الكتاب — ${i + 1}`} onComment={onComment}>
+          <div className="space-y-1 text-sm leading-relaxed">
+            <p className="font-bold">{bq.q}</p>
+            <MarkdownContent content={bq.a} dir="rtl" />
+          </div>
+        </Commentable>
+      ))}
+    </Section>
   );
 }

@@ -23,8 +23,8 @@
   ],
   "exercise": null, "bookQuestions": [],
   "quiz": [
-    { "type": "mcq", "question": "«سافرتُ ليلاً»: «ليلاً»:", "options": ["مفعول به", "ظرف زمان", "حال", "تمييز"], "correctIndex": 1, "explanation": "بمعنى: في الليل." },
-    { "type": "mcq", "question": "«نخاف يومَ الحساب»: «يوم»:", "options": ["ظرف زمان", "مفعول به", "مفعول مطلق", "حال"], "correctIndex": 1, "explanation": "الخوف من اليوم نفسه، لا شيء فيه." },
+    { "type": "mcq", "question": "«سافرتُ ليلاً»: «ليلاً»:", "options": ["مفعول به", "حال", "ظرف زمان", "تمييز"], "correctIndex": 2, "explanation": "بمعنى: في الليل." },
+    { "type": "mcq", "question": "«نخاف يومَ الحساب»: «يوم»:", "options": ["ظرف زمان", "مفعول مطلق", "حال", "مفعول به"], "correctIndex": 3, "explanation": "الخوف من اليوم نفسه، لا شيء فيه." },
     { "type": "true_false", "question": "ظرف الزمان المبهم لا يُنصب على الظرفية.", "correctAnswer": false, "explanation": "يُنصب المختص والمبهم." }
   ]
 }

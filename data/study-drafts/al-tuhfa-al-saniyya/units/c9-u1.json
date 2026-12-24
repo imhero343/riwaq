@@ -24,6 +24,6 @@
   "exercise": null, "bookQuestions": [],
   "quiz": [
     { "type": "mcq", "question": "رافع المبتدأ:", "options": ["الخبر", "الابتداء", "الفعل", "لا رافع له"], "correctIndex": 1, "explanation": "عامل معنوي." },
-    { "type": "mcq", "question": "«ليلى فُضلى البنات»: علامة رفع «ليلى»:", "options": ["ضمة ظاهرة", "ضمة مقدرة للتعذر", "ضمة مقدرة للثقل", "الألف"], "correctIndex": 1, "explanation": "آخرها ألف." }
+    { "type": "mcq", "question": "«ليلى فُضلى البنات»: علامة رفع «ليلى»:", "options": ["ضمة ظاهرة", "ضمة مقدرة للثقل", "ضمة مقدرة للتعذر", "الألف"], "correctIndex": 2, "explanation": "آخرها ألف." }
   ]
 }

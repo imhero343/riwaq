@@ -1,6 +1,7 @@
 import React from "react";
 
-function renderInlineBold(text: string): React.ReactNode[] {
+/** `**bold**` inside a single line of text, for places that do not need full Markdown. */
+export function renderInlineBold(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {

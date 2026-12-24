@@ -30,7 +30,7 @@
   "exercise": null, "bookQuestions": [],
   "quiz": [
     { "type": "mcq", "question": "«لا طالبَيْنِ غائبان» اسم لا:", "options": ["منصوب بالياء", "مبني على الياء", "مبني على الفتح", "مرفوع"], "correctIndex": 1, "explanation": "مفرد (ليس مضافاً) فيُبنى على ما يُنصب به." },
-    { "type": "mcq", "question": "«لا صاحبَ صدقٍ مذمومٌ» اسم لا:", "options": ["مبني على الفتح", "منصوب لأنه مضاف", "مرفوع", "مجرور"], "correctIndex": 1, "explanation": "المضاف يُنصب." },
+    { "type": "mcq", "question": "«لا صاحبَ صدقٍ مذمومٌ» اسم لا:", "options": ["مبني على الفتح", "مرفوع", "منصوب لأنه مضاف", "مجرور"], "correctIndex": 2, "explanation": "المضاف يُنصب." },
     { "type": "true_false", "question": "اسم «لا» المفرد يُنوَّن.", "correctAnswer": false, "explanation": "يُبنى بغير تنوين." }
   ]
 }
