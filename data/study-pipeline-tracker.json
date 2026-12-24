@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T07:11:21+03:00",
+  "updatedAt": "2026-12-24T06:41:24+03:00",
   "summary": {
     "totalBooks": 56,
-    "completedBooks": 29,
-    "remainingBooks": 27
+    "completedBooks": 31,
+    "remainingBooks": 25
   },
   "books": [
     {
@@ -818,7 +818,17 @@
       "volumes": 1,
       "pages": 144,
       "mode": "pymupdf-text",
-      "status": "pending"
+      "status": "updated_local",
+      "chapters": 10,
+      "topics": 55,
+      "questions": 296,
+      "byType": {
+        "mcq": 95,
+        "true_false": 72,
+        "fill_blank": 66,
+        "short_answer": 63
+      },
+      "sha256": "6d0e2140dbd4d332"
     },
     {
       "wave": 9,
@@ -828,7 +838,17 @@
       "volumes": 1,
       "pages": 144,
       "mode": "pymupdf-text",
-      "status": "pending"
+      "status": "updated_local",
+      "chapters": 13,
+      "topics": 59,
+      "questions": 330,
+      "byType": {
+        "mcq": 102,
+        "true_false": 80,
+        "fill_blank": 74,
+        "short_answer": 74
+      },
+      "sha256": "087581e985b99976"
     },
     {
       "wave": 9,
