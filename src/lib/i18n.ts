@@ -474,15 +474,6 @@ export const MESSAGES = {
     pwa: {
       offlineBanner: "الوضع غير المتصل — يمكنك متابعة دراسة الكتب المحفوظة",
       installTitle: "ثبّت تطبيق رِواق على جهازك",
-      installDescNative:
-        "تصفّح أسرع كتطبيق مستقل مع إمكانية حفظ الكتب للدراسة بدون إنترنت.",
-      installDescIos:
-        "لتثبيت التطبيق على آيفون: اضغط زر المشاركة (المربّع والسهم ↑) ثم اختر «إضافة إلى الشاشة الرئيسية».",
-      installBtn: "تثبيت التطبيق الآن",
-      iosStep: "مشاركة ← إضافة إلى الشاشة الرئيسية",
-      installDescOther:
-        "لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
-      otherStep: "قائمة المتصفح ⋮ ← تثبيت التطبيق",
       installMenu: "ثبّت التطبيق على جهازك",
       offlinePageTitle: "لا يوجد اتصال بالإنترنت",
       offlinePageDesc:
@@ -871,15 +862,6 @@ export const MESSAGES = {
     pwa: {
       offlineBanner: "حالت آفلاین — می‌توانید کتاب‌های ذخیره‌شده را مطالعه کنید",
       installTitle: "نصب اپلیکیشن رِواق روی دستگاه",
-      installDescNative:
-        "دسترسی سریع‌تر به عنوان اپلیکیشن مستقل همراه با ذخیره کتاب‌ها برای مطالعه آفلاین.",
-      installDescIos:
-        "برای نصب روی آیفون: دکمه اشتراک‌گذاری را بزنید و «Add to Home Screen» را انتخاب کنید.",
-      installBtn: "نصب اپلیکیشن",
-      iosStep: "اشتراک‌گذاری ← افزودن به صفحه اصلی",
-      installDescOther:
-        "برای نصب: منوی مرورگر (⋮) را باز کنید و «نصب برنامه» یا «افزودن به صفحه اصلی» را بزنید.",
-      otherStep: "منوی مرورگر ⋮ ← نصب برنامه",
       installMenu: "نصب اپلیکیشن روی دستگاه",
       offlinePageTitle: "اتصال اینترنت برقرار نیست",
       offlinePageDesc:
@@ -1268,15 +1250,6 @@ export const MESSAGES = {
     pwa: {
       offlineBanner: "Offline Mode — you can continue studying saved books",
       installTitle: "Install Riwaq App on your device",
-      installDescNative:
-        "Faster standalone reading experience with one-click offline saving for books & PDFs.",
-      installDescIos:
-        "To install on iPhone: tap Share and choose 'Add to Home Screen'.",
-      installBtn: "Install App Now",
-      iosStep: "Share → Add to Home Screen",
-      installDescOther:
-        "To install: open the browser menu (⋮) and choose 'Install app' or 'Add to Home screen'.",
-      otherStep: "Browser menu ⋮ → Install app",
       installMenu: "Install the app on this device",
       offlinePageTitle: "You are currently offline",
       offlinePageDesc:

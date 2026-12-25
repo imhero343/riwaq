@@ -1,7 +1,12 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site-url";
+
+// The site address is only known when the server runs, not while it is built.
+export const dynamic = "force-dynamic";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "رِواق — منصة المناهج الحوزوية",
     short_name: "رِواق",
     description:
@@ -15,6 +20,11 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#0A1F3E",
     theme_color: "#0A1F3E",
     categories: ["education", "books", "reference"],
+    // Lets the site ask the browser whether this app is already installed.
+    related_applications: [
+      { platform: "webapp", url: new URL("/manifest.webmanifest", siteUrl()).href },
+    ],
+    prefer_related_applications: false,
     icons: [
       {
         src: "/icons/icon-192.png",

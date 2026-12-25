@@ -111,6 +111,13 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+// Browsers may offer installation before React has loaded; keep the offer for PwaManager.
+const INSTALL_CAPTURE_SCRIPT = `
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.riwaqInstallPrompt = e;
+});`;
+
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -131,6 +138,7 @@ export default async function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body className="antialiased">
         <NavigationProgress />

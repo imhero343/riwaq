@@ -2,42 +2,88 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Download, MoreVertical, Share, WifiOff, X } from "lucide-react";
+import { Download, WifiOff, X } from "lucide-react";
 import { RiwaqLogo } from "./riwaq-logo";
 import { useI18n } from "./i18n-provider";
+import { INSTALL_MESSAGES, type InstallGuide } from "@/lib/install-i18n";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+declare global {
+  interface Window {
+    /** Set by the inline script in the root layout. */
+    riwaqInstallPrompt?: BeforeInstallPromptEvent;
+  }
+}
+
+type InstallNavigator = Navigator & {
+  standalone?: boolean;
+  getInstalledRelatedApps?: () => Promise<unknown[]>;
+};
+
+/** Closed for this visit only: the banner returns next time until the app is installed. */
 const DISMISS_KEY = "riwaq-pwa-install-dismissed";
+/** Remembered for good, because most browsers cannot tell us the app is installed. */
+const INSTALLED_KEY = "riwaq-pwa-installed";
 
 /** Open the install sheet from anywhere (e.g. the menu's "install" item). */
 export const OPEN_INSTALL_EVENT = "riwaq:open-install";
 
-type InstallMode = "native" | "ios" | "other";
+function readFlag(store: "localStorage" | "sessionStorage", key: string) {
+  try {
+    return window[store].getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
 
-function detectPlatform() {
-  const nav = window.navigator as Navigator & { standalone?: boolean };
-  const ua = nav.userAgent;
-  const standalone =
-    window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+function writeFlag(store: "localStorage" | "sessionStorage", key: string, on: boolean) {
+  try {
+    if (on) window[store].setItem(key, "1");
+    else window[store].removeItem(key);
+  } catch {
+    // storage may be blocked
+  }
+}
+
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as InstallNavigator).standalone === true
+  );
+}
+
+function detectBrowser(): { guide: InstallGuide; desktopChromium: boolean } {
+  const ua = navigator.userAgent;
   // iPadOS reports itself as a Mac; touch support gives it away.
   const isIos =
     /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const isMobile = isIos || /Android|Mobile/i.test(ua);
-  return { standalone, isIos, isMobile };
+  const isChromium = /Chrome\//.test(ua);
+  // Pages opened inside Telegram, Facebook… cannot install anything.
+  const isInApp =
+    /FBAN|FBAV|Instagram|Telegram|; wv\)/.test(ua) || (isIos && !/Safari\//.test(ua));
+
+  let guide: InstallGuide = "menu";
+  if (isInApp) guide = "inApp";
+  else if (isIos) guide = "ios";
+  else if (!isMobile && /Firefox\//.test(ua)) guide = "firefoxDesktop";
+  else if (!isMobile && !isChromium && /Safari\//.test(ua)) guide = "macSafari";
+  return { guide, desktopChromium: isChromium && !isMobile };
 }
 
 export function PwaManager() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const text = INSTALL_MESSAGES[locale];
   const pathname = usePathname();
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [mode, setMode] = useState<InstallMode | null>(null);
-  const [dismissed, setDismissed] = useState(true);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [guide, setGuide] = useState<InstallGuide>("menu");
+  const [offered, setOffered] = useState(false);
   const [forced, setForced] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
   const [delayElapsed, setDelayElapsed] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
 
@@ -55,22 +101,9 @@ export function PwaManager() {
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
 
-    const { standalone, isIos, isMobile } = detectPlatform();
-
-    let wasDismissed = false;
-    try {
-      wasDismissed = sessionStorage.getItem(DISMISS_KEY) === "1";
-    } catch {
-      // ignore
-    }
-
-    if (!standalone) {
-      // Every browser on iPhone/iPad installs through its Share sheet; other
-      // phones without the native prompt get the browser-menu instructions.
-      if (isIos) setMode("ios");
-      else if (isMobile) setMode("other");
-      if (!wasDismissed && isMobile) setDismissed(false);
-    }
+    let cancelled = false;
+    const browser = detectBrowser();
+    setGuide(browser.guide);
 
     // A short pause so the first impression stays uncluttered
     const timer = window.setTimeout(() => setDelayElapsed(true), 4000);
@@ -78,29 +111,48 @@ export function PwaManager() {
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setMode("native");
-      if (!wasDismissed) setDismissed(false);
+      // Browsers only offer this while the app is not installed.
+      writeFlag("localStorage", INSTALLED_KEY, false);
+      if (!isStandalone() && !readFlag("sessionStorage", DISMISS_KEY)) setOffered(true);
     };
 
     const onInstalled = () => {
+      window.riwaqInstallPrompt = undefined;
+      writeFlag("localStorage", INSTALLED_KEY, true);
       setDeferredPrompt(null);
-      setMode(null);
-      setDismissed(true);
+      setOffered(false);
       setForced(false);
     };
 
     const onOpen = () => {
-      if (detectPlatform().standalone) return;
-      setMode((m) => m ?? (detectPlatform().isIos ? "ios" : "other"));
+      if (isStandalone()) return;
+      setShowSteps(true);
       setForced(true);
-      setDismissed(false);
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     window.addEventListener(OPEN_INSTALL_EVENT, onOpen);
 
+    if (window.riwaqInstallPrompt) {
+      onBeforeInstall(window.riwaqInstallPrompt);
+    } else if (
+      // Desktop Chrome/Edge always send the event unless the app is installed.
+      !browser.desktopChromium &&
+      !isStandalone() &&
+      !readFlag("sessionStorage", DISMISS_KEY) &&
+      !readFlag("localStorage", INSTALLED_KEY)
+    ) {
+      const related = (navigator as InstallNavigator).getInstalledRelatedApps?.() ?? [];
+      Promise.resolve(related)
+        .catch(() => [])
+        .then((apps) => {
+          if (!cancelled && apps.length === 0) setOffered(true);
+        });
+    }
+
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener("online", updateOnline);
       window.removeEventListener("offline", updateOnline);
@@ -110,31 +162,42 @@ export function PwaManager() {
     };
   }, []);
 
-  function dismissBanner() {
-    setDismissed(true);
+  function closeBanner() {
+    setOffered(false);
     setForced(false);
+    setShowSteps(false);
+    writeFlag("sessionStorage", DISMISS_KEY, true);
+  }
+
+  function markInstalled() {
+    writeFlag("localStorage", INSTALLED_KEY, true);
+    closeBanner();
+  }
+
+  async function install() {
+    if (!deferredPrompt) {
+      setShowSteps(true);
+      return;
+    }
+    const prompt = deferredPrompt;
+    // The browser allows each offer to be used once.
+    window.riwaqInstallPrompt = undefined;
+    setDeferredPrompt(null);
+    closeBanner();
     try {
-      sessionStorage.setItem(DISMISS_KEY, "1");
+      await prompt.prompt();
     } catch {
-      // ignore
+      // The offer expired: fall back to the written steps.
+      setShowSteps(true);
+      setForced(true);
     }
   }
 
-  async function triggerInstall() {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    if (choice.outcome === "accepted") {
-      setDeferredPrompt(null);
-      setDismissed(true);
-      setForced(false);
-    }
-  }
-
-  // Never interrupt active study reading or admin management (unless asked for)
+  // Never cover the full-screen reader or staff pages (unless asked for)
   const suppressBanner =
-    !forced && (pathname.startsWith("/books/") || pathname.startsWith("/admin"));
-  const visible = !dismissed && mode !== null && (forced || delayElapsed) && !suppressBanner;
+    /^\/books\/[^/]+\/read$/.test(pathname) || /^\/(admin|review)(\/|$)/.test(pathname);
+  const visible = forced || (offered && delayElapsed && !suppressBanner);
+  const stepsVisible = showSteps && !deferredPrompt;
 
   return (
     <>
@@ -156,16 +219,12 @@ export function PwaManager() {
                       {t.pwa.installTitle}
                     </div>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-                      {mode === "native"
-                        ? t.pwa.installDescNative
-                        : mode === "ios"
-                          ? t.pwa.installDescIos
-                          : t.pwa.installDescOther}
+                      {text.desc}
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={dismissBanner}
+                    onClick={closeBanner}
                     aria-label={t.common.close}
                     className="w-7 h-7 rounded-xl riwaq-pill-soft flex items-center justify-center shrink-0 cursor-pointer"
                   >
@@ -173,25 +232,31 @@ export function PwaManager() {
                   </button>
                 </div>
 
-                {mode === "native" && deferredPrompt ? (
+                {stepsVisible ? (
+                  <ol className="list-decimal ps-5 space-y-1.5 text-sm leading-relaxed text-[var(--text-main)]">
+                    {text.steps[guide].map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                ) : (
                   <button
                     type="button"
-                    onClick={triggerInstall}
-                    className="w-full py-2 rounded-xl text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95"
+                    onClick={install}
+                    className="w-full min-h-11 rounded-xl text-sm font-bold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95"
                     style={{ backgroundColor: "var(--gold)" }}
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{t.pwa.installBtn}</span>
+                    <Download className="w-4 h-4" aria-hidden />
+                    <span>{text.button}</span>
                   </button>
-                ) : (
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--gold-dark)]">
-                    {mode === "ios" ? (
-                      <Share className="w-3.5 h-3.5" />
-                    ) : (
-                      <MoreVertical className="w-3.5 h-3.5" />
-                    )}
-                    <span>{mode === "ios" ? t.pwa.iosStep : t.pwa.otherStep}</span>
-                  </div>
+                )}
+                {!deferredPrompt && (
+                  <button
+                    type="button"
+                    onClick={markInstalled}
+                    className="w-full py-1.5 text-xs text-[var(--text-muted)] hover:underline cursor-pointer"
+                  >
+                    {text.alreadyInstalled}
+                  </button>
                 )}
               </div>
             </div>
