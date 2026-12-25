@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { applyThemeColor } from "@/lib/theme-color";
 import { useI18n } from "./i18n-provider";
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
@@ -16,6 +17,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     const next = !isDark;
     setIsDark(next);
     document.documentElement.classList.toggle("dark", next);
+    applyThemeColor(next);
     try {
       localStorage.setItem("riwaq-theme", next ? "dark" : "light");
     } catch {

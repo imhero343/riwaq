@@ -12,6 +12,7 @@ import { I18nProvider } from "@/components/i18n-provider";
 import { getServerLocale } from "@/lib/i18n-server";
 import { getLocaleDir, MESSAGES } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site-url";
+import { THEME_COLOR } from "@/lib/theme-color";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -38,10 +39,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0A1F3E" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  // No themeColor here: THEME_INIT_SCRIPT sets it from the reader's own choice.
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -102,12 +100,13 @@ window.riwaqUmamiFilter = function (type, payload) {
 
 const THEME_INIT_SCRIPT = `
 (function(){
-  try {
-    var saved = localStorage.getItem('riwaq-theme');
-    if (saved === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
-  } catch (e) {}
+  var dark = false;
+  try { dark = localStorage.getItem('riwaq-theme') === 'dark'; } catch (e) {}
+  if (dark) document.documentElement.classList.add('dark');
+  var meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.content = dark ? '${THEME_COLOR.dark}' : '${THEME_COLOR.light}';
+  document.head.appendChild(meta);
 })();
 `;
 
