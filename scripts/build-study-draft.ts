@@ -10,6 +10,7 @@
  * Draft format. A line starting with "#", "@" or ":" opens a block that runs
  * to the next such line ("###" and "|" inside a block are ordinary Markdown).
  *   #overview | #chapter <key> | <title> | #exam | #book
+ *   #volume <n>  before a chapter, in books of several volumes
  *   @<key> | <title> | <first>-<last PDF page>
  *   :mean     overall meaning          :sum   summary
  *   :text     a passage of the book    :exp   its explanation
@@ -46,13 +47,19 @@ let topic: Topic | null = null;
 let target: Obj[] | null = null;
 
 const bookNumbers: number[] = [];
+let volume = 0; // set by "#volume <n>", only in books of several volumes; page numbers restart in each
 
 function handle(head: string, body: string, where: string) {
   const text = body.trim();
   if (head === "#overview") return void (overview = text);
+  if (head.startsWith("#volume ")) {
+    volume = Number(head.slice(8));
+    if (!Number.isInteger(volume) || volume < 1) throw new Error(`${where}: bad volume "${head}"`);
+    return;
+  }
   if (head.startsWith("#chapter ")) {
     const [key, title] = head.slice(9).split("|").map((s) => s.trim());
-    chapters.push({ key, title, topics: [], exam_questions: [] });
+    chapters.push({ key, title, ...(volume ? { volume_number: volume } : {}), topics: [], exam_questions: [] });
     topic = target = null;
     return;
   }
@@ -101,9 +108,10 @@ function handle(head: string, body: string, where: string) {
   else if (kind === "text") c.segments.push({ text, explanation: "", examples: [], note: null });
   else if (kind === "idea") c.segments.push({ text, kind: "idea", explanation: "", examples: [], note: null });
   else if (!seg) throw new Error(`${where}: ${head} before any :text or :idea`);
-  else if (kind === "exp") seg.explanation = text;
-  else if (kind === "ex") seg.examples = pairs(text, "text", "note");
-  else if (kind === "note") seg.note = text.replaceAll("**", ""); // notes are shown as plain text
+  // Repeated blocks under one :idea add to each other; none may replace an earlier one.
+  else if (kind === "exp") seg.explanation = [seg.explanation, text].filter(Boolean).join("\n\n");
+  else if (kind === "ex") seg.examples = [...seg.examples, ...pairs(text, "text", "note")];
+  else if (kind === "note") seg.note = [seg.note, text.replaceAll("**", "")].filter(Boolean).join("\n"); // notes are shown as plain text
   else throw new Error(`${where}: unknown block "${head}"`);
 }
 
@@ -111,7 +119,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith(".txt")).sort()) {
   let head = "", body: string[] = [], at = 0;
   const flush = () => head && handle(head, body.join("\n"), `${f}:${at}`);
   fs.readFileSync(path.join(DIR, f), "utf8").split("\n").forEach((line, i) => {
-    if (/^(#(overview|chapter|exam|book|answers)|@|:[a-z])/.test(line)) {
+    if (/^(#(overview|volume|chapter|exam|book|answers)|@|:[a-z])/.test(line)) {
       flush();
       head = line.trim(); body = []; at = i + 1;
     } else body.push(line);
@@ -121,8 +129,10 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith(".txt")).sort()) {
 
 const problems: string[] = [];
 const keys = new Set<string>();
-let prevPage = 0;
+let prevPage = 0, prevVolume: unknown;
 for (const ch of chapters) {
+  if (ch.volume_number !== prevVolume) prevPage = 0;
+  prevVolume = ch.volume_number;
   ch.page_start = ch.topics[0]?.page_start;
   for (const t of ch.topics) {
     if (keys.has(t.key)) problems.push(`${t.key}: duplicate key`);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T21:07:30+03:00",
+  "updatedAt": "2026-12-25T21:09:01+03:00",
   "summary": {
     "totalBooks": 56,
     "completedBooks": 42,
@@ -578,7 +578,7 @@
         "fill_blank": 92,
         "short_answer": 22
       },
-      "sha256": "a71c855b9e2aab29"
+      "sha256": "e0b4fffc9c6eb3c8"
     },
     {
       "wave": 6,
@@ -728,7 +728,7 @@
         "fill_blank": 35,
         "short_answer": 18
       },
-      "sha256": "63a7a02f2b32e883"
+      "sha256": "dc0b31d3f59f3916"
     },
     {
       "wave": 8,
@@ -778,7 +778,7 @@
         "fill_blank": 115,
         "short_answer": 8
       },
-      "sha256": "38786f3aeed7df9f"
+      "sha256": "480c59269b42d3c1"
     },
     {
       "wave": 8,
@@ -828,7 +828,7 @@
         "fill_blank": 38,
         "short_answer": 6
       },
-      "sha256": "a0d52dc05fd6bc77"
+      "sha256": "5b192fc939a9f704"
     },
     {
       "wave": 9,
