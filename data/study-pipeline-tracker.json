@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T15:55:41+03:00",
+  "updatedAt": "2026-12-26T22:33:15+03:00",
   "summary": {
     "totalBooks": 56,
-    "completedBooks": 53,
-    "remainingBooks": 3
+    "completedBooks": 54,
+    "remainingBooks": 2
   },
   "books": [
     {
@@ -728,7 +728,17 @@
       "volumes": 4,
       "pages": 1945,
       "mode": "apple-ocr",
-      "status": "pending"
+      "status": "updated_local",
+      "chapters": 8,
+      "topics": 59,
+      "questions": 530,
+      "byType": {
+        "mcq": 393,
+        "true_false": 70,
+        "fill_blank": 57,
+        "short_answer": 10
+      },
+      "sha256": "dcb1105b0d363622"
     },
     {
       "wave": 7,
