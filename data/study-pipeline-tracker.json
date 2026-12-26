@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T08:37:01+03:00",
+  "updatedAt": "2026-12-26T09:03:24+03:00",
   "summary": {
     "totalBooks": 56,
-    "completedBooks": 49,
-    "remainingBooks": 7
+    "completedBooks": 50,
+    "remainingBooks": 6
   },
   "books": [
     {
@@ -798,7 +798,17 @@
       "volumes": 3,
       "pages": 1392,
       "mode": "pymupdf-text",
-      "status": "pending"
+      "status": "updated_local",
+      "chapters": 48,
+      "topics": 112,
+      "questions": 1010,
+      "byType": {
+        "mcq": 713,
+        "true_false": 159,
+        "fill_blank": 128,
+        "short_answer": 10
+      },
+      "sha256": "ddda8b9fb8d00267"
     },
     {
       "wave": 8,
