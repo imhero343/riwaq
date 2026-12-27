@@ -15,6 +15,10 @@ as_riwaq "npm ci --include=dev --no-audit --no-fund >/dev/null"
 # Same database steps as the Vercel prebuild (schema, seeds, catalog, links, study content).
 as_riwaq "VERCEL_ENV=production npx tsx scripts/vercel-prebuild.ts"
 
+# Verse recitations for new lessons. The site plays from the source meanwhile, so a failure is not fatal.
+install -d -o riwaq -g riwaq /srv/riwaq-files/recitation
+as_riwaq "npx tsx scripts/fetch-recitations.ts /srv/riwaq-files/recitation" || echo "! some recitations were not copied"
+
 as_riwaq "NEXT_TELEMETRY_DISABLED=1 npx next build >/tmp/riwaq-build.log 2>&1" || { tail -40 /tmp/riwaq-build.log; exit 1; }
 systemctl restart riwaq
 for i in $(seq 1 30); do

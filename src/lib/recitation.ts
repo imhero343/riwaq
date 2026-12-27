@@ -1,6 +1,7 @@
+import { fileHostUrl } from "./hosted-files";
 import type { Locale } from "./i18n";
 
-/** Reciters offered for the verses quoted in a lesson. Streamed from everyayah.com, one file per verse. */
+/** Reciters offered for the verses quoted in a lesson. One file per verse, copied from everyayah.com. */
 export const RECITERS = [
   { id: "Husary_Muallim_128kbps", name: { ar: "محمود خليل الحصري (المصحف المعلّم)", fa: "محمود خلیل الحصری (آموزشی)", en: "Mahmoud al-Husary (teaching)" } },
   { id: "Ayman_Sowaid_64kbps", name: { ar: "أيمن سويد (تعليمي)", fa: "ایمن سوید (آموزشی)", en: "Ayman Suwayd (teaching)" } },
@@ -48,7 +49,11 @@ export function splitAyat(text: string): AyahPart[] {
   return parts;
 }
 
-export const recitationUrl = (reciter: string, key: string) => `https://everyayah.com/data/${reciter}/${key}.mp3`;
+/** Where to play a verse from: our copy first, then the source, for verses not copied yet. */
+export const recitationUrls = (reciter: string, key: string) => [
+  fileHostUrl(`recitation/${reciter}/${key}.mp3`),
+  `https://everyayah.com/data/${reciter}/${key}.mp3`,
+];
 
 interface RecitationMessages {
   listenTo: string;

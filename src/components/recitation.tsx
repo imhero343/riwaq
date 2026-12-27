@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createPortal } from "react-dom";
 import { Loader2, Mic, Pause, Play, Repeat, Square, Volume2, X } from "lucide-react";
 import { useI18n } from "./i18n-provider";
-import { RECITATION_MESSAGES, RECITERS, recitationUrl, splitAyat, type Ayah } from "@/lib/recitation";
+import { RECITATION_MESSAGES, RECITERS, recitationUrls, splitAyat, type Ayah } from "@/lib/recitation";
 
 const RECITER_KEY = "riwaq-reciter";
 const MAX_RECORDING_MS = 90_000;
@@ -112,29 +112,38 @@ export function RecitationProvider({ resetKey, children }: { resetKey: unknown; 
   }, []);
 
   const playUrl = useCallback(
-    (url: string, who: Exclude<Playing, null>, rate: number, then?: () => void) => {
+    (urls: string[], who: Exclude<Playing, null>, rate: number, then?: () => void) => {
       stopAudio();
       // One element for everything: phones only let an element play that a tap has started.
       const a = (audioRef.current ??= new Audio());
       setError(null);
       setPlaying(who);
       setLoading(true);
-      const fail = () => {
-        stopAudio();
-        setError(m.errAudio);
+      let at = 0;
+      const start = () => {
+        const mine = at;
+        // Both the error event and the rejected play() report one failure: act on it once.
+        const fail = () => {
+          if (mine !== at) return;
+          at++;
+          if (at < urls.length) return start();
+          stopAudio();
+          setError(m.errAudio);
+        };
+        a.onerror = fail;
+        a.src = urls[mine];
+        a.playbackRate = rate;
+        a.play().catch((e: DOMException) => {
+          // AbortError only means another clip replaced this one.
+          if (e.name !== "AbortError") fail();
+        });
       };
       a.onplaying = () => setLoading(false);
       a.onended = () => {
         stopAudio();
         then?.();
       };
-      a.onerror = fail;
-      a.src = url;
-      a.playbackRate = rate;
-      a.play().catch((e: DOMException) => {
-        // AbortError only means another clip replaced this one.
-        if (e.name !== "AbortError") fail();
-      });
+      start();
     },
     [m.errAudio, stopAudio]
   );
@@ -172,7 +181,7 @@ export function RecitationProvider({ resetKey, children }: { resetKey: unknown; 
         setAyah(next);
       }
       if (recorderRef.current?.state === "recording") return;
-      playUrl(recitationUrl(reciter, next.key), "reciter", slow ? 0.75 : 1);
+      playUrl(recitationUrls(reciter, next.key), "reciter", slow ? 0.75 : 1);
     },
     [ayah, endSession, playUrl, reciter, slow]
   );
@@ -197,8 +206,10 @@ export function RecitationProvider({ resetKey, children }: { resetKey: unknown; 
     if (!hasMine || !ayah) return;
     let live = true;
     setTheirs(null);
-    fetch(recitationUrl(reciter, ayah.key))
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    const [ours, source] = recitationUrls(reciter, ayah.key);
+    const load = (url: string) => fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+    load(ours)
+      .catch(() => load(source))
       .then(readWave)
       .then((w) => live && setTheirs(w))
       .catch(() => undefined);
@@ -243,9 +254,9 @@ export function RecitationProvider({ resetKey, children }: { resetKey: unknown; 
   }
 
   const rate = slow ? 0.75 : 1;
-  const playReciter = () => ayah && playUrl(recitationUrl(reciter, ayah.key), "reciter", rate);
-  const playMine = () => mine && playUrl(mine.url, "mine", 1);
-  const compare = () => ayah && mine && playUrl(recitationUrl(reciter, ayah.key), "reciter", 1, playMine);
+  const playReciter = () => ayah && playUrl(recitationUrls(reciter, ayah.key), "reciter", rate);
+  const playMine = () => mine && playUrl([mine.url], "mine", 1);
+  const compare = () => ayah && mine && playUrl(recitationUrls(reciter, ayah.key), "reciter", 1, playMine);
 
   const verse = full && full.key === key ? full.text : null;
   const quoteAt = verse && ayah ? verse.indexOf(ayah.text) : -1;
@@ -308,7 +319,7 @@ export function RecitationProvider({ resetKey, children }: { resetKey: unknown; 
                   } catch {
                     // storage unavailable: the choice lasts for this visit
                   }
-                  playUrl(recitationUrl(id, ayah.key), "reciter", rate);
+                  playUrl(recitationUrls(id, ayah.key), "reciter", rate);
                 }}
                 className="flex-1 min-w-0 rounded-xl border border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-main)] px-3 py-2 text-base sm:text-sm"
               >
