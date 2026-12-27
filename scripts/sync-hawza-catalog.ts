@@ -818,6 +818,17 @@ const EXTRA_BOOKS: Array<{
     },
   },
   {
+    slug: "dawrat-al-tajwid",
+    title: "دورة التجويد التفاعلية",
+    author: "إعداد منصة رِواق",
+    description: "دورة في أحكام التلاوة برواية حفص عن عاصم: شرح مبسّط مفصّل، ودروس صوتية، وأمثلة كثيرة من القرآن الكريم، واختبار بعد كل درس.",
+    scienceSlug: "tafsir",
+    translations: {
+      fa: { title: "دوره تعاملی تجوید", author: "تهیه‌شده در رِواق", description: "دوره احکام تلاوت به روایت حفص از عاصم، با شرح مفصل، درس‌های صوتی، مثال‌های فراوان قرآنی و آزمون." },
+      en: { title: "Interactive Tajwid Course", author: "Prepared by Riwaq", description: "Recitation rules in the narration of Hafs from Asim, with detailed explanation, audio lessons, many Quranic examples and quizzes." },
+    },
+  },
+  {
     slug: "mujaz-ahkam-al-muamalat",
     title: "موجز أحكام المعاملات",
     author: "الشيخ أحمد عبد الرضا الصافي",
@@ -1116,6 +1127,7 @@ const EXTRA_NODE_BOOK_LINKS: Array<{ nodeSlug: string; bookSlug: string; term?: 
   { nodeSlug: "qom-paya-9", bookSlug: "kulliyat-fi-ilm-al-rijal", term: "علم الرجال" },  // Al-Mustafa International University
   { nodeSlug: "mustafa-stage-1", bookSlug: "al-wajiz-fi-tarikh-al-islam", term: "تاريخ الإسلام" },  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "mujaz-ahkam-al-ibadat", term: "فقه (العبادات)" },
   { nodeSlug: "najaf-muqaddimat-1", bookSlug: "mujaz-ahkam-al-muamalat", term: "فقه (المعاملات)" },
+  { nodeSlug: "najaf-muqaddimat-1", bookSlug: "dawrat-al-tajwid", term: "تجويد" },
 ];
 
 async function syncCatalog() {

@@ -10,7 +10,9 @@
  * Draft format. A line starting with "#", "@" or ":" opens a block that runs
  * to the next such line ("###" and "|" inside a block are ordinary Markdown).
  *   #overview | #chapter <key> | <title> | #exam | #book
- *   @<key> | <title> | <first>-<last PDF page>
+ *   @<key> | <title> | <first>-<last PDF page>   (no pages when there is no book)
+ *   :audio    "shiavoice id :: title :: speaker :: duration" per line
+ *   :task     exercise: "title | prompt", then "sentence :: answer" per line
  *   :mean     overall meaning          :sum   summary
  *   :text     a passage of the book    :exp   its explanation
  *   :idea     the point in our own words, shown as an idea and not as a quotation
@@ -32,7 +34,7 @@ import { list, pairs, question } from "./lib/draft-blocks";
 
 type Obj = Record<string, unknown>;
 type Segment = { text: string; kind?: "idea"; explanation: string; examples: Obj[]; note: string | null };
-type Topic = Obj & { key: string; page_start: number; page_end: number; questions: Obj[]; content: Obj & { segments: Segment[]; book_questions: Array<{ q: string; a: string }> } };
+type Topic = Obj & { key: string; page_start: number | null; page_end: number | null; questions: Obj[]; content: Obj & { segments: Segment[]; book_questions: Array<{ q: string; a: string }> } };
 
 const [slug, ocrFile] = process.argv.slice(2);
 if (!slug) throw new Error("usage: build-study-draft.ts <slug> [ocr.json]");
@@ -66,8 +68,8 @@ function handle(head: string, body: string, where: string) {
   }
   if (head.startsWith("@")) {
     const [key, title, pages] = head.slice(1).split("|").map((s) => s.trim());
-    const [a, b] = pages.split("-").map(Number);
-    if (!a || !b) throw new Error(`${where}: bad pages "${pages}"`);
+    const [a, b] = pages ? pages.split("-").map(Number) : [null, null];
+    if (pages && (!a || !b)) throw new Error(`${where}: bad pages "${pages}"`);
     topic = {
       key, title, page_start: a, page_end: b, original_text: null, summary: null,
       explanation: "", key_points: [], terms: [], questions: [],
@@ -96,6 +98,16 @@ function handle(head: string, body: string, where: string) {
   const seg = c.segments[c.segments.length - 1];
   if (kind === "mean") topic.explanation = (c.matn_explanation = text) as string;
   else if (kind === "sum") c.summary = text;
+  else if (kind === "audio")
+    c.audio = list(text).map((l) => {
+      const [id, title, speaker, duration = ""] = l.split(" :: ").map((x) => x.trim());
+      return { title, speaker, duration, embed_url: `https://shiavoice.com/embed-${id}` };
+    });
+  else if (kind === "task") {
+    const [first, ...rows] = list(text);
+    const [source, prompt = ""] = first.split("|").map((x) => x.trim());
+    c.exercise = { source, prompt, items: pairs(rows.join("\n"), "sentence", "answer") };
+  }
   else if (kind === "pit") c.pitfalls = list(text);
   else if (kind === "term") topic.terms = c.terms = pairs(text, "term", "definition");
   else if (kind === "text") c.segments.push({ text, explanation: "", examples: [], note: null });
@@ -127,8 +139,10 @@ for (const ch of chapters) {
   for (const t of ch.topics) {
     if (keys.has(t.key)) problems.push(`${t.key}: duplicate key`);
     keys.add(t.key);
-    if (t.page_start < prevPage) problems.push(`${t.key}: starts before the previous topic`);
-    prevPage = t.page_start;
+    if (t.page_start !== null) {
+      if (t.page_start < prevPage) problems.push(`${t.key}: starts before the previous topic`);
+      prevPage = t.page_start;
+    }
     if (!t.explanation) problems.push(`${t.key}: no :mean`);
     if (!t.content.summary) problems.push(`${t.key}: no :sum`);
     if (t.questions.length < 4) problems.push(`${t.key}: only ${t.questions.length} questions`);
@@ -149,7 +163,9 @@ if (ocrFile) {
       .replace(/[^\u0621-\u064A ]/g, " ").split(/\s+/).filter((w) => w.length > 1);
   for (const ch of chapters)
     for (const t of ch.topics) {
-      const words = new Set(pages.filter((p) => p.page >= t.page_start && p.page <= t.page_end).flatMap((p) => norm(p.text)));
+      const { page_start: from, page_end: to } = t;
+      if (from === null || to === null) continue;
+      const words = new Set(pages.filter((p) => p.page >= from && p.page <= to).flatMap((p) => norm(p.text)));
       t.content.segments.forEach((s, i) => {
         if (s.kind === "idea") return;
         const w = norm(s.text);

@@ -5,10 +5,20 @@ import { z } from "zod";
  * the book text split into segments, each followed by its explanation,
  * examples, parsing (إعراب) and notes. Stored as JSON on study_topics.
  */
+// In `text`, {braces} mark the letters the rule applies to; they are shown in colour.
 const example = z.object({ text: z.string().min(1), note: z.string().default("") });
 const i3rab = z.object({ word: z.string().min(1), analysis: z.string().min(1) });
 
+/** A teacher's recording of this lesson, played by the host site's own embeddable player. */
+const audioEmbed = z.object({
+  title: z.string().min(1),
+  speaker: z.string().min(1),
+  duration: z.string().default(""),
+  embed_url: z.string().regex(/^https:\/\/shiavoice\.com\/embed-[A-Za-z0-9]+$/, "رابط المشغّل غير مدعوم"),
+});
+
 export const studyContentSchema = z.object({
+  audio: z.array(audioEmbed).optional().default([]),
   matn: z.string().nullable().optional(),
   matn_explanation: z.string().nullable().optional(),
   segments: z

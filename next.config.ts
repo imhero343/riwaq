@@ -21,7 +21,8 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=()",
+            // Microphone: students record their own recitation to compare it (kept on their device).
+            value: "camera=(), microphone=(self), geolocation=(), payment=()",
           },
         ],
       },

@@ -101,6 +101,12 @@ export function BookStudyWorkspace({
 }) {
   const { locale, t } = useI18n();
   const rt = READER_MESSAGES[locale];
+  // A course written for the site has no printed book: no files, and no page numbers in its lessons.
+  const hasBook =
+    volumes.length > 0 ||
+    supplements.length > 0 ||
+    studyChapters.length === 0 ||
+    studyChapters.some((c) => c.pageStart || c.topics.some((tp) => tp.pageStart));
   const sortedVolumes = [...volumes].sort(
     (a, b) => a.volumeNumber - b.volumeNumber
   );
@@ -365,7 +371,7 @@ export function BookStudyWorkspace({
             },
             {
               key: "pdf",
-              show: true,
+              show: hasBook,
               active: activeTab === "pdf",
               onClick: () => setActiveTab("pdf"),
               icon: FileText,

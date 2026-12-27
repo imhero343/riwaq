@@ -1,4 +1,5 @@
 import React from "react";
+import { AyahText } from "./recitation";
 
 /** `**bold**` inside a single line of text, for places that do not need full Markdown. */
 export function renderInlineBold(text: string): React.ReactNode[] {
@@ -11,7 +12,8 @@ export function renderInlineBold(text: string): React.ReactNode[] {
         </strong>
       );
     }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
+    // Cited verses become tappable inside a lesson that offers recitation; elsewhere this is plain text.
+    return part.includes("﴿") ? <AyahText key={i} text={part} render={(s) => s} /> : <React.Fragment key={i}>{part}</React.Fragment>;
   });
 }
 

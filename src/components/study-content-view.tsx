@@ -1,9 +1,18 @@
 "use client";
 
-import { AlertTriangle, BookOpenText, ChevronDown, ClipboardList, Lightbulb, Sparkles } from "lucide-react";
+import { useMemo } from "react";
+import { AlertTriangle, BookOpenText, ChevronDown, ClipboardList, Headphones, Lightbulb, Sparkles } from "lucide-react";
 import { MarkdownContent, renderInlineBold } from "./markdown-content";
 import { useI18n } from "./i18n-provider";
+import { AyahText, RecitationHint, RecitationProvider } from "./recitation";
 import type { StudyContent } from "@/lib/study-content";
+
+/** Colours the {marked} letters. Colour only: a weight change would break the joining of the letters. */
+function Marked({ text }: { text: string }) {
+  return text.split(/\{([^}]*)\}/).map((part, i) =>
+    i % 2 ? <span key={i} className="text-red-600 dark:text-red-400">{part}</span> : part
+  );
+}
 
 /** Paragraph-by-paragraph study view: book text, then its explanation, examples and parsing. */
 export function StudyContentView({
@@ -17,9 +26,11 @@ export function StudyContentView({
 }) {
   const { t } = useI18n();
   const s = t.study;
+  const citesAyat = useMemo(() => /﴾ ?\([^():]+: ?\d/.test(JSON.stringify(content)), [content]);
 
-  return (
+  const view = (
     <div className="space-y-7">
+      {citesAyat && <RecitationHint />}
       {content.matn && (
         <blockquote
           dir={dir}
@@ -37,6 +48,31 @@ export function StudyContentView({
           <div className={fontScaleClass}>
             <MarkdownContent content={content.matn_explanation} dir={dir} />
           </div>
+        </section>
+      )}
+
+      {/* `?? []`: lessons stored before this field existed do not have it. */}
+      {(content.audio ?? []).length > 0 && (
+        <section className="space-y-3">
+          <h3 className="text-xs font-bold text-[var(--gold-dark)] inline-flex items-center gap-1.5">
+            <Headphones className="w-4 h-4" aria-hidden />
+            {s.lessonAudioTitle}
+          </h3>
+          {content.audio.map((a) => (
+            <figure key={a.embed_url} className="space-y-1.5">
+              <figcaption dir={dir} className="text-sm text-start text-[var(--text-main)]">
+                <span className="font-bold">{a.title}</span>
+                <span className="text-[var(--text-muted)]"> — {a.speaker}{a.duration && ` (${a.duration})`}</span>
+              </figcaption>
+              <iframe
+                src={a.embed_url}
+                title={`${a.title} — ${a.speaker}`}
+                loading="lazy"
+                allow="autoplay"
+                className="w-full h-[170px] rounded-xl border border-[var(--border-soft)]"
+              />
+            </figure>
+          ))}
         </section>
       )}
 
@@ -68,7 +104,7 @@ export function StudyContentView({
                 <ul className="space-y-1.5">
                   {seg.examples.map((ex, k) => (
                     <li key={k} className="leading-relaxed">
-                      <span className="font-classical text-base font-bold text-[var(--text-main)]">{ex.text}</span>
+                      <span className="font-classical text-base font-bold text-[var(--text-main)]"><AyahText text={ex.text} render={(x) => <Marked text={x} />} /></span>
                       {ex.note && <span className="text-[var(--text-muted)]"> — {ex.note}</span>}
                     </li>
                   ))}
@@ -167,7 +203,7 @@ export function StudyContentView({
               <li key={i} className="rounded-xl border border-[var(--border-soft)] px-4 py-2.5">
                 <p className="font-classical text-base leading-loose text-[var(--text-main)]">
                   <span className="text-[var(--text-muted)] text-xs font-sans me-1.5">{i + 1}.</span>
-                  {item.sentence}
+                  <AyahText text={item.sentence} render={(x) => <Marked text={x} />} />
                 </p>
                 <details className="mt-1">
                   <summary className="cursor-pointer text-xs font-bold text-[var(--gold-dark)]">{s.exerciseShowAnswer}</summary>
@@ -184,6 +220,8 @@ export function StudyContentView({
       <BookQuestions items={content.book_questions} dir={dir} />
     </div>
   );
+
+  return citesAyat ? <RecitationProvider resetKey={content}>{view}</RecitationProvider> : view;
 }
 
 /** The questions printed in the book itself, each with its answer folded away. */
