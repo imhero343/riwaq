@@ -578,7 +578,7 @@
         "fill_blank": 92,
         "short_answer": 22
       },
-      "sha256": "e0b4fffc9c6eb3c8"
+      "sha256": "463ca651392ab216"
     },
     {
       "wave": 6,
@@ -730,15 +730,15 @@
       "mode": "apple-ocr",
       "status": "updated_local",
       "chapters": 8,
-      "topics": 59,
-      "questions": 530,
+      "topics": 61,
+      "questions": 547,
       "byType": {
-        "mcq": 393,
-        "true_false": 70,
-        "fill_blank": 57,
+        "mcq": 404,
+        "true_false": 74,
+        "fill_blank": 59,
         "short_answer": 10
       },
-      "sha256": "dcb1105b0d363622"
+      "sha256": "ef15fd727dce13d3"
     },
     {
       "wave": 7,
@@ -918,7 +918,7 @@
         "fill_blank": 52,
         "short_answer": 40
       },
-      "sha256": "cd276a8925387bf6"
+      "sha256": "71280c3fc07a5e8d"
     },
     {
       "wave": 8,
@@ -1018,7 +1018,7 @@
         "fill_blank": 145,
         "short_answer": 6
       },
-      "sha256": "b695143e8db19565"
+      "sha256": "414deda958eb20ea"
     },
     {
       "wave": 9,
